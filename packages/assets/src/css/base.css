@@ -1,9 +1,9 @@
 :root {
   --font-display: "Newsreader", Georgia, serif;
   --header-height: 0px;
-  --site-width: 64rem;
-  --site-gutter: clamp(var(--space-5), 8vw, var(--space-8));
   --page-width: 80rem;
+  --site-width: var(--page-width);
+  --site-gutter: clamp(var(--space-5), 8vw, var(--space-8));
   --action-bar-height: 4.5rem;
 }
 

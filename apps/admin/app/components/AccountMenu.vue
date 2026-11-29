@@ -39,17 +39,30 @@ const menu = defineMenu(() => ({
 </script>
 
 <template>
-  <Menu v-if="auth.current" v-bind="menu">
-    <button type="button" class="theme-toggle account-toggle">
-      <Icon name="user" class="icon" aria-hidden="true" />
-      <span class="account-toggle-name">
-        {{ auth.current.name || auth.current.email || $t.admin.account.menu() }}
-      </span>
-    </button>
-  </Menu>
+  <template v-if="auth.current">
+    <span class="account-separator" aria-hidden="true" />
+    <Menu v-bind="menu">
+      <button type="button" class="theme-toggle account-toggle">
+        <Icon name="user" class="icon" aria-hidden="true" />
+        <span class="account-toggle-name">
+          {{
+            auth.current.name || auth.current.email || $t.admin.account.menu()
+          }}
+        </span>
+      </button>
+    </Menu>
+  </template>
 </template>
 
 <style>
+/* A rule between the bar's appearance controls and the account they sit by. */
+.account-separator {
+  align-self: stretch;
+  width: 1px;
+  margin-block: var(--space-1);
+  background: var(--rule);
+}
+
 .theme-toggle.account-toggle {
   padding-inline: var(--space-3);
 }

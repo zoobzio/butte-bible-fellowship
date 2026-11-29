@@ -30,9 +30,10 @@ describe("default layout", () => {
     const wrapper = mountLayout();
     const menu = wrapper.findComponent(AccountMenu);
     expect(menu.exists()).toBe(true);
-    expect(wrapper.find(".site-controls + .account-toggle").element).toBe(
-      menu.find("button").element,
-    );
+    expect(
+      wrapper.find(".site-controls + .account-separator + .account-toggle")
+        .element,
+    ).toBe(menu.find("button").element);
   });
 
   it("marks the document with the reader's language", () => {

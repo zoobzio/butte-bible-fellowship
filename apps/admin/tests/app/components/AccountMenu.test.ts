@@ -51,6 +51,13 @@ describe("AccountMenu", () => {
     expect(items.map((item) => item.textContent?.trim())).toEqual(["Sign out"]);
   });
 
+  it("stands apart from the bar's controls behind a rule, once signed in", () => {
+    expect(mountMenu().find(".account-separator").exists()).toBe(false);
+    setAuthUser({ sub: "u" });
+    const rule = mountMenu().find(".account-separator");
+    expect(rule.attributes("aria-hidden")).toBe("true");
+  });
+
   it("names a user Google gave no name by their email alone", () => {
     setAuthUser({ sub: "u", email: "pastor@example.com" });
     const wrapper = mountMenu();
