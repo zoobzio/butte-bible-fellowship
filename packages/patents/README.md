@@ -16,8 +16,8 @@ src/issuers/google.json   Google's discovery document, vendored
 ```
 
 Scopes follow the admin's records (`content:*`, `events:*`, `people:*`, `settings:*`, `site:*`, `users:*`), and `views:*` is each user's own saved views of the admin's lists; roles
-are `admin` and `editor`, the same `user_role` the `users` table of
-`@bbf/database` holds. The admin grants each role its scopes. Google publishes no `roles` claim, so the build warns that the
+are `admin` and `editor`, the same two the roles seed of `@bbf/database`
+writes, with the scopes each grants. The admin reads a user's roles and scopes from there. Google publishes no `roles` claim, so the build warns that the
 admin must supply roles from its own records. The `resource` URL is a
 placeholder until the admin has a domain.
 

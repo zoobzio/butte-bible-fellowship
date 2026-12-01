@@ -41,38 +41,32 @@ afterAll(() => db.close());
 const HEADING = "Discover God’s **Love, Grace & Truth**";
 
 describe("the build", () => {
-  it("carries the staff, events, sermons, users, staff search, like escape, search cost, staff status, events search, events trim, content, pages, folders, connect, views, documents, appearance, paths, people, changes, sermons sync and sermons published migrations in order", () => {
-    expect(migrations.map((migration) => migration.name)).toEqual([
-      "staff",
-      "events",
-      "sermons",
-      "users",
-      "staff_search",
-      "like_escape",
-      "search_cost",
-      "staff_status",
-      "events_search",
-      "events_trim",
-      "content",
-      "pages",
-      "folders",
-      "connect",
-      "views",
-      "documents",
-      "appearance",
-      "paths",
-      "people",
-      "changes",
-      "sermons_sync",
-      "sermons_published",
+  it("carries the preset's users and views migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes", () => {
+    expect(
+      migrations.map((migration) => [
+        "source" in migration ? migration.source : undefined,
+        migration.name,
+      ]),
+    ).toEqual([
+      ["@zoobzio/database", "users"],
+      ["@zoobzio/database", "views"],
+      [undefined, "search"],
+      [undefined, "people"],
+      [undefined, "events"],
+      [undefined, "sermons"],
+      [undefined, "content"],
+      [undefined, "pages"],
+      [undefined, "appearance"],
+      [undefined, "changes"],
     ]);
   });
 
-  it("carries the people, events and users seeds in order, and none of the content", () => {
+  it("carries the people, events, roles and users seeds in order, and none of the content", () => {
     expect(seeds.map((seed) => seed.name)).toEqual([
       "01_people",
       "02_events",
-      "03_users",
+      "03_roles",
+      "04_users",
     ]);
   });
 
@@ -94,8 +88,11 @@ describe("the build", () => {
     ]);
   });
 
-  it("reads the admin's user roles from the schema", () => {
-    expect(contract.enums.user_role).toEqual(["admin", "editor"]);
+  it("keeps the admin's user roles as rows of the preset, and no type of its own", () => {
+    expect(contract.enums).not.toHaveProperty("user_role");
+    expect(Object.keys(contract.tables)).toEqual(
+      expect.arrayContaining(["users", "identities", "roles", "views"]),
+    );
   });
 
   it("reads the days of the week from the schema, Sunday first", () => {
@@ -110,7 +107,7 @@ describe("the build", () => {
     ]);
   });
 
-  it("groups the queries by app: reads for the web, CRUD for admin", () => {
+  it("groups the site's queries by app, reads for the web and CRUD for admin, beside the preset's", () => {
     const names = Object.keys(contract.queries);
     expect(names.filter((name) => name.startsWith("web."))).toEqual([
       "web.about.fetch",
@@ -127,8 +124,14 @@ describe("the build", () => {
       "web.sermons.list",
       "web.staff.list",
     ]);
-    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(59);
-    expect(names).toHaveLength(72);
+    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(49);
+    expect(
+      names
+        .filter((name) => !/^(admin|web)\./.test(name))
+        .map((name) => name.split(".")[0])
+        .filter((group, at, groups) => groups.indexOf(group) === at),
+    ).toEqual(["identities", "users", "views"]);
+    expect(names).toHaveLength(88);
   });
 });
 
@@ -1590,56 +1593,6 @@ describe("admin.connect", () => {
   });
 });
 
-describe("the pages migration", () => {
-  /*
-   * A database the content seed had written the two pages to, as it did
-   * before the pages had tables of their own, and the admin had changed.
-   */
-  const index = migrations.findIndex(({ name }) => name === "pages");
-  const seeded = {
-    version: "0011a",
-    name: "seeded",
-    checksum: "seeded",
-    sql: `
-      INSERT INTO content (slug, title, description, body) VALUES
-        ('index', 'Home, as the admin left it', NULL,
-          '{"type":"root","children":[]}'::jsonb),
-        ('about-us', 'About Us – Butte Bible Fellowship', 'For search.',
-          '{"type":"root","children":[{"type":"text","value":"Ours."}]}'::jsonb),
-        ('membership', 'Membership', NULL, NULL);
-    `,
-  };
-
-  it("moves the two pages out of the content, each as the admin left it, and keeps the rest", async () => {
-    await using moved = await makeTestBezoar(contract, {
-      queries,
-      migrations: [
-        ...migrations.slice(0, index),
-        seeded,
-        ...migrations.slice(index),
-      ],
-      database: { extensions: { fuzzystrmatch, pg_trgm } },
-    });
-    expect(await moved.web.home.fetch.first()).toMatchObject({
-      title: "Home, as the admin left it",
-      description: null,
-      hero_heading: HEADING,
-      body: { type: "root", children: [] },
-    });
-    // About Us keeps what was written on it: its title and description
-    // are its header's now, not what search engines showed.
-    expect(await moved.web.about.fetch.first()).toEqual({
-      title: "About Us",
-      description:
-        "A clean canvas: passing the baton to a new generation of Christ followers.",
-      body: { type: "root", children: [{ type: "text", value: "Ours." }] },
-    });
-    expect((await moved.web.content.list()).map((row) => row.slug)).toEqual([
-      "membership",
-    ]);
-  });
-});
-
 describe("a folder's totals", () => {
   const body = (value: string) => ({
     type: "root",
@@ -1783,80 +1736,6 @@ describe("a folder's totals", () => {
     expect(await kept(b)).toMatchObject({ size: 0, count: 0 });
     expect(await db.admin.folders.delete({ id: a })).toBe(1);
     expect(await db.admin.folders.delete({ id: b })).toBe(1);
-  });
-});
-
-describe("the documents migration", () => {
-  /*
-   * A database with pages written before a document had a kind or a size:
-   * one with a body, one with none.
-   */
-  const index = migrations.findIndex(({ name }) => name === "documents");
-  const body = '{"type":"root","children":[{"type":"text","value":"Ours."}]}';
-  const written = {
-    version: "0015a",
-    name: "written",
-    checksum: "written",
-    sql: `
-      INSERT INTO content (slug, title, body) VALUES
-        ('membership', 'Membership', '${body}'::jsonb),
-        ('untouched', 'Untouched', NULL);
-      INSERT INTO folders (name, updated_at) VALUES
-        ('Outer', '2026-01-01T00:00:00Z'), ('Empty', '2026-01-02T00:00:00Z');
-      INSERT INTO folders (name, parent_id, updated_at)
-        SELECT 'Inner', id, '2026-01-03T00:00:00Z'
-        FROM folders WHERE name = 'Outer';
-      INSERT INTO content (slug, title, body, folder_id, updated_at)
-        SELECT 'buried', 'Buried', '${body}'::jsonb, id, '2026-02-01T00:00:00Z'
-        FROM folders WHERE name = 'Inner';
-      INSERT INTO content (slug, title, folder_id, updated_at)
-        SELECT 'shallow', 'Shallow', id, '2026-01-15T00:00:00Z'
-        FROM folders WHERE name = 'Outer';
-    `,
-  };
-
-  it("makes every page an article, of the size of what is written on it", async () => {
-    await using moved = await makeTestBezoar(contract, {
-      queries,
-      migrations: [
-        ...migrations.slice(0, index),
-        written,
-        ...migrations.slice(index),
-      ],
-      database: { extensions: { fuzzystrmatch, pg_trgm } },
-    });
-    const listed = await moved.admin.content.list({
-      direction: "asc",
-      tz: "America/Los_Angeles",
-    });
-    expect(listed.map((row) => [row.slug, row.mime])).toEqual([
-      ["membership", "application/vnd.bbf.article+json"],
-      ["untouched", "application/vnd.bbf.article+json"],
-    ]);
-    // The bytes of the body as the database writes it out as text.
-    expect(listed[0]!.size).toBeGreaterThanOrEqual(body.length);
-    expect(listed[1]!.size).toBe(0);
-
-    // Each folder is given what all that is under it comes to, as it
-    // stood: its size, how many it holds itself, and its latest change.
-    const size = listed[0]!.size;
-    const top = await moved.admin.folders.list({ direction: "asc" });
-    expect(
-      top.map((row) => [
-        row.name,
-        row.size,
-        row.count,
-        row.updated_at.toISOString(),
-      ]),
-    ).toEqual([
-      ["Empty", 0, 0, "2026-01-02T00:00:00.000Z"],
-      ["Outer", size, 2, "2026-02-01T00:00:00.000Z"],
-    ]);
-    const [inner] = await moved.admin.folders.list({
-      direction: "asc",
-      parent_id: top[1]!.id,
-    });
-    expect([inner!.size, inner!.count]).toEqual([size, 1]);
   });
 });
 
@@ -2902,106 +2781,113 @@ describe("admin.sermons", () => {
   });
 });
 
-describe("admin.users", () => {
-  const sub = "104958204857204857204";
+describe("users", () => {
+  const issuer = "https://accounts.google.com";
+  const subject = "104958204857204857204";
 
-  it("adds a user by email and binds them to Google on first sign-in", async () => {
-    const created = await db.admin.users.create.first({
+  it("seeds the admin's two roles, an editor every scope of an admin but those over who may sign in", async () => {
+    const [admin, editor] = await db.users.roles.list();
+    expect([admin!.name, editor!.name]).toEqual(["admin", "editor"]);
+    expect(admin!.scopes).toEqual([
+      "content:read",
+      "content:write",
+      "events:read",
+      "events:write",
+      "people:read",
+      "people:write",
+      "sermons:read",
+      "sermons:write",
+      "settings:read",
+      "settings:write",
+      "site:read",
+      "site:write",
+      "users:read",
+      "users:write",
+      "views:read",
+      "views:write",
+    ]);
+    expect(editor!.scopes).toEqual(
+      admin!.scopes.filter((scope) => scope?.startsWith("users:") !== true),
+    );
+  });
+
+  it("seeds the first admin, who has yet to sign in", async () => {
+    const [first] = await db.users.list();
+    expect(first).toMatchObject({
+      email: "alex@zoobz.io",
+      roles: ["admin"],
+      disabled_at: null,
+    });
+    expect(first!.scopes).toContain("users:write");
+    expect(await db.identities.list({ id: first!.id })).toEqual([]);
+  });
+
+  it("adds a user by email and binds them to Google on first sign-in, with their role's scopes", async () => {
+    const created = await db.users.create.first({
       email: "Pastor@Example.com",
-      role: "admin",
     });
-    expect(created?.email).toBe("pastor@example.com");
     const id = created!.id;
-
-    expect(await db.admin.users.subject.first({ sub })).toBeNull();
-    expect(await db.admin.users.fetch.first({ id })).toMatchObject({
-      sub: null,
-      name: null,
-      role: "admin",
-      signed_in_at: null,
+    expect(await db.users.assign.first({ id, role: "editor" })).toEqual({
+      user_found: true,
+      role_found: true,
     });
-
-    const claimed = await db.admin.users.claim.first({
-      sub,
-      email: "pastor@example.com",
-      name: "Pastor Name",
-      picture: "https://example.com/pastor.jpg",
-    });
-    expect(claimed).toMatchObject({ id, role: "admin", name: "Pastor Name" });
-    expect(await db.admin.users.subject.first({ sub })).toMatchObject({
-      id,
-      email: "pastor@example.com",
-      role: "admin",
-    });
-    expect(
-      (await db.admin.users.fetch.first({ id }))?.signed_in_at,
-    ).toBeInstanceOf(Date);
+    expect(await db.identities.user.first({ issuer, subject })).toBeNull();
 
     expect(
-      await db.admin.users.claim.first({
-        sub: "other",
+      await db.identities.claim.first({
+        issuer,
+        subject,
         email: "pastor@example.com",
+        meta: { name: "Pastor Name" },
+      }),
+    ).toEqual({ user_id: id });
+    const signedIn = await db.identities.user.first({ issuer, subject });
+    expect(signedIn).toMatchObject({ id, roles: ["editor"] });
+    expect(signedIn!.scopes).toContain("views:write");
+    expect(signedIn!.scopes).not.toContain("users:write");
+
+    // The address handed to another account at Google takes no one over.
+    expect(
+      await db.identities.claim.first({
+        issuer,
+        subject: "other",
+        email: "pastor@example.com",
+        meta: {},
       }),
     ).toBeNull();
 
-    expect(await db.admin.users.delete({ id })).toBe(1);
+    expect(await db.users.delete({ id })).toBe(1);
+    expect(await db.identities.user.first({ issuer, subject })).toBeNull();
   });
 
-  it("claims no one for an email nobody added", async () => {
+  it("claims no one for an email nobody added, and assigns no role the site does not have", async () => {
     expect(
-      await db.admin.users.claim.first({ sub, email: "stranger@example.com" }),
+      await db.identities.claim.first({
+        issuer,
+        subject,
+        email: "stranger@example.com",
+        meta: {},
+      }),
     ).toBeNull();
-    expect(await db.admin.users.subject.first({ sub })).toBeNull();
-  });
-
-  it("changes a role, and unbinds a user whose email changes", async () => {
-    const created = await db.admin.users.create.first({
+    const created = await db.users.create.first({
       email: "office@example.com",
-      role: "editor",
-    });
-    const id = created!.id;
-    await db.admin.users.claim({ sub, email: "office@example.com" });
-
-    await db.admin.users.update({
-      id,
-      email: "office@example.com",
-      role: "admin",
-    });
-    expect(await db.admin.users.subject.first({ sub })).toMatchObject({
-      role: "admin",
-    });
-
-    await db.admin.users.update({
-      id,
-      email: "new@example.com",
-      role: "admin",
-    });
-    expect(await db.admin.users.subject.first({ sub })).toBeNull();
-    expect(await db.admin.users.fetch.first({ id })).toMatchObject({
-      email: "new@example.com",
-      sub: null,
-    });
-
-    expect(await db.admin.users.delete({ id })).toBe(1);
-  });
-
-  it("refuses an email already added", async () => {
-    const created = await db.admin.users.create.first({
-      email: "twice@example.com",
-      role: "editor",
     });
     expect(
-      await refusal(
-        db.admin.users.create({ email: "TWICE@example.com", role: "admin" }),
-      ),
-    ).toMatch(/users_email_key/);
-    expect(await db.admin.users.delete({ id: created!.id })).toBe(1);
+      await db.users.assign.first({ id: created!.id, role: "treasurer" }),
+    ).toEqual({ user_found: true, role_found: false });
+    expect(await db.users.delete({ id: created!.id })).toBe(1);
+  });
+
+  it("makes no second user of an email already added, whatever its case", async () => {
+    const created = await db.users.create.first({ email: "twice@example.com" });
+    expect(
+      await db.users.create.first({ email: "TWICE@example.com" }),
+    ).toBeNull();
+    expect(await db.users.delete({ id: created!.id })).toBe(1);
   });
 });
 
-describe("admin.views", () => {
-  const sub = "117000000000000000001";
-  const other = "117000000000000000002";
+describe("views", () => {
   const id = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
   const payload = {
     sorting: [{ id: "name", desc: true }],
@@ -3009,49 +2895,46 @@ describe("admin.views", () => {
     pageSize: 50,
     clauses: [{ kind: "filter", key: "role", op: "is", value: "elder" }],
   };
-  const users: number[] = [];
+  let user: string;
+  let other: string;
 
   beforeAll(async () => {
-    for (const [email, bound] of [
-      ["views@example.com", sub],
-      ["other@example.com", other],
-    ] as const) {
-      const created = await db.admin.users.create.first({
-        email,
-        role: "editor",
-      });
-      await db.admin.users.claim.first({ sub: bound, email });
-      users.push(created!.id);
-    }
+    const made = await Promise.all(
+      ["views@example.com", "other@example.com"].map(
+        async (email) => (await db.users.create.first({ email }))!.id,
+      ),
+    );
+    user = made[0]!;
+    other = made[1]!;
   });
 
-  const names = async (of: string, surface = "staff") =>
-    (await db.admin.views.list({ sub: of, surface })).map((row) => row.name);
+  const names = async (of: string, surface = "people") =>
+    (await db.views.list({ user: of, surface })).map((row) => row.name);
 
   it("saves a view under the id it comes with, and lists a user's own of one list", async () => {
-    expect(await names(sub)).toEqual([]);
+    expect(await names(user)).toEqual([]);
 
-    const saved = await db.admin.views.save.first({
+    const saved = await db.views.save.first({
       id,
-      sub,
-      surface: "staff",
+      user,
+      surface: "people",
       name: "Elders",
       payload,
     });
-    expect(saved).toMatchObject({ id, surface: "staff", name: "Elders" });
+    expect(saved).toMatchObject({ id, name: "Elders" });
     expect(saved?.payload).toEqual(payload);
     expect(saved?.created_at).toBeInstanceOf(Date);
 
-    expect(await names(sub)).toEqual(["Elders"]);
-    expect(await names(sub, "content")).toEqual([]);
+    expect(await names(user)).toEqual(["Elders"]);
+    expect(await names(user, "content")).toEqual([]);
     expect(await names(other)).toEqual([]);
   });
 
   it("saves over a view of the user's own: its name and its payload, and when it was changed", async () => {
-    const saved = await db.admin.views.save.first({
+    const saved = await db.views.save.first({
       id,
-      sub,
-      surface: "staff",
+      user,
+      surface: "people",
       name: "The elders",
       payload: { ...payload, pageSize: 10 },
     });
@@ -3060,68 +2943,68 @@ describe("admin.views", () => {
     expect(saved!.updated_at.getTime()).toBeGreaterThanOrEqual(
       saved!.created_at.getTime(),
     );
-    expect(await names(sub)).toEqual(["The elders"]);
+    expect(await names(user)).toEqual(["The elders"]);
   });
 
-  it("leaves a view to its user and its list, and saves nothing for no one", async () => {
-    const view = { id, name: "Taken", payload: {} };
-    expect(
-      await db.admin.views.save.first({
-        ...view,
-        sub: other,
-        surface: "staff",
-      }),
-    ).toBeNull();
-    expect(
-      await db.admin.views.save.first({ ...view, sub, surface: "content" }),
-    ).toBeNull();
-    expect(
-      await db.admin.views.save.first({
-        ...view,
-        id: "5d2a8a7e-2b1c-4c3d-8e9f-0a1b2c3d4e5f",
-        sub: "nobody",
-        surface: "staff",
-      }),
-    ).toBeNull();
-    expect(await names(sub)).toEqual(["The elders"]);
+  it("keeps an id to its user and its list: the same id elsewhere is another view", async () => {
+    await db.views.save({
+      id,
+      user: other,
+      surface: "people",
+      name: "Mine",
+      payload: {},
+    });
+    await db.views.save({
+      id,
+      user,
+      surface: "content",
+      name: "Pages",
+      payload: {},
+    });
+    expect(await names(user)).toEqual(["The elders"]);
+    expect(await names(other)).toEqual(["Mine"]);
+    expect(await names(user, "content")).toEqual(["Pages"]);
 
-    expect(
-      await db.admin.views.delete({ id, sub: other, surface: "staff" }),
-    ).toBe(0);
-    expect(await db.admin.views.delete({ id, sub, surface: "content" })).toBe(
+    expect(await db.views.delete({ id, user: other, surface: "people" })).toBe(
+      1,
+    );
+    expect(await db.views.delete({ id, user: other, surface: "people" })).toBe(
       0,
     );
-    expect(await names(sub)).toEqual(["The elders"]);
+    expect(await names(user)).toEqual(["The elders"]);
   });
 
-  it("refuses an id that is not one, and a name or a list left empty", async () => {
-    const view = { id, sub, surface: "staff", name: "Elders", payload };
-    await expect(
-      db.admin.views.save({ ...view, id: "elders" }),
-    ).rejects.toThrow();
-    const fresh = { ...view, id: "9c3b7a6d-1e2f-4a5b-8c7d-6e5f4a3b2c1d" };
-    expect(await refusal(db.admin.views.save({ ...fresh, name: "" }))).toMatch(
+  it("refuses a name or a list left empty, and a view of no user", async () => {
+    const view = {
+      id: "fresh",
+      user,
+      surface: "people",
+      name: "Elders",
+      payload,
+    };
+    expect(await refusal(db.views.save({ ...view, name: "" }))).toMatch(
       /views_name_check/,
     );
+    expect(await refusal(db.views.save({ ...view, surface: "" }))).toMatch(
+      /views_surface_check/,
+    );
     expect(
-      await refusal(db.admin.views.save({ ...fresh, surface: "" })),
-    ).toMatch(/views_surface_check/);
+      await refusal(
+        db.views.save({
+          ...view,
+          user: "5d2a8a7e-2b1c-4c3d-8e9f-0a1b2c3d4e5f",
+        }),
+      ),
+    ).toMatch(/views_user_id_fkey/);
   });
 
   it("removes a view, and every view of a user removed", async () => {
-    expect(await db.admin.views.delete({ id, sub, surface: "staff" })).toBe(1);
-    expect(await names(sub)).toEqual([]);
+    expect(await db.views.delete({ id, user, surface: "people" })).toBe(1);
+    expect(await names(user)).toEqual([]);
+    expect(await names(user, "content")).toEqual(["Pages"]);
 
-    await db.admin.views.save({
-      id,
-      sub: other,
-      surface: "staff",
-      name: "Mine",
-      payload,
-    });
-    expect(await names(other)).toEqual(["Mine"]);
-    for (const user of users) {
-      expect(await db.admin.users.delete({ id: user })).toBe(1);
+    for (const removed of [user, other]) {
+      expect(await db.users.delete({ id: removed })).toBe(1);
     }
     expect(
       await db.build.selectFrom("views").selectAll().execute(),
@@ -3244,9 +3127,10 @@ describe("roles", () => {
     expect(contract.roles.web).toEqual(
       names.filter(
         (name) =>
-          !name.startsWith("admin.users.") &&
+          // What the preset brings is the admin's: who may sign in, and
+          // what each of them has saved.
+          /^(admin|web)\./.test(name) &&
           !name.startsWith("admin.folders.") &&
-          !name.startsWith("admin.views.") &&
           !name.startsWith("admin.changes.") &&
           // The people's private columns are not web's to read.
           !name.startsWith("admin.people.") &&
@@ -3379,11 +3263,24 @@ describe("roles", () => {
   it("keeps the users from web", async () => {
     await expect(
       // @ts-expect-error: not a query of web.
-      web.query("admin.users.list", {}),
+      web.query("users.list", {}),
     ).rejects.toBeInstanceOf(ForbiddenQueryError);
     await expect(
       web.build.selectFrom("users").selectAll().execute(),
     ).rejects.toThrow(/permission denied for table users/);
+    await expect(
+      web.build.selectFrom("user_access").selectAll().execute(),
+    ).rejects.toThrow(/permission denied for view user_access/);
+  });
+
+  it("signs a user in and keeps their views as admin", async () => {
+    const [first] = await admin.users.list();
+    expect(first).toMatchObject({ email: "alex@zoobz.io", roles: ["admin"] });
+    const view = { id: "granted", user: first!.id, surface: "people" };
+    expect(
+      await admin.views.save.first({ ...view, name: "Granted", payload: {} }),
+    ).toMatchObject({ id: "granted" });
+    expect(await admin.views.delete(view)).toBe(1);
   });
 
   it("keeps a person's private columns, and the members, from web", async () => {

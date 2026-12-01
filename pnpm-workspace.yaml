@@ -32,6 +32,7 @@ catalog:
   "@vitejs/plugin-vue": "^6.0.8"
   "@vitest/coverage-v8": "^5.0.3"
   "@vue/test-utils": "^2.4.11"
+  "@zoobzio/database": "0.1.14"
   "@zoobzio/editor": "0.1.14"
   "@zoobzio/icons": "0.1.14"
   "@zoobzio/nuxt": "0.1.14"

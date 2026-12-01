@@ -7,6 +7,6 @@ import { useViews } from "~~/server/composables/views";
 /** The views whoever is signed in has saved of one list. */
 export default defineEventHandler(async (event) => {
   const { surface } = await getValidatedRouterParams(event, viewList.parse);
-  const sub = await useAuthentication().subject(event);
-  return useViews().list(sub, surface);
+  const user = await useAuthentication().account(event);
+  return useViews().list(user, surface);
 });

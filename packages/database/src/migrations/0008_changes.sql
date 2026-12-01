@@ -10,7 +10,7 @@ CREATE TABLE changes (
   version bigint NOT NULL DEFAULT 0
 );
 
-INSERT INTO changes (surface) VALUES ('people'), ('content');
+INSERT INTO changes (surface) VALUES ('people'), ('content'), ('sermons');
 
 -- A write to a list's table, counted against the list the trigger names.
 -- Once a statement, however many rows it touched.
@@ -34,3 +34,8 @@ FOR EACH STATEMENT EXECUTE FUNCTION changes_counted('content');
 CREATE TRIGGER folders_counted
 AFTER INSERT OR UPDATE OR DELETE ON folders
 FOR EACH STATEMENT EXECUTE FUNCTION changes_counted('content');
+
+-- A sync from the church's YouTube channel is a write of the sermons too.
+CREATE TRIGGER sermons_counted
+AFTER INSERT OR UPDATE OR DELETE ON sermons
+FOR EACH STATEMENT EXECUTE FUNCTION changes_counted('sermons');

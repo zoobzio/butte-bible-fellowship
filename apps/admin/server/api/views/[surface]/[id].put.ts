@@ -22,13 +22,10 @@ export default defineEventHandler(async (event) => {
   const body = await readValidatedBody(event, (data): ViewBody =>
     VIEW_BODIES[path.surface].parse(data),
   );
-  const sub = await useAuthentication().subject(event);
-  const record = await useViews().save(sub, path, body);
+  const user = await useAuthentication().account(event);
+  const record = await useViews().save(user, path, body);
   if (record === null) {
-    throw createError({
-      statusCode: 409,
-      message: "You can only save your own views",
-    });
+    throw createError({ statusCode: 500, message: "View not saved" });
   }
   return record;
 });

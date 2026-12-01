@@ -7,6 +7,13 @@ Postgres in memory, describes every query, and writes `.output/`, which is
 what this package exports. An app imports the build and has the database:
 the kit and the sources never reach it.
 
+The build extends a preset, [`@zoobzio/database`](https://github.com/zoobzio/foundation/tree/main/packages/database):
+the users of the admin, how each signs in and what each may do, and the
+saved views of its lists. Its migrations run before the site's own, and its
+queries join the contract beside them. What it brings is written here
+nowhere: this package adds the site's tables, the grants of its roles, and
+the seed of which roles there are.
+
 The tables are the site's kinds of data: `home`, `about` and `connect`,
 the three pages with a layout of their own, each a table of one row that
 holds whatever its layout shows; `content`, the pages written in the admin, each named by
@@ -31,8 +38,9 @@ written about it and its recording on the church's YouTube channel; and `appeara
 one row as the three pages are: the color the admin set each ramp of the
 palette to as `seeds`, the overrides of the theme's tokens those come to as
 `patch`, which is what the site applies, and the context of each modifier a
-visitor starts with as `input`. Beside them, `users` is who may sign in to the admin app,
-and `views` is the arrangements of the admin's lists each of them has saved:
+visitor starts with as `input`. Beside them, the preset's `users` is who may sign in to the admin app,
+each with the `identities` they sign in by and the `roles` they hold, and
+its `views` is the arrangements of the admin's lists each of them has saved:
 one table for every list, each row a user's own, named for the list it is
 over by its `surface`, with the arrangement itself as `payload`; and
 `changes` is what the admin's lists that keep themselves up to date have
@@ -57,10 +65,11 @@ would not have offered.
 
 ```
 bezoar.config.ts   the kit config: the output directory, the defaults for the rest
-src/migrations/    the schema, forward only: staff, events, sermons, users, staff search, like escape, search cost, staff status, events search, events trim, content, pages, folders, connect, views, documents, appearance, paths, people, changes, sermons sync, sermons published
-src/seeds/         the people, the events and the first admin user, each safe to run again
+src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes
+src/seeds/         the people, the events, the admin's roles and the first admin user, each safe to run again
 src/queries/web/   what the site reads: home, about, connect, content, staff, events, sermons, appearance
 src/queries/admin/ what the admin app will read and write: the same, in full, the staff as the people they are among
+                   (the users and the views are the preset's queries: identities, users, views)
 src/roles/         what each app's role may do: web reads, admin reads and writes
 tests/             the build, run through @bezoar/testing
 ```
@@ -133,7 +142,7 @@ church's IANA time zone, which every search passes.
 written about it. `create` and `update` write the details and leave both
 alone. Its `list` is searched as the people's is: a page of `size` rows
 from `offset`, each carrying the `total`; `q` looked for in the `search`
-column the events trim migration keeps, the title, the slug, the summary
+column the events migration keeps, the title, the slug, the summary
 and the text of the body as one text, nearest first when no `sort` is
 asked for; whether it recurs and the day of the week its date falls on,
 held or not, `recurring_is` and `day_not` and the like; the text filters
@@ -174,9 +183,7 @@ the row was last changed, `update`, which writes the metadata, and `body`,
 what is written on the page, on its own; `admin.home.image` sets the
 picture's URL on its own too, null to clear it. None takes an id, and
 there is no `create` and no `delete`: the pages migration makes each row
-with its table, with the words the site had, and where the two pages were
-rows of the content, `index` and `about-us`, it moves what was written on
-them across and takes them out of the content.
+with its table, with the words the site opens with.
 
 `web.connect.fetch` reads the connect page the same way: its title and
 description, the header it opens with, and how to find and reach the
@@ -185,8 +192,7 @@ church — the `address`, which the site draws the page's map from too, the
 of text to a line of the page, each but the address null when the page
 says nothing of it — over what is written on it, which is null until the
 admin writes it. `admin.connect` has `fetch`, `update` and `body`, as the
-other two have. The connect migration makes its row, with the words the
-site had in its interface's messages and its configuration.
+other two have. The pages migration makes its row too.
 
 `web.content.fetch` is a page written in the admin, by its slug, with
 its title, description and body, and `web.content.list` the slug of
@@ -201,7 +207,7 @@ be served, lowercase: the content is to hold the site's static assets as
 well as its pages, so no list of kinds is kept, and a type is whatever one
 is. A page is made an article, `application/vnd.bbf.article+json`, the
 site's own type for the tree the admin's editor writes, which the
-documents migration gives every page and a row is given when nothing names
+content migration gives a row when nothing names
 another. Its `size` is written with what it holds: `body` sets it to the
 bytes of the body as text, zero for none, and whatever writes a document
 of another type writes its size. Its `list` is not a page of a search, as the others'
@@ -221,7 +227,7 @@ or by the `name`, `size`, `created_at` or `updated_at` its `sort` names in
 folder holds itself. Its `size` and `updated_at` are of all that is under
 it, however deep: the bytes of every document, and when it, or anything
 under it, was last changed. All three are columns of its row, which the
-documents migration adds and fills in once, so `list` and `fetch` read a
+content migration keeps, so `list` and `fetch` read a
 folder's row and nothing under it, however much that is. They are kept in
 step by triggers, `content_carried` on the content and `folders_made` and
 `folders_placed` on the folders: a document written, filed elsewhere or
@@ -238,17 +244,15 @@ that holds nothing and leaves one that holds anything, which is how the
 two tell a caller apart from a folder that is not there: a `fetch` first.
 A name is a folder's own among the folders beside it.
 
-`admin.views` has `list`, `save` and `delete`, each of one user's views of
-one list: the user named by `sub`, as their session names them, and the
-list by `surface`. A view's `id` is a UUID its maker gives it before it is
-stored, so `save` is the one write: it writes a new view, or gives the
-user's own of that list its new `name` and `payload`, and returns the row
-either way. Given the id of a view of another user's, or of another list,
-it changes nothing and returns none, as it does for a `sub` no user is
-bound to; `delete` removes none then either. The `payload` is `jsonb`, and
-the database holds it to no shape: each list's arrangement is its own, and
-the admin's API checks it against the surface's schema of `@bbf/schema`
-before it is saved. A user removed takes their views along.
+The saved views are the preset's: `views.list`, `views.save` and
+`views.delete`, each of one user's views of one list, the user named by
+`user`, their id, and the list by `surface`. A view's `id` is text its
+maker gives it, its own among that user's views of that list, so `save` is
+the one write: it writes a new view, or gives the one there is its new
+`name` and `payload`, and returns the row either way. The `payload` is
+`jsonb`, and the database holds it to no shape: each list's arrangement is
+its own, and the admin's API checks it against the surface's schema of
+`@bbf/schema` before it is saved. A user removed takes their views along.
 
 `admin.changes` has `fetch`, the `version` of the list a `surface` names,
 as text: the mark a list is read at. The admin's API reads it before the
@@ -258,21 +262,23 @@ is kept, and no date compared, because a row removed leaves nothing behind
 to be found newer than a date, and because a count read before the list
 is never ahead of it, where two clocks may be.
 
-`admin.users` has the same, and two more for signing in. A user is added
-by their email and a `user_role` — `admin` or `editor`, the roles of
-`@bbf/patents` — and is bound to Google's subject (`sub`) the first time
-they sign in: `admin.users.claim` binds it to the user added by that
-email, when no subject is bound yet, and `admin.users.subject` finds the
-user by it on every request after. An `update` that changes the email
-unbinds the user until they sign in with the new one. The admin app passes
-`claim` only an email Google has verified.
+The users are the preset's too, under `users` and `identities`, and its
+README says what each query does. A user is added by their email, with
+`users.create`, and given a role with `users.assign`: `admin` or `editor`,
+the roles of `@bbf/patents`, which are rows here and not a type, each with
+the scopes it grants. The roles seed writes both, and owns what each
+grants: run again, it restores it. A user is bound to Google's subject the
+first time they sign in: `identities.claim` binds it to the user added by
+that email, when Google is not bound to them yet, and `identities.user`
+finds the user by it on every request after, with their `roles` and
+`scopes`. The admin app passes `claim` only an email Google has verified,
+and lets in no user with `disabled_at` set.
 
 A person's `bio`, an event's `body` and a page's `body` are `jsonb`: the HTML tree (hast)
 the app renders, written as the admin's editor hands it over and served to
 the site as it is, where a sermon's `body` is the Markdown it was written
-as. The events trim migration made the events' bodies so, each paragraph
-of what was Markdown a paragraph of the tree, by `hast_paragraphs`, which
-the seeds write through too.
+as. The seeds write an event's body through `hast_paragraphs`, each
+paragraph of plain text a paragraph of the tree.
 
 An argument written into a column the schema lets be null — a summary, a
 title, an address, a birthday, a
@@ -295,10 +301,10 @@ so the contract carries, by role, the queries the role may run.
 
 `web` has `SELECT` on `home`, `about`, `connect`, `content`, `events` and `sermons`, and on the columns of `people` the site shows, a person's id, name, role, title, summary, bio, photo, email and phone, and nothing else.
 It may run every read of them, the admin app's plain reads among them, and
-no write; it may not read `users` at all, nor `folders`, `views` or `changes`, which the site has no use for yet. Where a person lives and their birthday are columns it has no grant on, so the database refuses it `admin.people.fetch` and `admin.people.list`, and any read of its own that names them; that it lists the staff and not the members is its query's filter, as a sermon's status is. `admin` has `SELECT`, `INSERT`,
-`UPDATE` and `DELETE` on `content`, `folders`, `people`, `events`, `sermons`, `users` and `views`, and `SELECT` and `UPDATE` alone on
+no write; it may read nothing the preset brings, the `users` and their `views` among it, nor `folders` or `changes`, which the site has no use for yet. Where a person lives and their birthday are columns it has no grant on, so the database refuses it `admin.people.fetch` and `admin.people.list`, and any read of its own that names them; that it lists the staff and not the members is its query's filter, as a sermon's status is. `admin` has `SELECT`, `INSERT`,
+`UPDATE` and `DELETE` on `content`, `folders`, `people`, `events` and `sermons`, and on every table of the preset, with `SELECT` on its `user_access`, and `SELECT` and `UPDATE` alone on
 `home`, `about` and `connect`, whose one row is neither added nor removed, and on `changes`, whose rows the triggers of the lists' tables write as whoever wrote to them, and may run every query. Each `id` is an identity column, which
-Postgres fills without a privilege on its sequence, or for a view a UUID it is handed, so the tables are the
+Postgres fills without a privilege on its sequence, or for a user a UUID the database makes, so the tables are the
 whole of each grant.
 
 Each app scopes its service to its role, `bezoar: { role: "web" }` in

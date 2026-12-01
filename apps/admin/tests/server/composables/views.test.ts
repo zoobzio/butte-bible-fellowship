@@ -3,18 +3,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { service } from "@bbf/nuxt/testing/bezoar";
 import { useViews } from "~~/server/composables/views";
 
-const SUB = "104958204857204857204";
+const USER = "6f1d2c3b-4a59-4e68-9f70-8a1b2c3d4e5f";
 
 const ID = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
 
-/* A view of someone else's: a save of it writes nothing. */
+/* A view the database hands nothing back for. */
 const TAKEN = "5d2a8a7e-2b1c-4c3d-8e9f-0a1b2c3d4e5f";
 
 const PAYLOAD = { sorting: [{ id: "name", desc: true }], pageSize: 50 };
 
 const ROW = {
   id: ID,
-  surface: "people",
   name: "Elders",
   payload: PAYLOAD as unknown,
   created_at: new Date("2026-10-17T18:00:00Z"),
@@ -30,8 +29,8 @@ const RECORD = {
   updatedAt: "2026-10-18T09:30:00.000Z",
 };
 
-const list = vi.fn(async ({ sub }: { sub: string; surface: string }) =>
-  sub === SUB ? [ROW] : [],
+const list = vi.fn(async ({ user }: { user: string; surface: string }) =>
+  user === USER ? [ROW] : [],
 );
 const saved = vi.fn(
   async (view: { id: string; name: string; payload: unknown }) =>
@@ -42,7 +41,7 @@ const saved = vi.fn(
 const deleted = vi.fn(async ({ id }: { id: string }) => (id === ID ? 1 : 0));
 
 Object.assign(service, {
-  admin: { views: { list, save: { first: saved }, delete: deleted } },
+  views: { list, save: { first: saved }, delete: deleted },
 });
 
 afterEach(() => {
@@ -51,21 +50,21 @@ afterEach(() => {
 
 describe("useViews", () => {
   it("lists a user's views of one list, each as the admin reads it", async () => {
-    expect(await useViews().list(SUB, "people")).toEqual([RECORD]);
-    expect(list).toHaveBeenLastCalledWith({ sub: SUB, surface: "people" });
+    expect(await useViews().list(USER, "people")).toEqual([RECORD]);
+    expect(list).toHaveBeenLastCalledWith({ user: USER, surface: "people" });
     expect(await useViews().list("someone-else", "people")).toEqual([]);
   });
 
   it("saves a view under the id its address names, for the user, and hands back the record", async () => {
     const path = { surface: "people" as const, id: ID };
     const body = { name: "The elders", payload: { ...PAYLOAD, pageSize: 10 } };
-    expect(await useViews().save(SUB, path, body)).toEqual({
+    expect(await useViews().save(USER, path, body)).toEqual({
       ...RECORD,
       name: "The elders",
       payload: body.payload,
     });
     expect(saved).toHaveBeenLastCalledWith({
-      sub: SUB,
+      user: USER,
       surface: "people",
       id: ID,
       name: "The elders",
@@ -73,10 +72,10 @@ describe("useViews", () => {
     });
   });
 
-  it("hands back nothing when the view was not the user's to save", async () => {
+  it("hands back nothing when the database wrote no view", async () => {
     expect(
       await useViews().save(
-        SUB,
+        USER,
         { surface: "people", id: TAKEN },
         { name: "Elders", payload: PAYLOAD },
       ),
@@ -84,16 +83,16 @@ describe("useViews", () => {
   });
 
   it("removes a user's view, and says whether there was one", async () => {
-    expect(await useViews().remove(SUB, { surface: "people", id: ID })).toBe(
+    expect(await useViews().remove(USER, { surface: "people", id: ID })).toBe(
       true,
     );
     expect(deleted).toHaveBeenLastCalledWith({
-      sub: SUB,
+      user: USER,
       surface: "people",
       id: ID,
     });
-    expect(await useViews().remove(SUB, { surface: "people", id: TAKEN })).toBe(
-      false,
-    );
+    expect(
+      await useViews().remove(USER, { surface: "people", id: TAKEN }),
+    ).toBe(false);
   });
 });

@@ -40,6 +40,7 @@
     "@bezoar/testing": "catalog:",
     "@electric-sql/pglite": "catalog:",
     "@types/node": "catalog:",
+    "@zoobzio/database": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

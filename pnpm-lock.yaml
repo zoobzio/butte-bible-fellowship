@@ -90,6 +90,9 @@ catalogs:
     '@vue/test-utils':
       specifier: ^2.4.11
       version: 2.4.11
+    '@zoobzio/database':
+      specifier: 0.1.14
+      version: 0.1.14
     '@zoobzio/editor':
       specifier: 0.1.14
       version: 0.1.14
@@ -500,6 +503,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.2.0
+      '@zoobzio/database':
+        specifier: 'catalog:'
+        version: 0.1.14
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -2836,6 +2842,9 @@ packages:
 
   '@zoobzio/code@0.1.14':
     resolution: {integrity: sha512-UXXrSVAXDd6HTMy3F2xLGWo3t6XWvx4JtSWHtuhlEUjYozUJG/c9dSbQazLn5a3EdUgMEDA/OwnwNuDDyEVMOQ==}
+
+  '@zoobzio/database@0.1.14':
+    resolution: {integrity: sha512-LBk9/zJeIDzWy4q5Fp1jSXpxHYgGR4B8xDKA0ngjQU3BK8vsYu9qTzzlnDpzxUi957UFzgb8r1UhtDHHtINUow==}
 
   '@zoobzio/editor@0.1.14':
     resolution: {integrity: sha512-OMJBYb3/qk53Pf7+VcCAEV3bOz1Z5n7FZC1TpBYSyx9AmGmyowQYmtPap6DzFG3sYHJLzYJZx2uTUOOZ/gcAsA==}
@@ -8926,6 +8935,8 @@ snapshots:
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
       '@zoobzio/kit': 0.1.14
+
+  '@zoobzio/database@0.1.14': {}
 
   '@zoobzio/editor@0.1.14(happy-dom@20.11.6)':
     dependencies:

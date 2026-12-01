@@ -11,43 +11,40 @@ import { useDatabase } from "#layers/bbf/server/composables/database";
 
 /**
  * The saved views of the admin's lists, each a user's own: every call
- * names whose by `sub`, as their session names them, and reaches no one
- * else's.
+ * names whose by the id of the user, and reaches no one else's.
  */
 export const useViews = () => {
   const db = useDatabase();
 
   /** A user's views of one list, in the order they were saved. */
   const list = async (
-    sub: string,
+    user: string,
     surface: ViewSurface,
   ): Promise<ViewRecords> => {
-    const rows = await db.admin.views.list({ sub, surface });
-    return rows.map(toViewRecord);
+    const rows = await db.views.list({ user, surface });
+    return rows.map((row) => toViewRecord(row, surface));
   };
 
   /**
    * A view saved under the id its address names: a new one written, or
-   * the user's own of that list given its new name and payload. Nothing
-   * when the id is a view of another user's or of another list, which is
-   * left as it is. The payload is the body's, as its list's schema left
-   * it: the database holds it to no shape.
+   * the user's own of that list given its new name and payload. An id is
+   * a view's own among its user's views of the list, so a save never
+   * reaches a view of another user's. The payload is the body's, as its
+   * list's schema left it: the database holds it to no shape.
    */
   const save = async (
-    sub: string,
+    user: string,
     path: ViewPath,
     body: ViewBody,
   ): Promise<ViewRecord | null> => {
-    const row = await db.admin.views.save.first(
-      toViewArguments(sub, path, body),
-    );
-    return row === null ? null : toViewRecord(row);
+    const row = await db.views.save.first(toViewArguments(user, path, body));
+    return row === null ? null : toViewRecord(row, path.surface);
   };
 
   /** Removes a user's own view of a list. */
-  const remove = async (sub: string, path: ViewPath): Promise<boolean> => {
-    const deleted = await db.admin.views.delete({
-      sub,
+  const remove = async (user: string, path: ViewPath): Promise<boolean> => {
+    const deleted = await db.views.delete({
+      user,
       surface: path.surface,
       id: path.id,
     });
