@@ -24,7 +24,7 @@ export interface SiteForm<Form, Saved> extends Pick<
   id: string;
   endpoint: string;
   record: ZodType<Saved>;
-  toForm: (record: Saved) => Form;
+  toForm: (record: Saved) => NonNullable<FormOptions<Form>["defaults"]>;
   toBody: (form: Form) => Record<string, unknown>;
   picture?: {
     endpoint: string;
