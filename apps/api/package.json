@@ -1,0 +1,38 @@
+{
+  "name": "@bbf/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "start": "tsx --env-file-if-exists=.env src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bbf/database": "workspace:*",
+    "@bbf/operations": "workspace:*",
+    "@bbf/patents": "workspace:*",
+    "@bbf/schema": "workspace:*",
+    "@bezoar/pg": "catalog:",
+    "@bezoar/pglite": "catalog:",
+    "@electric-sql/pglite": "catalog:",
+    "@letters-patent/google": "catalog:",
+    "@letters-patent/nuxt": "catalog:",
+    "@open-apiary/h3": "catalog:",
+    "bezoar": "catalog:",
+    "h3": "catalog:",
+    "letters-patent": "catalog:",
+    "open-apiary": "catalog:",
+    "tsx": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@bbf/toolbox": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

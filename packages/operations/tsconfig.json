@@ -1,0 +1,9 @@
+{
+  "extends": "@bbf/toolbox/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom"],
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": ["apiary.config.ts", "src", "tests", "vitest.config.ts"]
+}

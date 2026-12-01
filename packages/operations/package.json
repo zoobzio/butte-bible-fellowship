@@ -1,0 +1,66 @@
+{
+  "name": "@bbf/operations",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./.output/index.d.mts",
+      "import": "./.output/index.mjs"
+    },
+    "./routes/*": {
+      "types": "./.output/routes/*.d.mts",
+      "import": "./.output/routes/*.mjs"
+    },
+    "./contracts": {
+      "types": "./.output/contracts.d.mts",
+      "import": "./.output/contracts.mjs"
+    },
+    "./errors": {
+      "types": "./.output/errors.d.mts",
+      "import": "./.output/errors.mjs"
+    },
+    "./services": {
+      "types": "./.output/services.d.mts",
+      "import": "./.output/services.mjs"
+    },
+    "./types": {
+      "types": "./.output/types.d.mts",
+      "import": "./.output/types.mjs"
+    },
+    "./manifest.json": "./.output/manifest.json",
+    "./openapi.json": "./.output/openapi.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "apiary build",
+    "prepare": "apiary build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bbf/database": "workspace:*",
+    "@bbf/schema": "workspace:*",
+    "@bbf/utils": "workspace:*",
+    "@vercel/blob": "catalog:",
+    "@zoobzio/operations": "catalog:",
+    "objectively": "catalog:"
+  },
+  "devDependencies": {
+    "@bbf/toolbox": "workspace:*",
+    "@bezoar/pglite": "catalog:",
+    "@electric-sql/pglite": "catalog:",
+    "@open-apiary/kit": "catalog:",
+    "@types/node": "catalog:",
+    "bezoar": "catalog:",
+    "open-apiary": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "bezoar": "catalog:",
+    "open-apiary": "catalog:",
+    "zod": "catalog:"
+  }
+}

@@ -18,7 +18,7 @@ change the admin app makes never reaches the site. To see them together,
 run both over one database in Docker:
 
 ```sh
-make dev          # Postgres, the site at :3000 and the admin at :3001, detached
+make dev          # Postgres, the site at :3000, the admin at :3001 and the API at :3002, detached
 make logs         # follow their output; `make up` runs them in the foreground
 make psql         # a shell on the database
 make down         # stop; `make reset` also drops the database

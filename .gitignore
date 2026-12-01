@@ -3,6 +3,9 @@
 .output
 .data
 
+# open-apiary
+.apiary
+
 # Test coverage
 .coverage
 
