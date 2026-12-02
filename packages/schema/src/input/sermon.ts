@@ -127,8 +127,8 @@ export const sermonBatchQuery = z.object({
       examples: ["faith"],
     }),
   ...matchColumn("status", contentStatus, "status"),
-  ...textColumn("title", "title"),
-  ...textColumn("speaker", "speaker"),
-  ...textColumn("summary", "summary"),
+  ...textColumn("title", "title", "faith"),
+  ...textColumn("speaker", "speaker", "pastor"),
+  ...textColumn("summary", "summary", "James"),
   ...dayColumn("date", "The day the sermons listed were preached"),
 });

@@ -12,7 +12,10 @@ export const sermon = z
         "What the sermon's own page is called in its address: /sermons/<slug>.",
       examples: ["faith-and-works"],
     }),
-    title: z.string().meta({ examples: ["Faith & Works"] }),
+    title: z.string().meta({
+      description: "What the sermon is called.",
+      examples: ["Faith & Works"],
+    }),
     speaker: z
       .string()
       .optional()
@@ -93,10 +96,16 @@ export const sermonRecord = z
 export const sermonDetail = z
   .object({
     ...sermonRecord.shape,
-    body: z.string().optional().meta({
-      description:
-        "What is written about it, as the Markdown it was written in. Left out, nothing is.",
-    }),
+    body: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "What is written about it, as the Markdown it was written in. Left out, nothing is.",
+        examples: [
+          "James 2 asks what faith does.\n\n## Outline\n\n- Hearing\n- Doing",
+        ],
+      }),
   })
   .meta({
     id: "SermonDetail",

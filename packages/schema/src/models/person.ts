@@ -28,7 +28,10 @@ const bio = hast.optional().meta({
 export const staffMember = z
   .object({
     id: identity,
-    name: z.string().meta({ examples: ["Jane Doe"] }),
+    name: z.string().meta({
+      description: "Their name in full: the first, then the last.",
+      examples: ["Jane Doe"],
+    }),
     role: personRole,
     title: z
       .string()
@@ -53,11 +56,20 @@ export const staffMember = z
         description: "The URL of their photo.",
         examples: ["https://cdn.example.com/staff/jane-doe.jpg"],
       }),
-    email: z.email().optional(),
+    email: z
+      .email()
+      .optional()
+      .meta({
+        description: "Their email address.",
+        examples: ["jane.doe@example.com"],
+      }),
     phone: z
       .string()
       .optional()
-      .meta({ examples: ["530-555-0100"] }),
+      .meta({
+        description: "Their phone number, as it was written.",
+        examples: ["530-555-0100"],
+      }),
   })
   .meta({
     id: "StaffMember",
@@ -72,7 +84,10 @@ export const staffMembers = z.array(staffMember).meta({
 export const personRecord = z
   .object({
     id: identity,
-    firstName: z.string().meta({ examples: ["Jane"] }),
+    firstName: z.string().meta({
+      description: "Their first name.",
+      examples: ["Jane"],
+    }),
     lastName: z.string().meta({
       description:
         "Their last name. Empty for a name written as one before its parts were kept apart, until it is written.",
@@ -91,18 +106,35 @@ export const personRecord = z
           "What they are called for what they do, which the site shows in place of their role.",
         examples: ["Worship Director"],
       }),
-    summary: z.string().optional().meta({
-      description: "A line or two about them, as a card shows.",
-    }),
+    summary: z
+      .string()
+      .optional()
+      .meta({
+        description: "A line or two about them, as a card shows.",
+        examples: ["Has served as an elder since 2010."],
+      }),
     bio,
-    photo: z.url().optional().meta({
-      description: "The URL of their photo.",
-    }),
-    email: z.email().optional(),
+    photo: z
+      .url()
+      .optional()
+      .meta({
+        description: "The URL of their photo.",
+        examples: ["https://cdn.example.com/staff/jane-doe.jpg"],
+      }),
+    email: z
+      .email()
+      .optional()
+      .meta({
+        description: "Their email address.",
+        examples: ["jane.doe@example.com"],
+      }),
     phone: z
       .string()
       .optional()
-      .meta({ examples: ["530-555-0100"] }),
+      .meta({
+        description: "Their phone number, as it was written.",
+        examples: ["530-555-0100"],
+      }),
     address: z
       .string()
       .optional()

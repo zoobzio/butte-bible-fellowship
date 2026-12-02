@@ -40,13 +40,13 @@ export const personQuery = listingQuery.extend({
   roleNot: personRole.optional().meta({
     description: "A role the people listed do not hold. Left out, none.",
   }),
-  ...textColumn("name", "name in full"),
-  ...textColumn("title", "title"),
-  ...textColumn("email", "email"),
-  ...textColumn("phone", "phone"),
-  ...textColumn("summary", "summary"),
-  ...textColumn("address", "address"),
-  ...textColumn("photo", "photo's URL"),
+  ...textColumn("name", "name in full", "doe"),
+  ...textColumn("title", "title", "director"),
+  ...textColumn("email", "email", "example.com"),
+  ...textColumn("phone", "phone", "530"),
+  ...textColumn("summary", "summary", "elder"),
+  ...textColumn("address", "address", "Main St"),
+  ...textColumn("photo", "photo's URL", "jane-doe"),
   ...dayColumn("updatedAt", "The day the people listed were last changed"),
   ...dayColumn("createdAt", "The day the people listed were added"),
   since,
@@ -84,27 +84,50 @@ export const personBody = z
     firstName: z
       .string()
       .min(1)
-      .meta({ examples: ["Jane"] }),
+      .meta({ description: "Their first name.", examples: ["Jane"] }),
     lastName: z
       .string()
       .min(1)
-      .meta({ examples: ["Doe"] }),
+      .meta({ description: "Their last name.", examples: ["Doe"] }),
     role: personRole,
-    title: z.string().optional().meta({
-      description:
-        "What they are called for what they do, which the site shows in place of their role.",
-    }),
-    summary: z.string().optional().meta({
-      description: "A line or two about them, as a card shows.",
-    }),
-    email: z.email().optional(),
+    title: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "What they are called for what they do, which the site shows in place of their role.",
+        examples: ["Worship Director"],
+      }),
+    summary: z
+      .string()
+      .optional()
+      .meta({
+        description: "A line or two about them, as a card shows.",
+        examples: ["Has served as an elder since 2010."],
+      }),
+    email: z
+      .email()
+      .optional()
+      .meta({
+        description: "Their email address.",
+        examples: ["jane.doe@example.com"],
+      }),
     phone: personPhone.optional(),
-    address: z.string().optional().meta({
-      description: "Where they live: a line of text to a line of the address.",
-    }),
-    birthday: z.iso.date().optional().meta({
-      description: "The day they were born, as YYYY-MM-DD.",
-    }),
+    address: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "Where they live: a line of text to a line of the address.",
+        examples: ["123 Main St\nButte, MT 59701"],
+      }),
+    birthday: z.iso
+      .date()
+      .optional()
+      .meta({
+        description: "The day they were born, as YYYY-MM-DD.",
+        examples: ["1980-04-12"],
+      }),
   })
   .meta({
     id: "PersonBody",

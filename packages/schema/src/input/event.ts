@@ -63,10 +63,10 @@ export const eventQuery = listingQuery.extend({
   ...sorting(eventSort),
   ...matchColumn("recurring", flag, "answer to whether they recur"),
   ...matchColumn("day", eventDay, "day of the week"),
-  ...textColumn("title", "title"),
-  ...textColumn("slug", "slug"),
-  ...textColumn("summary", "summary"),
-  ...textColumn("image", "picture's URL"),
+  ...textColumn("title", "title", "worship"),
+  ...textColumn("slug", "slug", "worship"),
+  ...textColumn("summary", "summary", "Sunday"),
+  ...textColumn("image", "picture's URL", "worship-service"),
   ...dayColumn("date", "The date the events listed are held"),
   ...dayColumn("updatedAt", "The day the events listed were last changed"),
   ...dayColumn("createdAt", "The day the events listed were added"),
@@ -140,11 +140,18 @@ const eventFields = z.object({
   title: z
     .string()
     .min(1)
-    .meta({ examples: ["Worship Service"] }),
-  summary: z.string().optional().meta({
-    description:
-      "A line or two about it, as a card shows and search engines list.",
-  }),
+    .meta({
+      description: "What the event is called.",
+      examples: ["Worship Service"],
+    }),
+  summary: z
+    .string()
+    .optional()
+    .meta({
+      description:
+        "A line or two about it, as a card shows and search engines list.",
+      examples: ["We gather on Sunday morning to worship God together."],
+    }),
   date: z.iso.date().meta({
     description:
       "The date it is held, as YYYY-MM-DD. A recurring event is held every week on this date's day of the week.",

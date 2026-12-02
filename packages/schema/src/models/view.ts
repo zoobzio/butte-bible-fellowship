@@ -29,8 +29,23 @@ export const viewRecord = z
       description: "The list it is a view of.",
       examples: ["people"],
     }),
-    name: z.string().meta({ examples: ["Elders"] }),
+    name: z.string().meta({
+      description: "What whoever saved it called it.",
+      examples: ["Elders"],
+    }),
     payload: z.unknown().meta({
+      examples: [
+        {
+          sorting: [{ id: "name", desc: false }],
+          columnOrder: [],
+          columnPinning: { start: ["name"], end: [] },
+          columnVisibility: { address: false },
+          columnSizing: {},
+          pageSize: 25,
+          clauses: [],
+          interval: 0,
+        },
+      ],
       description:
         "The arrangement it holds, as it was stored. It was checked against its list's schema when it was saved, and is not held to it here: one saved before the list changed still reads, for whoever reads it to set aside.",
     }),

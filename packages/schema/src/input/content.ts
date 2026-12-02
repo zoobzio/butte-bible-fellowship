@@ -34,9 +34,9 @@ export const contentQuery = z.object({
     examples: ["beliefs"],
   }),
   ...sorting(contentSort),
-  ...textColumn("title", "title"),
-  ...textColumn("slug", "slug"),
-  ...textColumn("mime", "media type"),
+  ...textColumn("title", "title", "about"),
+  ...textColumn("slug", "slug", "about"),
+  ...textColumn("mime", "media type", "image/"),
   ...dayColumn("updatedAt", "The day the pages listed were last changed"),
   since,
 });
@@ -49,10 +49,17 @@ export const contentBody = z
     title: z
       .string()
       .min(1)
-      .meta({ examples: ["About Us – Butte Bible Fellowship"] }),
-    description: z.string().optional().meta({
-      description: "What search engines show for the page.",
-    }),
+      .meta({
+        description: "What the browser's tab and search engines show.",
+        examples: ["About Us – Butte Bible Fellowship"],
+      }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description: "What search engines show for the page.",
+        examples: ["Who we are, what we believe and how we gather."],
+      }),
   })
   .meta({
     id: "ContentBody",

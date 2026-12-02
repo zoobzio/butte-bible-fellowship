@@ -37,7 +37,11 @@ export const getViewsBySurface = apiary
     return views.map((view) => toRecord(view, surface));
   })
   .withTags("views")
-  .withSpec({ summary: "List the caller's views of a list" });
+  .withSpec({
+    summary: "List the caller's views of a list",
+    description:
+      "The views the caller has saved of one of the admin's lists, in the order they were saved. A caller reads their own views and no one else's.",
+  });
 
 /**
  * A view, saved under the id its maker gave it: written when it is new,
@@ -63,7 +67,11 @@ export const putViewsBySurfaceById = apiary
   })
   .withExceptions(BadRequestException)
   .withTags("views")
-  .withSpec({ summary: "Save a view of the caller's" });
+  .withSpec({
+    summary: "Save a view of the caller's",
+    description:
+      "Saves a view under the id its maker gave it: it is written when the id is new, and its name and payload replaced when the view is the caller's already. The payload is checked against the list the view is of, and one that does not fit is a 400.",
+  });
 
 /** A view of whoever is signed in, removed. */
 export const deleteViewsBySurfaceById = apiary
@@ -76,4 +84,7 @@ export const deleteViewsBySurfaceById = apiary
   .withStatus(204)
   .withExceptions(NotFoundException)
   .withTags("views")
-  .withSpec({ summary: "Delete a view of the caller's" });
+  .withSpec({
+    summary: "Delete a view of the caller's",
+    description: "Removes one of the caller's own views.",
+  });

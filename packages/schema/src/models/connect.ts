@@ -58,10 +58,14 @@ export const connectRecord = z
         "The title the page opens with, which the browser's tab and search engines show too.",
       examples: ["Connect"],
     }),
-    description: z.string().optional().meta({
-      description:
-        "The line under the title the page opens with, which search engines show too.",
-    }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "The line under the title the page opens with, which search engines show too.",
+        examples: ["How to find us, reach us and visit."],
+      }),
     address,
     phone,
     fax,

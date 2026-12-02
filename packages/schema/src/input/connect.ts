@@ -16,6 +16,7 @@ export const connectBody = z
       }),
     description: line.meta({
       description: "The line under the title the page opens with.",
+      examples: ["How to find us, reach us and visit."],
     }),
     address: z
       .string()

@@ -36,7 +36,10 @@ export const churchEvent = z
         "What the event's own page is called in its address: /events/<slug>.",
       examples: ["worship-service"],
     }),
-    title: z.string().meta({ examples: ["Worship Service"] }),
+    title: z.string().meta({
+      description: "What the event is called.",
+      examples: ["Worship Service"],
+    }),
     summary: z
       .string()
       .optional()
@@ -101,18 +104,29 @@ export const eventRecord = z
     slug: slug.meta({
       description: "What the event's own page is called in its address.",
     }),
-    title: z.string().meta({ examples: ["Worship Service"] }),
-    summary: z.string().optional().meta({
-      description:
-        "A line or two about it, as a card shows and search engines list.",
+    title: z.string().meta({
+      description: "What the event is called.",
+      examples: ["Worship Service"],
     }),
+    summary: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "A line or two about it, as a card shows and search engines list.",
+        examples: ["We gather on Sunday morning to worship God together."],
+      }),
     body: hast.optional().meta({
       description:
         "What is written about it, for its own page, as rich text: the tree the app renders, as the admin's editor wrote it.",
     }),
-    image: z.url().optional().meta({
-      description: "The URL of its picture.",
-    }),
+    image: z
+      .url()
+      .optional()
+      .meta({
+        description: "The URL of its picture.",
+        examples: ["https://cdn.example.com/events/worship-service.jpg"],
+      }),
     date: z.iso.date().meta({
       description:
         "The date it is held, as YYYY-MM-DD: the one date of an event held once, and a date a recurring event is held, which names its day of the week.",

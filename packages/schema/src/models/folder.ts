@@ -20,7 +20,10 @@ export const folderRecord = z
           "The folder it is inside, by its id. Left out, it is at the top.",
         examples: [1],
       }),
-    name: z.string().meta({ examples: ["Sermon notes"] }),
+    name: z.string().meta({
+      description: "What the folder is called, and what names it in its path.",
+      examples: ["Sermon notes"],
+    }),
     count: z
       .int()
       .min(0)

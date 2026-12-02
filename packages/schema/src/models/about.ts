@@ -9,10 +9,14 @@ export const aboutRecord = z
         "The title the page opens with, which the browser's tab and search engines show too.",
       examples: ["About Us"],
     }),
-    description: z.string().optional().meta({
-      description:
-        "The line under the title the page opens with, which search engines show too.",
-    }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "The line under the title the page opens with, which search engines show too.",
+        examples: ["Who we are, what we believe and how we gather."],
+      }),
     body: hast.optional().meta({
       description:
         "What is written on the page, under its header, as rich text: the tree the app renders, as the admin's editor wrote it.",

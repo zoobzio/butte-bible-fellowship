@@ -24,6 +24,7 @@ export const homeHero = z
     heading,
     description: z.string().meta({
       description: "The paragraph under the heading.",
+      examples: ["Join us on Sunday morning as we open the Bible together."],
     }),
     action: z.string().meta({
       description: "What the button under the paragraph says.",
@@ -56,9 +57,15 @@ export const homeRecord = z
       description: "What the browser's tab and search engines show.",
       examples: ["Butte Bible Fellowship – The Church on Pillsbury Road"],
     }),
-    description: z.string().optional().meta({
-      description: "What search engines show for the page.",
-    }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description: "What search engines show for the page.",
+        examples: [
+          "The church on Pillsbury Road in Chico: worship, teaching and fellowship.",
+        ],
+      }),
     heroHeading: heading,
     heroDescription: homeHero.shape.description,
     heroAction: homeHero.shape.action,

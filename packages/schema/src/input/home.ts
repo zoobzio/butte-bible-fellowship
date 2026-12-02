@@ -9,11 +9,18 @@ const words = z.string().min(1);
 export const homeBody = z
   .object({
     title: words.meta({
+      description: "What the browser's tab and search engines show.",
       examples: ["Butte Bible Fellowship – The Church on Pillsbury Road"],
     }),
-    description: z.string().optional().meta({
-      description: "What search engines show for the page.",
-    }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description: "What search engines show for the page.",
+        examples: [
+          "The church on Pillsbury Road in Chico: worship, teaching and fellowship.",
+        ],
+      }),
     heroHeading: words.meta({
       description:
         "The heading the page opens with: one line, of which the site draws what stands between two pairs of asterisks as its highlight.",
@@ -21,6 +28,7 @@ export const homeBody = z
     }),
     heroDescription: words.meta({
       description: "The paragraph under the heading.",
+      examples: ["Join us on Sunday morning as we open the Bible together."],
     }),
     heroAction: words.meta({
       description: "What the button under the paragraph says.",

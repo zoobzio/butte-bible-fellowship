@@ -65,7 +65,12 @@ export const appearanceInput = z
     Object.fromEntries(
       APPEARANCE_MODIFIERS.map((modifier) => [
         modifier,
-        context(modifier).optional(),
+        context(modifier)
+          .optional()
+          .meta({
+            description: `Which of the theme's ${modifier} contexts a visitor starts in. Left out, the one the theme starts in.`,
+            examples: [modifiers[modifier][0]],
+          }),
       ]),
     ) as unknown as Contexts,
   )
@@ -100,6 +105,7 @@ export const appearance = z
     input: z.record(z.string(), z.unknown()).meta({
       description:
         "The context of each modifier a visitor starts with, by the modifier's name. Checked against the theme where it is applied, as the patch is.",
+      examples: [{ color: "dark", text: "lg" }],
     }),
   })
   .meta({

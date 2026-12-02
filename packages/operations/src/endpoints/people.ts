@@ -25,14 +25,22 @@ export const getPeople = apiary
   .handle((ctx, input) => ctx.resolve(PeopleContract).list(input.query))
   .withScopes("people:read")
   .withTags("people")
-  .withSpec({ summary: "List people" });
+  .withSpec({
+    summary: "List people",
+    description:
+      "One page of the people the query finds, searched, filtered and sorted as it asks. Send the `since` of the last answer to ask whether it still stands: when nothing was added, changed or removed since, the answer is `null`.",
+  });
 
 export const postPeople = apiary
   .POST("/people", { body: personBody }, personRecord)
   .handle((ctx, input) => ctx.resolve(PeopleContract).create(input.body))
   .withScopes("people:write")
   .withTags("people")
-  .withSpec({ summary: "Add a person" });
+  .withSpec({
+    summary: "Add a person",
+    description:
+      "Adds a person from their details, and answers with their record. Their bio and their photo are written on their own, once they are added.",
+  });
 
 export const getPeopleById = apiary
   .GET("/people/{id}", { path: personId }, personRecord)
@@ -40,7 +48,10 @@ export const getPeopleById = apiary
   .withExceptions(PersonNotFound)
   .withScopes("people:read")
   .withTags("people")
-  .withSpec({ summary: "Get a person" });
+  .withSpec({
+    summary: "Get a person",
+    description: "One person, with everything the admin keeps of them.",
+  });
 
 export const putPeopleById = apiary
   .PUT("/people/{id}", { path: personId, body: personBody }, personRecord)
@@ -50,7 +61,11 @@ export const putPeopleById = apiary
   .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
-  .withSpec({ summary: "Update a person" });
+  .withSpec({
+    summary: "Update a person",
+    description:
+      "Replaces a person's details with the body. Their bio and their photo are left as they are.",
+  });
 
 /** A person, removed, and the photo they had dropped from the store. */
 export const deletePeopleById = apiary
@@ -63,7 +78,10 @@ export const deletePeopleById = apiary
   .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
-  .withSpec({ summary: "Remove a person" });
+  .withSpec({
+    summary: "Remove a person",
+    description: "Removes a person, and drops their photo from the store.",
+  });
 
 /** A person's bio, written on its own. */
 export const patchPeopleByIdBio = apiary
@@ -74,7 +92,11 @@ export const patchPeopleByIdBio = apiary
   .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
-  .withSpec({ summary: "Write a person's bio" });
+  .withSpec({
+    summary: "Write a person's bio",
+    description:
+      "Replaces a person's bio, and nothing else of them. A body without a bio clears it.",
+  });
 
 /**
  * A person's photo, uploaded: a form with the image as its `file`. The
@@ -93,7 +115,11 @@ export const patchPeopleByIdAvatar = apiary
   .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people", UPLOAD)
-  .withSpec({ summary: "Upload a person's photo" });
+  .withSpec({
+    summary: "Upload a person's photo",
+    description:
+      "Stores a photo and points the person at it, in place of any they had. Send a form (`multipart/form-data`) with the image as its `file`: a JPEG, PNG or WebP of 4 MB at most. The answer is the person's record with the photo's URL.",
+  });
 
 /** A person's photo, removed: the record without one is the answer. */
 export const deletePeopleByIdAvatar = apiary
@@ -104,4 +130,8 @@ export const deletePeopleByIdAvatar = apiary
   .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
-  .withSpec({ summary: "Remove a person's photo" });
+  .withSpec({
+    summary: "Remove a person's photo",
+    description:
+      "Removes a person's photo from the store. The answer is their record without one.",
+  });

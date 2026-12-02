@@ -36,13 +36,14 @@ export const sorting = <T extends z.ZodType<string>>(field: T) => ({
  */
 export const PRESENCES = ["present", "missing"] as const;
 
-const text = (what: string) =>
+const text = (what: string, sample?: string) =>
   z
     .string()
     .min(1)
     .optional()
     .meta({
       description: `${what}, as typed, without regard to case. Left out, any.`,
+      ...(sample !== undefined && { examples: [sample] }),
     });
 
 const day = (what: string) =>
@@ -71,7 +72,10 @@ type DayFilter = ReturnType<typeof day>;
  * with or ends with, as typed. One per operator, which the type holds the
  * record to.
  */
-const TEXT_FILTERS: Record<TextOperator, (what: string) => TextFilter> = {
+const TEXT_FILTERS: Record<
+  TextOperator,
+  (what: string, sample?: string) => TextFilter
+> = {
   is: (what) =>
     z
       .string()
@@ -90,10 +94,12 @@ const TEXT_FILTERS: Record<TextOperator, (what: string) => TextFilter> = {
         description: `A ${what} the items listed do not hold, without regard to case, or present or missing for whether they lack one. Left out, none.`,
         examples: ["present"],
       }),
-  contains: (what) => text(`Text the ${what} must carry`),
-  "not contains": (what) => text(`Text the ${what} must not carry`),
-  "starts with": (what) => text(`Text the ${what} must start with`),
-  "ends with": (what) => text(`Text the ${what} must end with`),
+  contains: (what, sample) => text(`Text the ${what} must carry`, sample),
+  "not contains": (what, sample) =>
+    text(`Text the ${what} must not carry`, sample),
+  "starts with": (what, sample) =>
+    text(`Text the ${what} must start with`, sample),
+  "ends with": (what, sample) => text(`Text the ${what} must end with`, sample),
 };
 
 /**
@@ -124,12 +130,20 @@ type DayColumn<K extends string> = Record<
  * The filters on a text column, one per text operator, each under the
  * column's key and the operator's suffix: `nameContains`, `nameNotContains`,
  * `nameStartsWith`, `nameEndsWith`, `nameIs`, `nameNot`. `what` names the
- * column as the descriptions read it.
+ * column as the descriptions read it, and `sample` is a piece of text such
+ * a column might hold, which the filters on its text give as their example.
  */
-export const textColumn = <K extends string>(key: K, what: string) =>
+export const textColumn = <K extends string>(
+  key: K,
+  what: string,
+  sample?: string,
+) =>
   rekey<typeof TEXT_OPERATORS, TextColumn<K>>(
     TEXT_OPERATORS,
-    (operator, suffix) => [`${key}${suffix}`, TEXT_FILTERS[operator](what)],
+    (operator, suffix) => [
+      `${key}${suffix}`,
+      TEXT_FILTERS[operator](what, sample),
+    ],
   );
 
 /**
@@ -189,7 +203,7 @@ export const since = z
   .optional()
   .meta({
     description:
-      "The mark the list was last read at, as it answered then. Where nothing was added, changed or removed since, the answer is 204 and empty. Left out, or any other mark, the list as it stands.",
+      "The mark the list was last read at, as it answered then. Where nothing was added, changed or removed since, the answer is empty. Left out, or any other mark, the list as it stands.",
     examples: ["42"],
   });
 

@@ -52,11 +52,11 @@ catalogs:
       specifier: ^4.5.2
       version: 4.6.1
     '@open-apiary/h3':
-      specifier: 0.0.6
-      version: 0.0.6
+      specifier: 0.0.7
+      version: 0.0.7
     '@open-apiary/kit':
-      specifier: 0.0.6
-      version: 0.0.6
+      specifier: 0.0.7
+      version: 0.0.7
     '@prosary/kit':
       specifier: 0.0.11
       version: 0.0.11
@@ -166,8 +166,8 @@ catalogs:
       specifier: ^0.3.0
       version: 0.3.0
     open-apiary:
-      specifier: 0.0.6
-      version: 0.0.6
+      specifier: 0.0.7
+      version: 0.0.7
     oxfmt:
       specifier: ^0.71.0
       version: 0.71.0
@@ -374,7 +374,7 @@ importers:
         version: 0.0.5(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@open-apiary/h3':
         specifier: 'catalog:'
-        version: 0.0.6(h3@1.15.11)(zod@4.6.5)
+        version: 0.0.7(h3@1.15.11)(zod@4.6.5)
       bezoar:
         specifier: 'catalog:'
         version: 0.0.8
@@ -386,7 +386,7 @@ importers:
         version: 0.0.5
       open-apiary:
         specifier: 'catalog:'
-        version: 0.0.6(zod@4.6.5)
+        version: 0.0.7(zod@4.6.5)
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
@@ -636,7 +636,7 @@ importers:
         version: 2.8.2
       '@zoobzio/operations':
         specifier: 'catalog:'
-        version: 0.1.15(bezoar@0.0.8)(open-apiary@0.0.6(zod@4.6.5))(zod@4.6.5)
+        version: 0.1.15(bezoar@0.0.8)(open-apiary@0.0.7(zod@4.6.5))(zod@4.6.5)
       objectively:
         specifier: 'catalog:'
         version: 0.3.0
@@ -655,7 +655,7 @@ importers:
         version: 0.5.10
       '@open-apiary/kit':
         specifier: 'catalog:'
-        version: 0.0.6(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)
+        version: 0.0.7(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)
       '@types/node':
         specifier: 'catalog:'
         version: 26.2.0
@@ -664,7 +664,7 @@ importers:
         version: 0.0.8
       open-apiary:
         specifier: 'catalog:'
-        version: 0.0.6(zod@4.6.5)
+        version: 0.0.7(zod@4.6.5)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -1817,27 +1817,27 @@ packages:
   '@one-ini/wasm@0.1.1':
     resolution: {integrity: sha512-XuySG1E38YScSJoMlqovLru4KTUNSjgVTIjyh7qMX6aNN5HY5Ct5LhRJdxO79JtTzKfzV/bnWpz+zquYrISsvw==}
 
-  '@open-apiary/container@0.0.6':
-    resolution: {integrity: sha512-Fxh0uGEkpeGHpWFGeu88SSC04zHbU7I1zAINkdaKso1wooDQx/pAGdPl52diUrkZCbRxuaSAiuwCatPMlOQJvg==}
+  '@open-apiary/container@0.0.7':
+    resolution: {integrity: sha512-hzudygzX2kiJ+kf7B+szrZXDeWZRQJQaPO9/skmxhGZ8Imz+Mh08v1x4My9Z7zgEHZib+6PQyLvMaQvvqewUlg==}
 
-  '@open-apiary/core@0.0.6':
-    resolution: {integrity: sha512-0g5+dHfbHlpciBrAmQfOMomY/iPbbRqlv9Iwov5lbAR4hdx2fqRm2OV2DFmSjB2/gLJ04FjjL+HqgN3012fcNQ==}
+  '@open-apiary/core@0.0.7':
+    resolution: {integrity: sha512-QGNf492HaXDtvKAyzOwYxP8Xy8DP0s3XAibp4/eDAW2g3rZE3r1C5hJEsrvrFyjYkTL/LguX8F1ncrw7zhG17g==}
     peerDependencies:
       zod: ^4.0.0
 
-  '@open-apiary/h3@0.0.6':
-    resolution: {integrity: sha512-Cz/E7W3S8Yy2e16p1QqRTo9xX/+W4io9wA9wRkLxtVRsXD3kTfgJOFvZ+hE/xziocXS28Yks7dc2roMYUmTGFQ==}
+  '@open-apiary/h3@0.0.7':
+    resolution: {integrity: sha512-2TWRZYIVkBj3NncvQJ2sVLbbPkRajGXjTwwfWCM7aVykr4iu1eq2mO53RGPn6xwaJzRwepoU/T3sNwkUw4Hj9A==}
     peerDependencies:
       h3: ^1.15.0
 
-  '@open-apiary/kit@0.0.6':
-    resolution: {integrity: sha512-vB1bvY3UCVvysvrqV87kHWgTFZ9uh+3RXcx+sL6IMPdfUg0xFC0RX4/eWP18v/v7i9TCymzob26Ci+n4HaOL+Q==}
+  '@open-apiary/kit@0.0.7':
+    resolution: {integrity: sha512-gqTidxlx73QpfRo1RNudjGgoMw9TgkbjxzJFmkYGW0DkeeA/kGrTMduUhnveGsycMnabQEun9XiUWh3ZLJBJ9g==}
     hasBin: true
     peerDependencies:
       zod: ^4.0.0
 
-  '@open-apiary/schema@0.0.6':
-    resolution: {integrity: sha512-DSCH7XiyKNS7HfeRv4X28Oom90uDnx16qFhFe+AZqegEDqzWt1UoDciEvfvYlWb7RIfFPlnym9XhjJaocBhE2g==}
+  '@open-apiary/schema@0.0.7':
+    resolution: {integrity: sha512-4BOf318HEFEPNM6Zcrc4BdAJs8pYtwISwTV1WUxC1lzQTV1E17zxL+ym/hTa0MfF/kpDgQLbDiEY47kC3gl8KA==}
     peerDependencies:
       zod: ^4.0.0
 
@@ -4312,8 +4312,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@4.3.1:
-    resolution: {integrity: sha512-CY6crGq313MX8GkwvB7tzgp99vjQxY1++5y10/BKN/GUfHqWaOGQMNZkBvqSzsZKWk/ijwHlWzzkLulsGHhjWQ==}
+  js-yaml@4.3.2:
+    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
   jsesc@3.1.0:
@@ -4873,8 +4873,8 @@ packages:
     resolution: {integrity: sha512-1FlR+gjXK7X+AsAHso35MnyN5KqGwJRi/31ft6x0M194ht7S+rWAvd7PHss9xSKMzE0asv1pyIHaJYq+BbacAQ==}
     engines: {node: '>=12'}
 
-  open-apiary@0.0.6:
-    resolution: {integrity: sha512-TZMo8HNEi14n4Sp4a12fxxUgJhkKtj1CeTI4d8iteOncc/B8WKfDt/1Muu1vJreH/oIlKsnMer7tGMXR+FKHXQ==}
+  open-apiary@0.0.7:
+    resolution: {integrity: sha512-jlHtLP3hv2k6h6cHmh5ua3P6/Sv5av0/AUZLXLyIqOg+ywIktNtWZ4Pjz3oa63vUuqYulSylLC3c2Mh0np9ZSg==}
     peerDependencies:
       zod: ^4.0.0
 
@@ -7036,7 +7036,7 @@ snapshots:
       globals: 14.0.0
       ignore: 5.3.2
       import-fresh: 3.3.1
-      js-yaml: 4.3.1
+      js-yaml: 4.3.2
       minimatch: 3.1.5
       strip-json-comments: 3.1.1
     transitivePeerDependencies:
@@ -8131,24 +8131,24 @@ snapshots:
 
   '@one-ini/wasm@0.1.1': {}
 
-  '@open-apiary/container@0.0.6': {}
+  '@open-apiary/container@0.0.7': {}
 
-  '@open-apiary/core@0.0.6(zod@4.6.5)':
+  '@open-apiary/core@0.0.7(zod@4.6.5)':
     dependencies:
-      '@open-apiary/container': 0.0.6
-      '@open-apiary/schema': 0.0.6(zod@4.6.5)
+      '@open-apiary/container': 0.0.7
+      '@open-apiary/schema': 0.0.7(zod@4.6.5)
       zod: 4.6.5
 
-  '@open-apiary/h3@0.0.6(h3@1.15.11)(zod@4.6.5)':
+  '@open-apiary/h3@0.0.7(h3@1.15.11)(zod@4.6.5)':
     dependencies:
       h3: 1.15.11
-      open-apiary: 0.0.6(zod@4.6.5)
+      open-apiary: 0.0.7(zod@4.6.5)
     transitivePeerDependencies:
       - zod
 
-  '@open-apiary/kit@0.0.6(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)':
+  '@open-apiary/kit@0.0.7(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)':
     dependencies:
-      '@open-apiary/schema': 0.0.6(zod@4.6.5)
+      '@open-apiary/schema': 0.0.7(zod@4.6.5)
       jiti: 2.7.0
       obuild: 0.4.45(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.4)(typescript@5.9.3)
       zod: 4.6.5
@@ -8163,9 +8163,9 @@ snapshots:
       - typescript
       - vue-tsc
 
-  '@open-apiary/schema@0.0.6(zod@4.6.5)':
+  '@open-apiary/schema@0.0.7(zod@4.6.5)':
     dependencies:
-      '@open-apiary/container': 0.0.6
+      '@open-apiary/container': 0.0.7
       zod: 4.6.5
 
   '@opentelemetry/api@1.9.1':
@@ -9444,13 +9444,13 @@ snapshots:
       - vue
       - yaml-to-momoa
 
-  '@zoobzio/operations@0.1.15(bezoar@0.0.8)(open-apiary@0.0.6(zod@4.6.5))(zod@4.6.5)':
+  '@zoobzio/operations@0.1.15(bezoar@0.0.8)(open-apiary@0.0.7(zod@4.6.5))(zod@4.6.5)':
     dependencies:
       '@zoobzio/database': 0.1.15
       '@zoobzio/schema': 0.1.15(bezoar@0.0.8)(zod@4.6.5)
       '@zoobzio/utils': 0.1.15(bezoar@0.0.8)(zod@4.6.5)
       bezoar: 0.0.8
-      open-apiary: 0.0.6(zod@4.6.5)
+      open-apiary: 0.0.7(zod@4.6.5)
       zod: 4.6.5
 
   '@zoobzio/patents@0.1.15(letters-patent@0.0.5)':
@@ -10768,7 +10768,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@4.3.1:
+  js-yaml@4.3.2:
     dependencies:
       argparse: 2.0.1
     optional: true
@@ -12176,11 +12176,11 @@ snapshots:
     dependencies:
       mimic-fn: 4.0.0
 
-  open-apiary@0.0.6(zod@4.6.5):
+  open-apiary@0.0.7(zod@4.6.5):
     dependencies:
-      '@open-apiary/container': 0.0.6
-      '@open-apiary/core': 0.0.6(zod@4.6.5)
-      '@open-apiary/schema': 0.0.6(zod@4.6.5)
+      '@open-apiary/container': 0.0.7
+      '@open-apiary/core': 0.0.7(zod@4.6.5)
+      '@open-apiary/schema': 0.0.7(zod@4.6.5)
       zod: 4.6.5
 
   open@11.0.1:

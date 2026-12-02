@@ -22,7 +22,11 @@ export const getEvents = apiary
   .handle((ctx, input) => ctx.resolve(EventsContract).list(input.query))
   .withScopes("events:read")
   .withTags("events")
-  .withSpec({ summary: "List events" });
+  .withSpec({
+    summary: "List events",
+    description:
+      "One page of the events the query finds, searched, filtered and sorted as it asks: the recurring ones and the one-offs together.",
+  });
 
 /** The events held within a span of days: what the calendar lays out. */
 export const getEventsHeld = apiary
@@ -30,14 +34,22 @@ export const getEventsHeld = apiary
   .handle((ctx, input) => ctx.resolve(EventsContract).held(input.query))
   .withScopes("events:read")
   .withTags("events")
-  .withSpec({ summary: "List the events held within a span of days" });
+  .withSpec({
+    summary: "List the events held within a span of days",
+    description:
+      "Every event held between `from` and `to`, unpaged, searched and filtered as the list is. A recurring event is listed once, however many days of the span it is held on. This is what a calendar asks for.",
+  });
 
 export const postEvents = apiary
   .POST("/events", { body: eventBody }, eventRecord)
   .handle((ctx, input) => ctx.resolve(EventsContract).create(input.body))
   .withScopes("events:write")
   .withTags("events")
-  .withSpec({ summary: "Add an event" });
+  .withSpec({
+    summary: "Add an event",
+    description:
+      "Adds an event from its details, and answers with its record. What is written about it and its picture are written on their own, once it is added.",
+  });
 
 export const getEventsById = apiary
   .GET("/events/{id}", { path: eventId }, eventRecord)
@@ -45,7 +57,10 @@ export const getEventsById = apiary
   .withExceptions(EventNotFound)
   .withScopes("events:read")
   .withTags("events")
-  .withSpec({ summary: "Get an event" });
+  .withSpec({
+    summary: "Get an event",
+    description: "One event, with everything the admin keeps of it.",
+  });
 
 export const putEventsById = apiary
   .PUT("/events/{id}", { path: eventId, body: eventBody }, eventRecord)
@@ -55,7 +70,11 @@ export const putEventsById = apiary
   .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
-  .withSpec({ summary: "Update an event" });
+  .withSpec({
+    summary: "Update an event",
+    description:
+      "Replaces an event's details with the body. What is written about it and its picture are left as they are.",
+  });
 
 /** An event, removed, and the picture it had dropped from the store. */
 export const deleteEventsById = apiary
@@ -68,7 +87,10 @@ export const deleteEventsById = apiary
   .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
-  .withSpec({ summary: "Remove an event" });
+  .withSpec({
+    summary: "Remove an event",
+    description: "Removes an event, and drops its picture from the store.",
+  });
 
 /** What is written about an event, on its own. */
 export const patchEventsByIdBody = apiary
@@ -83,7 +105,11 @@ export const patchEventsByIdBody = apiary
   .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
-  .withSpec({ summary: "Write what is written about an event" });
+  .withSpec({
+    summary: "Write what is written about an event",
+    description:
+      "Replaces what is written about an event, and nothing else of it. A body without one clears it.",
+  });
 
 /**
  * An event's picture, uploaded: a form with the image as its `file`. The
@@ -102,7 +128,11 @@ export const patchEventsByIdImage = apiary
   .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events", UPLOAD)
-  .withSpec({ summary: "Upload an event's picture" });
+  .withSpec({
+    summary: "Upload an event's picture",
+    description:
+      "Stores a picture and points the event at it, in place of any it had. Send a form (`multipart/form-data`) with the image as its `file`: a JPEG, PNG or WebP of 4 MB at most. The answer is the event's record with the picture's URL.",
+  });
 
 /** An event's picture, removed: the record without one is the answer. */
 export const deleteEventsByIdImage = apiary
@@ -111,4 +141,8 @@ export const deleteEventsByIdImage = apiary
   .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
-  .withSpec({ summary: "Remove an event's picture" });
+  .withSpec({
+    summary: "Remove an event's picture",
+    description:
+      "Removes an event's picture from the store. The answer is its record without one.",
+  });

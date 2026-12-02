@@ -11,9 +11,13 @@ export const aboutBody = z
         description: "The title the page opens with.",
         examples: ["About Us"],
       }),
-    description: z.string().optional().meta({
-      description: "The line under the title the page opens with.",
-    }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description: "The line under the title the page opens with.",
+        examples: ["Who we are, what we believe and how we gather."],
+      }),
   })
   .meta({
     id: "AboutBody",

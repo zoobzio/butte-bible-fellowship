@@ -72,7 +72,11 @@ export const getContent = apiary
   .withExceptions(BadRequestException, ContentNotFound)
   .withScopes("content:read")
   .withTags("content")
-  .withSpec({ summary: "Read a folder or a document" });
+  .withSpec({
+    summary: "Read a folder or a document",
+    description:
+      "Reads what `path` names. A document is answered with its record; a folder with the folders and the documents it holds, which the rest of the query searches and sorts. Left out, `path` names the top. Send the `since` of the last answer to ask whether it still stands: when nothing was added, changed or removed since, the answer is `null`.",
+  });
 
 /** A new document or a new folder, made in the folder the path names. */
 export const postContent = apiary
@@ -85,7 +89,11 @@ export const postContent = apiary
   .withExceptions(BadRequestException, ContentNotFound, NameTaken, FolderGone)
   .withScopes("content:write")
   .withTags("content")
-  .withSpec({ summary: "Make a document or a folder" });
+  .withSpec({
+    summary: "Make a document or a folder",
+    description:
+      "Makes a new document, from its metadata, or a new folder, from its name, in the folder `path` names. The answer is the record of what was made. A name already taken in that folder is a 409.",
+  });
 
 /**
  * What the path names, written anew where it stands: a document's
@@ -106,7 +114,11 @@ export const putContent = apiary
   .withExceptions(BadRequestException, ContentNotFound, NameTaken)
   .withScopes("content:write")
   .withTags("content")
-  .withSpec({ summary: "Write a document's metadata or a folder's name" });
+  .withSpec({
+    summary: "Write a document's metadata or a folder's name",
+    description:
+      "Replaces a document's metadata or a folder's name, where it stands. Either may change the last step of its own path: a document's slug, or a folder's name. The top is neither, and cannot be written.",
+  });
 
 /**
  * One part of what the path names, written on its own: where it is, moved
@@ -131,7 +143,11 @@ export const patchContent = apiary
   )
   .withScopes("content:write")
   .withTags("content")
-  .withSpec({ summary: "Move a document or a folder, or write a document" });
+  .withSpec({
+    summary: "Move a document or a folder, or write a document",
+    description:
+      "Writes one part of what `path` names. A body with a `parent` moves it into that folder, or to the top; a body with a `body` replaces what is written on a document. A folder cannot be moved into itself or into a folder under it.",
+  });
 
 /** What the path names, removed: a document, or a folder that holds nothing. */
 export const deleteContent = apiary
@@ -144,4 +160,8 @@ export const deleteContent = apiary
   .withExceptions(BadRequestException, ContentNotFound, FolderNotEmpty)
   .withScopes("content:write")
   .withTags("content")
-  .withSpec({ summary: "Remove a document or an empty folder" });
+  .withSpec({
+    summary: "Remove a document or an empty folder",
+    description:
+      "Removes what `path` names: a document, or a folder that holds nothing. A folder that still holds something is a 409.",
+  });

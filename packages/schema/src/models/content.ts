@@ -49,10 +49,17 @@ export const contentRecord = z
       description: "What the page is called in its address: /<slug>.",
       examples: ["about-us"],
     }),
-    title: z.string().meta({ examples: ["About Us – Butte Bible Fellowship"] }),
-    description: z.string().optional().meta({
-      description: "What search engines show for the page.",
+    title: z.string().meta({
+      description: "What the browser's tab and search engines show.",
+      examples: ["About Us – Butte Bible Fellowship"],
     }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description: "What search engines show for the page.",
+        examples: ["Who we are, what we believe and how we gather."],
+      }),
     body: hast.optional().meta({
       description:
         "What is written on the page, as rich text: the tree the app renders, as the admin's editor wrote it, the site's own blocks among its elements.",
