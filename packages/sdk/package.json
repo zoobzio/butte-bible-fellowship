@@ -1,0 +1,24 @@
+{
+  "name": "@bbf/sdk",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "openapi-press": "catalog:"
+  },
+  "devDependencies": {
+    "@bbf/operations": "workspace:*",
+    "@bbf/toolbox": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -106,11 +106,11 @@ export const patchPeopleByIdBio = apiary
 export const patchPeopleByIdAvatar = apiary
   .PATCH(
     "/people/{id}/avatar",
-    { path: personId, body: upload(personAvatar) },
+    { path: personId, form: upload(personAvatar) },
     personRecord,
   )
   .handle((ctx, input) =>
-    ctx.resolve(PeopleContract).setAvatar(input.path.id, input.body.file),
+    ctx.resolve(PeopleContract).setAvatar(input.path.id, input.form.file),
   )
   .withExceptions(PersonNotFound)
   .withScopes("people:write")

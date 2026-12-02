@@ -119,11 +119,11 @@ export const patchEventsByIdBody = apiary
 export const patchEventsByIdImage = apiary
   .PATCH(
     "/events/{id}/image",
-    { path: eventId, body: upload(eventImage) },
+    { path: eventId, form: upload(eventImage) },
     eventRecord,
   )
   .handle((ctx, input) =>
-    ctx.resolve(EventsContract).setImage(input.path.id, input.body.file),
+    ctx.resolve(EventsContract).setImage(input.path.id, input.form.file),
   )
   .withExceptions(EventNotFound)
   .withScopes("events:write")

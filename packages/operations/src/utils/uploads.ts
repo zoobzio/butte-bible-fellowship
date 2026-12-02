@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 /**
- * The tag of an endpoint whose body is a form and not JSON: an upload,
- * with the image as the form's `file`. The server that hosts the API reads
- * the form of a request to one, and hands its fields over as the body.
+ * The tag of an endpoint that takes a picture: an upload, with the image
+ * as the `file` of its form. The server that hosts the API knows by it
+ * which requests may be as large as a picture, and no larger.
  */
 export const UPLOAD = "upload";
 
-/** The body of an upload: the form's fields, the image as its `file`. */
+/** The form of an upload: its fields, the image as its `file`. */
 export const upload = <F extends z.ZodType<File>>(file: F) =>
   z.object({ file });

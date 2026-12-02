@@ -132,7 +132,7 @@ describe("the build", () => {
     }
   });
 
-  it("marks each upload, for the server to read its form", () => {
+  it("marks each upload, for the server to limit its size", () => {
     const uploads = manifest.endpoints
       .filter((entry) => entry.tags.includes("upload"))
       .map((entry) => entry.id);
@@ -207,14 +207,14 @@ describe("the people", () => {
 
     const first = await call("patchPeopleByIdAvatar", {
       path,
-      body: { file: image() },
+      form: { file: image() },
     });
     const one = (first.body as { photo: string }).photo;
     expect(kept.has(one)).toBe(true);
 
     const second = await call("patchPeopleByIdAvatar", {
       path,
-      body: { file: image() },
+      form: { file: image() },
     });
     const two = (second.body as { photo: string }).photo;
     expect(kept.has(one)).toBe(false);
@@ -227,7 +227,7 @@ describe("the people", () => {
   it("refuses a file that is no picture", async () => {
     const refused = await call("patchPeopleByIdAvatar", {
       path: { id: "1" },
-      body: { file: new File(["text"], "notes.txt", { type: "text/plain" }) },
+      form: { file: new File(["text"], "notes.txt", { type: "text/plain" }) },
     });
     expect(refused.status).toBe(400);
     expect(refused.body).toMatchObject({ code: "invalid_input" });
@@ -358,7 +358,7 @@ describe("the site's own pages", () => {
     expect(read.status).toBe(200);
 
     const pictured = await call("patchSiteHomeImage", {
-      body: { file: image("hero.png") },
+      form: { file: image("hero.png") },
     });
     const { heroImage } = pictured.body as { heroImage: string };
     expect(kept.has(heroImage)).toBe(true);

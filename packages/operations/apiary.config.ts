@@ -77,7 +77,7 @@ export default defineConfig({
       {
         name: "upload",
         description:
-          "An endpoint whose body is a form (`multipart/form-data`) and not JSON, with the image as its `file`. The document lists the body as JSON all the same.",
+          "An endpoint that takes a picture: its body is a form (`multipart/form-data`), with the image as its `file`.",
       },
     ],
     components: {

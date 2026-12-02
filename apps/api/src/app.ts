@@ -1,6 +1,6 @@
 import type { Connection } from "@bbf/operations/types";
 import type { App, EventHandler, H3Event, RouterMethod } from "h3";
-import type { Caller, IdOf } from "open-apiary";
+import type { Caller } from "open-apiary";
 
 import bundle from "@bbf/operations";
 import {
@@ -13,7 +13,7 @@ import { createApp, createError, createRouter, defineEventHandler } from "h3";
 import { makeApiary } from "open-apiary";
 
 import { PICTURES_ROUTE, type makeLocalPictures } from "./pictures";
-import { UPLOAD, defineUploadRoute } from "./uploads";
+import { UPLOAD, refuseOversize } from "./uploads";
 
 /** The path that the API mounts at. The `servers` of the document name it. */
 export const BASE = "/api";
@@ -64,7 +64,7 @@ export const makeEngine = ({ connection, pictures }: AppOptions) => {
  * open-apiary has one route for each endpoint, and fails here if a
  * contract of the API has no class; with the document, it also serves
  * `/api/openapi.json` and `/api/docs`. What the server adds is ahead of
- * it: the sign-in, the uploads, whose bodies are forms, and the pictures
+ * it: the sign-in, the limit of the size of an upload, and the pictures
  * kept on this machine.
  */
 export const makeApp = (
@@ -84,11 +84,7 @@ export const makeApp = (
     if (entry.tags.includes(UPLOAD)) {
       router.add(
         toH3Route(entry.route, BASE),
-        defineUploadRoute(
-          apiary,
-          entry.id as IdOf<typeof bundle>,
-          options.caller,
-        ),
+        refuseOversize,
         entry.method.toLowerCase() as RouterMethod,
       );
     }

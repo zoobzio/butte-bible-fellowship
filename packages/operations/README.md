@@ -94,10 +94,14 @@ follows these:
   open-apiary has no catch-all. The path is written as the address writes
   it, its steps between slashes, each encoded as part of a URL.
 
-An upload is declared as an endpoint like any other, with the image as the
-`file` of its body, and tagged `upload`: open-apiary reads a JSON body, so
-the server reads the form of a request to one, and hands its fields over.
-The OpenAPI document lists the body of an upload as JSON all the same.
+An upload is an endpoint that takes a form, with the image as its `file`,
+and is tagged `upload`. The OpenAPI document lists its body as
+`multipart/form-data`, and a request with any other body is a 415.
+
+The build writes the types of the document beside it, as
+[openapi-typescript](https://openapi-ts.dev) makes them, and the package
+exports them as `@bbf/operations/openapi`: [`@bbf/sdk`](../sdk) is typed
+from them.
 
 ## Layout
 

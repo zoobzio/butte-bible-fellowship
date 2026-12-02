@@ -5,7 +5,7 @@ The server of the church's API: an [h3](https://h3.dev) app that hosts
 of [open-apiary](https://github.com/zoobzio/open-apiary). The package is
 the whole of the API, for the admin and for the site alike. This app only
 hosts it: it connects to the database, says who the caller of a request
-is, and reads the form of an upload.
+is, and limits the size of an upload.
 
 ## Run
 
@@ -35,7 +35,7 @@ are TypeScript sources.
 src/config.ts     what the server reads of its environment
 src/database.ts   the connection: a service for each role, and the startup work
 src/auth.ts       the sign-in of the admin, and the caller of a request
-src/uploads.ts    the handler of an upload, whose body is a form
+src/uploads.ts    the limit of the size of an upload, ahead of its route
 src/pictures.ts   the pictures kept on this machine, in development
 src/app.ts        the engine, the h3 app and its routers
 src/server.ts     the Node server over the app
@@ -70,5 +70,5 @@ it runs before there is a caller to authorize, so no endpoint of the API
 holds it.
 
 Ahead of the router of open-apiary are the routes the server adds: the
-sign-in, each endpoint tagged `upload`, and, in development with no Blob
+sign-in, the limit of the size of each endpoint tagged `upload`, and, in development with no Blob
 store, the pictures kept in `.data`, at `/avatars`.

@@ -67,8 +67,8 @@ export const patchSiteHomeBody = apiary
  * and the record is the answer.
  */
 export const patchSiteHomeImage = apiary
-  .PATCH("/site/home/image", { body: upload(homeImage) }, homeRecord)
-  .handle((ctx, input) => ctx.resolve(HomeContract).setImage(input.body.file))
+  .PATCH("/site/home/image", { form: upload(homeImage) }, homeRecord)
+  .handle((ctx, input) => ctx.resolve(HomeContract).setImage(input.form.file))
   .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site", UPLOAD)
