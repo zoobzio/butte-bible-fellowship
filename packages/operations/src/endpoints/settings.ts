@@ -1,6 +1,6 @@
 // The endpoints over the site's settings: how it looks.
 import { appearanceBody, appearanceRecord } from "@bbf/schema";
-import { NotFoundError, apiary } from "open-apiary";
+import { NotFoundException, apiary } from "open-apiary";
 
 import { AppearanceContract } from "../contracts/admin";
 
@@ -8,7 +8,7 @@ import { AppearanceContract } from "../contracts/admin";
 export const getSettingsAppearance = apiary
   .GET("/settings/appearance", {}, appearanceRecord)
   .handle((ctx) => ctx.resolve(AppearanceContract).fetch())
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("settings:read")
   .withTags("settings")
   .withSpec({ summary: "Get how the site looks" });
@@ -17,7 +17,7 @@ export const getSettingsAppearance = apiary
 export const putSettingsAppearance = apiary
   .PUT("/settings/appearance", { body: appearanceBody }, appearanceRecord)
   .handle((ctx, input) => ctx.resolve(AppearanceContract).update(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("settings:write")
   .withTags("settings")
   .withSpec({ summary: "Set how the site looks" });

@@ -1,7 +1,7 @@
 import type { FeedVideo } from "../types/feed";
-import type { YoutubeService } from "../types/sermons";
+import type { YoutubeProvider } from "../types/sermons";
 
-import { BadGatewayError, Service } from "open-apiary";
+import { BadGatewayException, Provider } from "open-apiary";
 
 import { CHANNEL, FEED, FEED_TIMEOUT } from "../constants/youtube";
 import { YoutubeContract } from "../contracts/admin";
@@ -12,7 +12,7 @@ import { parseFeed } from "../utils/feed";
  * key. A feed that cannot be reached, or answers with anything but itself,
  * is YouTube's fault and not the asker's: a 502.
  */
-export default class ChannelFeed extends Service implements YoutubeService {
+export default class ChannelFeed extends Provider implements YoutubeProvider {
   static readonly contract = YoutubeContract;
 
   /** The channel read, by its id. A subclass names another. */
@@ -29,10 +29,10 @@ export default class ChannelFeed extends Service implements YoutubeService {
       this.log.warn("youtube.unreachable", {
         error: cause instanceof Error ? cause.message : String(cause),
       });
-      throw new BadGatewayError("YouTube could not be reached");
+      throw new BadGatewayException("YouTube could not be reached");
     }
     if (!response.ok) {
-      throw new BadGatewayError(`YouTube answered ${response.status}`);
+      throw new BadGatewayException(`YouTube answered ${response.status}`);
     }
     return parseFeed(await response.text());
   }

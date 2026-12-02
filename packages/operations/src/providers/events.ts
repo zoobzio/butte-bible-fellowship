@@ -8,18 +8,18 @@ import type {
 } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
 import type { AdminDatabase } from "../types/database";
-import type { EventsService } from "../types/events";
+import type { EventsProvider } from "../types/events";
 
 import { LISTING_MAX_SIZE } from "@bbf/schema";
 import { toEventArguments, toEventRecord } from "@bbf/utils";
-import { Service } from "open-apiary";
+import { Provider } from "open-apiary";
 
 import { EVENT_FOLDER } from "../constants/pictures";
 import { TIME_ZONE } from "../constants/time";
 import { EventsContract } from "../contracts/admin";
 import { ConnectionContract } from "../contracts/connection";
 import { PicturesContract } from "../contracts/pictures";
-import { EventNotFound } from "../errors/records";
+import { EventNotFound } from "../exceptions/records";
 import { toDaySearch, toListing, toTextSearch } from "../utils/listing";
 import { pictures } from "../utils/pictures";
 
@@ -78,7 +78,7 @@ const toOrder = (query: EventQuery) => ({
 });
 
 /** The events of the church, over the queries of the database. */
-export default class DatabaseEvents extends Service implements EventsService {
+export default class DatabaseEvents extends Provider implements EventsProvider {
   static readonly contract = EventsContract;
 
   private readonly db: AdminDatabase["admin"];

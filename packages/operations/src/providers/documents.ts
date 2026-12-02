@@ -5,7 +5,7 @@ import type {
   ContentSort,
 } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
-import type { DocumentsService } from "../types/content";
+import type { DocumentsProvider } from "../types/content";
 import type { AdminDatabase } from "../types/database";
 
 import {
@@ -62,7 +62,7 @@ const toOrder = (query: ContentQuery) => ({
 });
 
 /** The pages of the content, over the queries of the database. */
-export default class DatabaseDocuments implements DocumentsService {
+export default class DatabaseDocuments implements DocumentsProvider {
   static readonly contract = DocumentsContract;
 
   private readonly db: AdminDatabase["admin"];

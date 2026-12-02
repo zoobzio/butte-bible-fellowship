@@ -9,16 +9,16 @@ import type {
   FolderRecord,
 } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
-import type { ChangesService } from "../types/changes";
+import type { ChangesProvider } from "../types/changes";
 import type {
-  ContentService,
-  DocumentsService,
-  FoldersService,
+  ContentProvider,
+  DocumentsProvider,
+  FoldersProvider,
   Located,
 } from "../types/content";
 import type { AdminDatabase } from "../types/database";
 
-import { BadRequestError, Service } from "open-apiary";
+import { BadRequestException, Provider } from "open-apiary";
 
 import {
   ChangesContract,
@@ -34,7 +34,7 @@ import {
   MoveRefused,
   NameTaken,
   NotADocument,
-} from "../errors/content";
+} from "../exceptions/content";
 
 /** What a request is told when its path names nothing. */
 const nowhere = () => new ContentNotFound("Folder or document not found");
@@ -54,13 +54,13 @@ const gone = () => new FolderGone("The folder no longer exists");
  * method does to what the path names what it says, and answers what the
  * content refuses with the error the admin shows.
  */
-export default class PathContent extends Service implements ContentService {
+export default class PathContent extends Provider implements ContentProvider {
   static readonly contract = ContentContract;
 
   private readonly db: AdminDatabase["admin"];
-  private readonly changes: ChangesService;
-  private readonly documents: DocumentsService;
-  private readonly folders: FoldersService;
+  private readonly changes: ChangesProvider;
+  private readonly documents: DocumentsProvider;
+  private readonly folders: FoldersProvider;
 
   constructor(ctx: Resolver) {
     super(ctx);
@@ -128,12 +128,12 @@ export default class PathContent extends Service implements ContentService {
     let record: ContentRecord | FolderRecord | "taken" | "gone" | null;
     if (at.kind === "folder") {
       if (!("name" in body)) {
-        throw new BadRequestError("A folder is written by its name");
+        throw new BadRequestException("A folder is written by its name");
       }
       record = await this.folders.update(at.id, body);
     } else {
       if ("name" in body) {
-        throw new BadRequestError("A document is written by its metadata");
+        throw new BadRequestException("A document is written by its metadata");
       }
       record = await this.documents.update(at.id, body);
     }

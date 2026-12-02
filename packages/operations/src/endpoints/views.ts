@@ -1,10 +1,10 @@
 // The endpoints over the saved views of the admin's lists, in place of the
 // preset's: the admin names its lists, holds a view's payload to the
 // schema of its list, and asks a scope of whoever reads or saves one. Each
-// saves through the service of the preset, which reaches the views of the
+// saves through the provider of the preset, which reaches the views of the
 // caller and no one else's.
 import type { ViewSurface } from "@bbf/schema/types";
-import type { ViewsService } from "@zoobzio/operations/types";
+import type { ViewsProvider } from "@zoobzio/operations/types";
 
 import {
   VIEW_BODIES,
@@ -15,11 +15,11 @@ import {
   viewRecords,
 } from "@bbf/schema";
 import { ViewsContract } from "@zoobzio/operations/contracts";
-import { BadRequestError, NotFoundError, apiary } from "open-apiary";
+import { BadRequestException, NotFoundException, apiary } from "open-apiary";
 import { z } from "zod";
 
 /** A saved view, as the preset answers with it. */
-type View = Awaited<ReturnType<ViewsService["list"]>>[number];
+type View = Awaited<ReturnType<ViewsProvider["list"]>>[number];
 
 /**
  * A saved view as the admin reads it: as the preset answers with it, and
@@ -56,12 +56,12 @@ export const putViewsBySurfaceById = apiary
     const { surface } = input.path;
     const body = VIEW_BODIES[surface].safeParse(input.body);
     if (!body.success) {
-      throw new BadRequestError(z.prettifyError(body.error));
+      throw new BadRequestException(z.prettifyError(body.error));
     }
     const view = await ctx.resolve(ViewsContract).save(input.path, body.data);
     return toRecord(view, surface);
   })
-  .withErrors(BadRequestError)
+  .withExceptions(BadRequestException)
   .withTags("views")
   .withSpec({ summary: "Save a view of the caller's" });
 
@@ -74,6 +74,6 @@ export const deleteViewsBySurfaceById = apiary
     return undefined;
   })
   .withStatus(204)
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withTags("views")
   .withSpec({ summary: "Delete a view of the caller's" });

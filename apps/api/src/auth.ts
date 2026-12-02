@@ -151,7 +151,9 @@ export const makeAuth = ({ db, prefix, config }: AuthOptions): Auth => {
     const found = user as SignedIn | null;
     if (state.current === null || found === null) return undefined;
     return {
-      scopes: found.scopes.filter((scope) => scope !== null),
+      // The scopes of the contract, as the session carries them: the build
+      // of the API holds every endpoint to the same list.
+      scopes: found.scopes.filter(isScope),
       user: found.id,
     };
   };

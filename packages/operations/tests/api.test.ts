@@ -4,7 +4,7 @@
 import type { Caller, Log } from "open-apiary";
 import type { FeedVideo } from "../src/types/feed";
 import type { PictureStore } from "../src/types/pictures";
-import type { YoutubeService } from "../src/types/sermons";
+import type { YoutubeProvider } from "../src/types/sermons";
 
 import { LogContract, UnfilledContractsError, makeApiary } from "open-apiary";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -42,7 +42,7 @@ class MemoryPictures implements PictureStore {
 /** What the channel of the tests lists. */
 const feed: FeedVideo[] = [];
 
-class FakeYoutube implements YoutubeService {
+class FakeYoutube implements YoutubeProvider {
   async videos() {
     return feed;
   }
@@ -118,7 +118,7 @@ describe("the build", () => {
 
   it("leaves one contract open: the database, which the server connects to", () => {
     const open = manifest.contracts.filter(
-      (key) => !manifest.services.includes(key),
+      (key) => !manifest.providers.includes(key),
     );
     expect(open).toEqual(["bbf.connection"]);
     expect(() => makeApiary(bundle).check()).toThrow(UnfilledContractsError);

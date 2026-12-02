@@ -1,3 +1,4 @@
+import { scopes } from "@bbf/patents";
 import { defineConfig } from "@open-apiary/kit";
 
 /**
@@ -8,12 +9,15 @@ import { defineConfig } from "@open-apiary/kit";
  *
  * The preset is the layer under it: the users of the admin, their roles
  * and scopes, and the saved views of its lists. The scopes of every
- * endpoint bind to the session the admin signs in with.
+ * endpoint bind to the session the admin signs in with, and are those of
+ * `@bbf/patents`: the build fails for an endpoint, of the preset or of
+ * `src`, that asks for one the contract does not name.
  */
 export default defineConfig({
   presets: ["@zoobzio/operations"],
   outDir: ".output",
   security: "session",
+  scopes: [...scopes],
   openapi: {
     info: {
       title: "Butte Bible Fellowship",

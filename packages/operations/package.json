@@ -16,13 +16,13 @@
       "types": "./.output/contracts.d.mts",
       "import": "./.output/contracts.mjs"
     },
-    "./errors": {
-      "types": "./.output/errors.d.mts",
-      "import": "./.output/errors.mjs"
+    "./exceptions": {
+      "types": "./.output/exceptions.d.mts",
+      "import": "./.output/exceptions.mjs"
     },
-    "./services": {
-      "types": "./.output/services.d.mts",
-      "import": "./.output/services.mjs"
+    "./providers": {
+      "types": "./.output/providers.d.mts",
+      "import": "./.output/providers.mjs"
     },
     "./types": {
       "types": "./.output/types.d.mts",
@@ -47,6 +47,7 @@
     "objectively": "catalog:"
   },
   "devDependencies": {
+    "@bbf/patents": "workspace:*",
     "@bbf/toolbox": "workspace:*",
     "@bezoar/pglite": "catalog:",
     "@electric-sql/pglite": "catalog:",

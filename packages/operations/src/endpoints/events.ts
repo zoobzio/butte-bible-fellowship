@@ -14,7 +14,7 @@ import { apiary } from "open-apiary";
 import { z } from "zod";
 
 import { EventsContract } from "../contracts/admin";
-import { EventNotFound } from "../errors/records";
+import { EventNotFound } from "../exceptions/records";
 import { UPLOAD, upload } from "../utils/uploads";
 
 export const getEvents = apiary
@@ -42,7 +42,7 @@ export const postEvents = apiary
 export const getEventsById = apiary
   .GET("/events/{id}", { path: eventId }, eventRecord)
   .handle((ctx, input) => ctx.resolve(EventsContract).fetch(input.path.id))
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withScopes("events:read")
   .withTags("events")
   .withSpec({ summary: "Get an event" });
@@ -52,7 +52,7 @@ export const putEventsById = apiary
   .handle((ctx, input) =>
     ctx.resolve(EventsContract).update(input.path.id, input.body),
   )
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
   .withSpec({ summary: "Update an event" });
@@ -65,7 +65,7 @@ export const deleteEventsById = apiary
     return undefined;
   })
   .withStatus(204)
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
   .withSpec({ summary: "Remove an event" });
@@ -80,7 +80,7 @@ export const patchEventsByIdBody = apiary
   .handle((ctx, input) =>
     ctx.resolve(EventsContract).setBody(input.path.id, input.body),
   )
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
   .withSpec({ summary: "Write what is written about an event" });
@@ -99,7 +99,7 @@ export const patchEventsByIdImage = apiary
   .handle((ctx, input) =>
     ctx.resolve(EventsContract).setImage(input.path.id, input.body.file),
   )
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events", UPLOAD)
   .withSpec({ summary: "Upload an event's picture" });
@@ -108,7 +108,7 @@ export const patchEventsByIdImage = apiary
 export const deleteEventsByIdImage = apiary
   .DELETE("/events/{id}/image", { path: eventId }, eventRecord)
   .handle((ctx, input) => ctx.resolve(EventsContract).clearImage(input.path.id))
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withScopes("events:write")
   .withTags("events")
   .withSpec({ summary: "Remove an event's picture" });

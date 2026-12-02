@@ -26,7 +26,7 @@ const CLAIMS = {
 };
 
 /* What an editor holds, as the roles seed of the database grants it. */
-const EDITOR = scopes.filter((scope) => !scope.startsWith("users:"));
+const EDITOR = scopes.filter((scope) => !/^(users|roles):/.test(scope));
 
 const USER = {
   id: ID,
@@ -64,6 +64,7 @@ describe("the contract", () => {
     expect(USER.roles.every(isRole)).toBe(true);
     expect(EDITOR.every(isScope)).toBe(true);
     expect(EDITOR).not.toContain("users:write");
+    expect(EDITOR).not.toContain("roles:write");
     expect(EDITOR).toContain("views:read");
     expect(EDITOR).toContain("views:write");
   });

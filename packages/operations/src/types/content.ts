@@ -54,7 +54,7 @@ export type Located =
  * comes back as the word for it, and a page that is not there as null: the
  * content's paths, which the API speaks, turn each into its error.
  */
-export interface DocumentsService {
+export interface DocumentsProvider {
   /**
    * The pages filed in one folder, or at the top when none is named, which
    * the query's search leaves: the folder alone is searched, and none
@@ -102,7 +102,7 @@ export interface DocumentsService {
 }
 
 /** The folders of the content, each by its id. */
-export interface FoldersService {
+export interface FoldersProvider {
   /**
    * The folders inside one, or at the top when none is named: all of them,
    * or the ones the text searched for names, a folder having its name
@@ -153,7 +153,7 @@ export interface FoldersService {
  * and read or written by its id from there. What the content refuses is
  * the error the admin shows.
  */
-export interface ContentService {
+export interface ContentProvider {
   /**
    * What a path names. A folder and a document beside one another never
    * share a name, so a path names one thing or nothing.
@@ -192,7 +192,7 @@ export interface ContentService {
    * own path. The top is neither, and is not written.
    *
    * @throws ContentNotFound when the path names nothing, or the top.
-   * @throws BadRequestError when the body is not one of what it names.
+   * @throws BadRequestException when the body is not one of what it names.
    * @throws NameTaken when the name is in use beside it.
    */
   update(

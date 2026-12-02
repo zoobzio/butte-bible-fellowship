@@ -40,11 +40,11 @@ export interface AppOptions {
 }
 
 /**
- * Makes the service of the API, over the bundle and the document of
+ * Makes the engine of the API, over the bundle and the document of
  * `@bbf/operations`, with the one contract the package leaves open filled:
  * the database, which the server connects to.
  */
-export const makeService = ({ connection, pictures }: AppOptions) => {
+export const makeEngine = ({ connection, pictures }: AppOptions) => {
   const apiary = makeApiary(bundle, { document }).register(
     ConnectionContract,
     class {
@@ -69,8 +69,8 @@ export const makeService = ({ connection, pictures }: AppOptions) => {
  */
 export const makeApp = (
   options: AppOptions,
-): { app: App; apiary: ReturnType<typeof makeService> } => {
-  const apiary = makeService(options);
+): { app: App; apiary: ReturnType<typeof makeEngine> } => {
+  const apiary = makeEngine(options);
   const app = createApp();
   const router = createRouter();
 

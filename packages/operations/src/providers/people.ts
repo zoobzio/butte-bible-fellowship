@@ -6,19 +6,19 @@ import type {
   PersonSort,
 } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
-import type { ChangesService } from "../types/changes";
+import type { ChangesProvider } from "../types/changes";
 import type { AdminDatabase } from "../types/database";
-import type { PeopleService } from "../types/people";
+import type { PeopleProvider } from "../types/people";
 
 import { toPersonArguments, toPersonRecord } from "@bbf/utils";
-import { Service } from "open-apiary";
+import { Provider } from "open-apiary";
 
 import { STAFF_FOLDER } from "../constants/pictures";
 import { TIME_ZONE } from "../constants/time";
 import { ChangesContract, PeopleContract } from "../contracts/admin";
 import { ConnectionContract } from "../contracts/connection";
 import { PicturesContract } from "../contracts/pictures";
-import { PersonNotFound } from "../errors/records";
+import { PersonNotFound } from "../exceptions/records";
 import { toDaySearch, toListing, toTextSearch } from "../utils/listing";
 import { pictures } from "../utils/pictures";
 
@@ -75,11 +75,11 @@ const toOrder = (query: PersonQuery) => ({
 });
 
 /** The people of the church, over the queries of the database. */
-export default class DatabasePeople extends Service implements PeopleService {
+export default class DatabasePeople extends Provider implements PeopleProvider {
   static readonly contract = PeopleContract;
 
   private readonly db: AdminDatabase["admin"];
-  private readonly changes: ChangesService;
+  private readonly changes: ChangesProvider;
   private readonly photos: ReturnType<typeof pictures<PersonRecord>>;
 
   constructor(ctx: Resolver) {

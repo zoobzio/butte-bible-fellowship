@@ -16,7 +16,7 @@ import type {
  * The site's home page, which is one row: read and changed, and neither
  * added nor removed. Each write answers with the page as it then is.
  */
-export interface HomeService {
+export interface HomeProvider {
   fetch(): Promise<HomeRecord>;
 
   /**
@@ -39,7 +39,7 @@ export interface HomeService {
 }
 
 /** The site's About Us page, which is one row: read and changed. */
-export interface AboutService {
+export interface AboutProvider {
   fetch(): Promise<AboutRecord>;
 
   /** Its metadata: the title and description it opens with. Its body stays. */
@@ -50,7 +50,7 @@ export interface AboutService {
 }
 
 /** The site's connect page, which is one row: read and changed. */
-export interface ConnectService {
+export interface ConnectProvider {
   fetch(): Promise<ConnectRecord>;
 
   /**
@@ -67,7 +67,7 @@ export interface ConnectService {
  * How the site looks over what its theme says, which is one row: read and
  * changed, and neither added nor removed.
  */
-export interface AppearanceService {
+export interface AppearanceProvider {
   fetch(): Promise<AppearanceRecord>;
 
   /**

@@ -35,6 +35,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@zoobzio/patents": "catalog:",
     "letters-patent": "catalog:"
   },
   "devDependencies": {

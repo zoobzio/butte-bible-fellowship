@@ -11,7 +11,7 @@ import type {
  * as the API answers with them, and one who is not there is a
  * `PersonNotFound`, so an endpoint returns what a method does.
  */
-export interface PeopleService {
+export interface PeopleProvider {
   /**
    * One page of the search, and how many people the whole search holds,
    * with the mark the people stand at as its `since`. Asked with that mark

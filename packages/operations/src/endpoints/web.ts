@@ -16,7 +16,7 @@ import {
 import { apiary } from "open-apiary";
 
 import { SiteContract } from "../contracts/web";
-import { EventNotFound, SermonNotFound } from "../errors/records";
+import { EventNotFound, SermonNotFound } from "../exceptions/records";
 
 /** How the site looks over what its theme says, as the site reads it. */
 export const getWebAppearance = apiary
@@ -34,7 +34,7 @@ export const getWebEvents = apiary
 export const getWebEventsBySlug = apiary
   .GET("/web/events/{slug}", { path: eventPath }, churchEvent)
   .handle((ctx, input) => ctx.resolve(SiteContract).event(input.path.slug))
-  .withErrors(EventNotFound)
+  .withExceptions(EventNotFound)
   .withTags("web")
   .withSpec({ summary: "Get an event by its slug" });
 
@@ -47,7 +47,7 @@ export const getWebSermons = apiary
 export const getWebSermonsBySlug = apiary
   .GET("/web/sermons/{slug}", { path: sermonPath }, sermon)
   .handle((ctx, input) => ctx.resolve(SiteContract).sermon(input.path.slug))
-  .withErrors(SermonNotFound)
+  .withExceptions(SermonNotFound)
   .withTags("web")
   .withSpec({ summary: "Get a published sermon by its slug" });
 

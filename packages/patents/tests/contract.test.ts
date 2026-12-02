@@ -7,12 +7,20 @@ import { isRole, isScope, roles, scopes } from "../.output/index.mjs";
 import google from "../.output/issuers/google.mjs";
 import { issuers } from "../.output/issuers.mjs";
 import { manifest } from "../.output/manifest.mjs";
-import resource from "../src/resource.json" with { type: "json" };
+import resource from "../.output/resource.json" with { type: "json" };
+import source from "../src/resource.json" with { type: "json" };
 import claims from "../src/claims.json" with { type: "json" };
 
 describe("the built contract", () => {
   it("carries the vocabularies of the documents", () => {
     expect(scopes).toEqual(resource.scopes_supported);
+    expect(scopes).toEqual([
+      "users:read",
+      "users:write",
+      "roles:read",
+      "roles:write",
+      ...source.scopes_supported,
+    ]);
     expect(roles).toEqual(claims.id_token.roles.values);
     expect(isScope("people:write")).toBe(true);
     expect(isScope("staff:delete")).toBe(false);

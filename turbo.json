@@ -17,14 +17,38 @@
       "passThroughEnv": ["VERCEL_*"]
     },
     "typecheck": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build", "^build"],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build", "^build"],
       "outputs": []
     },
     "test:coverage": {
+      "dependsOn": ["build", "^build"],
+      "outputs": [".coverage/**"]
+    },
+    "@bbf/admin#typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@bbf/admin#test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@bbf/admin#test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": [".coverage/**"]
+    },
+    "@bbf/web#typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@bbf/web#test": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@bbf/web#test:coverage": {
       "dependsOn": ["^build"],
       "outputs": [".coverage/**"]
     },

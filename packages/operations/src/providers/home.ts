@@ -1,10 +1,10 @@
 import type { HomeArticle, HomeBody, HomeRecord } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
 import type { AdminDatabase } from "../types/database";
-import type { HomeService } from "../types/site";
+import type { HomeProvider } from "../types/site";
 
 import { toHomeArguments, toHomeRecord } from "@bbf/utils";
-import { NotFoundError, Service } from "open-apiary";
+import { NotFoundException, Provider } from "open-apiary";
 
 import { HOME_FOLDER, HOME_PICTURE } from "../constants/pictures";
 import { HomeContract } from "../contracts/admin";
@@ -17,7 +17,7 @@ import { pictures } from "../utils/pictures";
  * apart from the rest of the pictures, and nothing names it: there is one
  * home page.
  */
-export default class DatabaseHome extends Service implements HomeService {
+export default class DatabaseHome extends Provider implements HomeProvider {
   static readonly contract = HomeContract;
 
   private readonly db: AdminDatabase["admin"];
@@ -45,7 +45,7 @@ export default class DatabaseHome extends Service implements HomeService {
 
   /** The page a write left, or the error of a row that is missing. */
   private found(record: HomeRecord | null): HomeRecord {
-    if (record === null) throw new NotFoundError("Page not found");
+    if (record === null) throw new NotFoundException("Page not found");
     return record;
   }
 

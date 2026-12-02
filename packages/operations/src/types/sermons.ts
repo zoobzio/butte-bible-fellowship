@@ -8,7 +8,7 @@ import type {
 import type { FeedVideo } from "./feed";
 
 /** The sermons, as the admin keeps them. */
-export interface SermonsService {
+export interface SermonsProvider {
   /**
    * A batch of the sermons the search finds, the latest preached first,
    * with the cursor of the batch after it, null where there is none, and
@@ -26,18 +26,18 @@ export interface SermonsService {
    * each recording its feed lists that the sermons do not hold. One held
    * already is left as it is, so a sync is safe to run again.
    *
-   * @throws BadGatewayError when the feed cannot be read.
+   * @throws BadGatewayException when the feed cannot be read.
    */
   sync(): Promise<SermonSync>;
 }
 
 /** The church's YouTube channel, as its public feed lists it. */
-export interface YoutubeService {
+export interface YoutubeProvider {
   /**
    * The channel's latest recordings, the fifteen newest at most, the
    * newest first.
    *
-   * @throws BadGatewayError when the feed cannot be reached, or answers
+   * @throws BadGatewayException when the feed cannot be reached, or answers
    * with anything but itself.
    */
   videos(): Promise<FeedVideo[]>;

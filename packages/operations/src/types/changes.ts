@@ -6,7 +6,7 @@ export type ChangeSurface = "people" | "content" | "sermons";
  * more with every write to what a list shows, an addition, a change or a
  * removal alike.
  */
-export interface ChangesService {
+export interface ChangesProvider {
   /**
    * The mark a list stands at: what a list read now is handed back with,
    * and what it is asked with later, for whether it still stands. Read it

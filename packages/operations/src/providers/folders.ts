@@ -3,7 +3,7 @@ import type { Resolver } from "open-apiary";
 import type {
   FolderRefusal,
   FoldersQuery,
-  FoldersService,
+  FoldersProvider,
 } from "../types/content";
 import type { AdminDatabase } from "../types/database";
 
@@ -38,7 +38,7 @@ const FOLDER_SORTS: Partial<Record<ContentSort, FolderSort>> = {
 };
 
 /** The folders of the content, over the queries of the database. */
-export default class DatabaseFolders implements FoldersService {
+export default class DatabaseFolders implements FoldersProvider {
   static readonly contract = FoldersContract;
 
   private readonly db: AdminDatabase["admin"];

@@ -47,8 +47,8 @@ export interface Connection {
 }
 ```
 
-A service of the admin runs its queries on the first, as the `admin` role,
-and the one service of the site, `PublishedSite`, on the second, as the
+A provider of the admin runs its queries on the first, as the `admin` role,
+and the one provider of the site, `PublishedSite`, on the second, as the
 `web` role, which is granted what the site shows and nothing else. The
 database holds each to its grants whatever an endpoint asks.
 
@@ -105,19 +105,19 @@ The OpenAPI document lists the body of an upload as JSON all the same.
 apiary.config.ts       the preset, the security scheme, the OpenAPI info
 src/                   the API, in the layout the kit fixes
   endpoints/           one file for each part, each endpoint a named export
-  services/            one class in each file, over its contract
+  providers/           one class in each file, over its contract
   contracts/           the contracts: the admin's, the site's, the database, the pictures
-  errors/              what a client tells apart, each a class with a code
+  exceptions/          what a client tells apart, each a class with a code
   types/               the interface of each contract
-  utils/               the plain functions under the services
+  utils/               the plain functions under the providers
   constants/           the names of the database's constraints, the time zone, the channel
 .output/               the build (generated, not committed)
 tests/                 the built API over a Postgres in the process, and the utils
 ```
 
-An endpoint holds no logic of its own: it resolves a service and returns
-what a method of it does. A service answers with what the API answers
-with, and throws the error of what is not there. The validators are
+An endpoint holds no logic of its own: it resolves a provider and returns
+what a method of it does. A provider answers with what the API answers
+with, and throws the exception of what is not there. The validators are
 [`@bbf/schema`](../schema) and the transforms [`@bbf/utils`](../utils).
 
 ## Scripts

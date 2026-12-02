@@ -2795,6 +2795,8 @@ describe("users", () => {
       "events:write",
       "people:read",
       "people:write",
+      "roles:read",
+      "roles:write",
       "sermons:read",
       "sermons:write",
       "settings:read",
@@ -2807,7 +2809,9 @@ describe("users", () => {
       "views:write",
     ]);
     expect(editor!.scopes).toEqual(
-      admin!.scopes.filter((scope) => scope?.startsWith("users:") !== true),
+      admin!.scopes.filter(
+        (scope) => scope !== null && !/^(users|roles):/.test(scope),
+      ),
     );
   });
 

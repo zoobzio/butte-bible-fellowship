@@ -12,7 +12,7 @@ import { apiary } from "open-apiary";
 import { z } from "zod";
 
 import { PeopleContract } from "../contracts/admin";
-import { PersonNotFound } from "../errors/records";
+import { PersonNotFound } from "../exceptions/records";
 import { UPLOAD, upload } from "../utils/uploads";
 
 /**
@@ -37,7 +37,7 @@ export const postPeople = apiary
 export const getPeopleById = apiary
   .GET("/people/{id}", { path: personId }, personRecord)
   .handle((ctx, input) => ctx.resolve(PeopleContract).fetch(input.path.id))
-  .withErrors(PersonNotFound)
+  .withExceptions(PersonNotFound)
   .withScopes("people:read")
   .withTags("people")
   .withSpec({ summary: "Get a person" });
@@ -47,7 +47,7 @@ export const putPeopleById = apiary
   .handle((ctx, input) =>
     ctx.resolve(PeopleContract).update(input.path.id, input.body),
   )
-  .withErrors(PersonNotFound)
+  .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
   .withSpec({ summary: "Update a person" });
@@ -60,7 +60,7 @@ export const deletePeopleById = apiary
     return undefined;
   })
   .withStatus(204)
-  .withErrors(PersonNotFound)
+  .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
   .withSpec({ summary: "Remove a person" });
@@ -71,7 +71,7 @@ export const patchPeopleByIdBio = apiary
   .handle((ctx, input) =>
     ctx.resolve(PeopleContract).setBio(input.path.id, input.body),
   )
-  .withErrors(PersonNotFound)
+  .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
   .withSpec({ summary: "Write a person's bio" });
@@ -90,7 +90,7 @@ export const patchPeopleByIdAvatar = apiary
   .handle((ctx, input) =>
     ctx.resolve(PeopleContract).setAvatar(input.path.id, input.body.file),
   )
-  .withErrors(PersonNotFound)
+  .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people", UPLOAD)
   .withSpec({ summary: "Upload a person's photo" });
@@ -101,7 +101,7 @@ export const deletePeopleByIdAvatar = apiary
   .handle((ctx, input) =>
     ctx.resolve(PeopleContract).clearAvatar(input.path.id),
   )
-  .withErrors(PersonNotFound)
+  .withExceptions(PersonNotFound)
   .withScopes("people:write")
   .withTags("people")
   .withSpec({ summary: "Remove a person's photo" });

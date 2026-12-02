@@ -1,16 +1,16 @@
 import type { AppearanceBody, AppearanceRecord } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
 import type { AdminDatabase } from "../types/database";
-import type { AppearanceService } from "../types/site";
+import type { AppearanceProvider } from "../types/site";
 
 import { toAppearanceArguments, toAppearanceRecord } from "@bbf/utils";
-import { NotFoundError } from "open-apiary";
+import { NotFoundException } from "open-apiary";
 
 import { AppearanceContract } from "../contracts/admin";
 import { ConnectionContract } from "../contracts/connection";
 
 /** How the site looks over what its theme says, over its one row. */
-export default class DatabaseAppearance implements AppearanceService {
+export default class DatabaseAppearance implements AppearanceProvider {
   static readonly contract = AppearanceContract;
 
   private readonly db: AdminDatabase["admin"];
@@ -23,7 +23,7 @@ export default class DatabaseAppearance implements AppearanceService {
   private async after(written: unknown): Promise<AppearanceRecord> {
     const row =
       written === null ? null : await this.db.appearance.fetch.first();
-    if (row === null) throw new NotFoundError("Appearance not found");
+    if (row === null) throw new NotFoundException("Appearance not found");
     return toAppearanceRecord(row);
   }
 

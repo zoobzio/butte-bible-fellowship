@@ -1,7 +1,7 @@
 -- The roles of the admin, and the scopes each grants: the roles and the
 -- scopes of `@bbf/patents`. The seed owns the mapping, so running it again
 -- restores it. An editor has every scope an admin has but those over who
--- may sign in.
+-- may sign in, and what each of them may do.
 INSERT INTO roles (name, description) VALUES
   ('admin', 'Full control of the admin'),
   ('editor', 'Edit the site''s records, but not who may sign in')
@@ -23,4 +23,5 @@ CROSS JOIN (VALUES
 ) AS scopes (scope);
 
 INSERT INTO role_scopes (role, scope) VALUES
-  ('admin', 'users:read'), ('admin', 'users:write');
+  ('admin', 'users:read'), ('admin', 'users:write'),
+  ('admin', 'roles:read'), ('admin', 'roles:write');

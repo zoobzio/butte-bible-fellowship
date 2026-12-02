@@ -14,7 +14,7 @@ import {
   folderBody,
   folderRecord,
 } from "@bbf/schema";
-import { BadRequestError, apiary } from "open-apiary";
+import { BadRequestException, apiary } from "open-apiary";
 import { z } from "zod";
 
 import { ContentContract } from "../contracts/admin";
@@ -25,7 +25,7 @@ import {
   MoveRefused,
   NameTaken,
   NotADocument,
-} from "../errors/content";
+} from "../exceptions/content";
 import { toLocation } from "../utils/paths";
 
 /** Where a request is addressed to. */
@@ -49,7 +49,7 @@ const entry = z.union([contentRecord, folderRecord]);
  */
 const locationOf = (path: string | undefined): ContentLocation => {
   const location = toLocation(path);
-  if (location === undefined) throw new BadRequestError("Invalid path");
+  if (location === undefined) throw new BadRequestException("Invalid path");
   return location;
 };
 
@@ -69,7 +69,7 @@ export const getContent = apiary
     const { path, ...query } = input.query;
     return ctx.resolve(ContentContract).read(locationOf(path), query);
   })
-  .withErrors(BadRequestError, ContentNotFound)
+  .withExceptions(BadRequestException, ContentNotFound)
   .withScopes("content:read")
   .withTags("content")
   .withSpec({ summary: "Read a folder or a document" });
@@ -82,7 +82,7 @@ export const postContent = apiary
       .resolve(ContentContract)
       .create(locationOf(input.query.path), input.body),
   )
-  .withErrors(BadRequestError, ContentNotFound, NameTaken, FolderGone)
+  .withExceptions(BadRequestException, ContentNotFound, NameTaken, FolderGone)
   .withScopes("content:write")
   .withTags("content")
   .withSpec({ summary: "Make a document or a folder" });
@@ -103,7 +103,7 @@ export const putContent = apiary
       .resolve(ContentContract)
       .update(locationOf(input.query.path), input.body),
   )
-  .withErrors(BadRequestError, ContentNotFound, NameTaken)
+  .withExceptions(BadRequestException, ContentNotFound, NameTaken)
   .withScopes("content:write")
   .withTags("content")
   .withSpec({ summary: "Write a document's metadata or a folder's name" });
@@ -121,8 +121,8 @@ export const patchContent = apiary
       ? content.move(path, input.body.parent)
       : content.write(path, input.body);
   })
-  .withErrors(
-    BadRequestError,
+  .withExceptions(
+    BadRequestException,
     ContentNotFound,
     NameTaken,
     FolderGone,
@@ -141,7 +141,7 @@ export const deleteContent = apiary
     return undefined;
   })
   .withStatus(204)
-  .withErrors(BadRequestError, ContentNotFound, FolderNotEmpty)
+  .withExceptions(BadRequestException, ContentNotFound, FolderNotEmpty)
   .withScopes("content:write")
   .withTags("content")
   .withSpec({ summary: "Remove a document or an empty folder" });

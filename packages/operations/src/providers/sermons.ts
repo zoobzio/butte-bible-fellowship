@@ -1,12 +1,12 @@
 import type { SermonBatchQuery } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
-import type { ChangesService } from "../types/changes";
+import type { ChangesProvider } from "../types/changes";
 import type { AdminDatabase } from "../types/database";
-import type { SermonsService, YoutubeService } from "../types/sermons";
+import type { SermonsProvider, YoutubeProvider } from "../types/sermons";
 
 import { SERMON_CURSOR } from "@bbf/schema";
 import { toSermonDetail, toSermonRecord } from "@bbf/utils";
-import { Service } from "open-apiary";
+import { Provider } from "open-apiary";
 
 import { TIME_ZONE } from "../constants/time";
 import {
@@ -15,7 +15,7 @@ import {
   YoutubeContract,
 } from "../contracts/admin";
 import { ConnectionContract } from "../contracts/connection";
-import { SermonNotFound } from "../errors/records";
+import { SermonNotFound } from "../exceptions/records";
 import { toEntries } from "../utils/feed";
 import { toDaySearch, toTextSearch } from "../utils/listing";
 
@@ -49,12 +49,15 @@ const toAfter = (cursor: string | undefined) => {
 };
 
 /** The sermons, over the queries of the database. */
-export default class DatabaseSermons extends Service implements SermonsService {
+export default class DatabaseSermons
+  extends Provider
+  implements SermonsProvider
+{
   static readonly contract = SermonsContract;
 
   private readonly db: AdminDatabase["admin"];
-  private readonly changes: ChangesService;
-  private readonly youtube: YoutubeService;
+  private readonly changes: ChangesProvider;
+  private readonly youtube: YoutubeProvider;
 
   constructor(ctx: Resolver) {
     super(ctx);

@@ -1,6 +1,7 @@
 import { defineConfig } from "@letters-patent/kit";
 
 export default defineConfig({
+  presets: ["@zoobzio/patents"],
   resource: "./src/resource.json",
   claims: "./src/claims.json",
   issuers: { google: "./src/issuers/google.json" },
@@ -20,8 +21,6 @@ export default defineConfig({
       "site:read":
         "View the site's own pages: its home page, About Us and the connect page",
       "site:write": "Change the site's own pages",
-      "users:read": "View who may sign in to the admin",
-      "users:write": "Add, change and remove who may sign in to the admin",
       "views:read": "View your own saved views of the admin's lists",
       "views:write": "Save, rename and remove your own saved views",
     },

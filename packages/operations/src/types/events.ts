@@ -13,7 +13,7 @@ import type {
  * as the API answers with it, and one that is not there is an
  * `EventNotFound`.
  */
-export interface EventsService {
+export interface EventsProvider {
   /** One page of the search, and how many events the whole search holds. */
   list(query: EventQuery): Promise<EventListing>;
 

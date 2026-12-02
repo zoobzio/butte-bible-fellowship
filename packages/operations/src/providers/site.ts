@@ -1,6 +1,6 @@
 import type { Resolver } from "open-apiary";
 import type { WebDatabase } from "../types/database";
-import type { SiteService } from "../types/web";
+import type { SiteProvider } from "../types/web";
 
 import {
   toAppearance,
@@ -11,14 +11,14 @@ import {
 
 import { ConnectionContract } from "../contracts/connection";
 import { SiteContract } from "../contracts/web";
-import { EventNotFound, SermonNotFound } from "../errors/records";
+import { EventNotFound, SermonNotFound } from "../exceptions/records";
 import { churchDate } from "../utils/time";
 
 /**
  * What the site reads, over the queries of the `web` role: each runs as
  * that role, which is granted what the site shows and no more.
  */
-export default class PublishedSite implements SiteService {
+export default class PublishedSite implements SiteProvider {
   static readonly contract = SiteContract;
 
   private readonly db: WebDatabase["web"];

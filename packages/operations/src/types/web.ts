@@ -10,7 +10,7 @@ import type {
  * each record what the site shows. Every read runs as the `web` role, so
  * the database holds it to that whatever is asked.
  */
-export interface SiteService {
+export interface SiteProvider {
   /**
    * How the site looks over what its theme says: the overrides of the
    * theme's tokens and the modifiers a visitor starts with, as they were

@@ -13,7 +13,7 @@ import {
   homeImage,
   homeRecord,
 } from "@bbf/schema";
-import { NotFoundError, apiary } from "open-apiary";
+import { NotFoundException, apiary } from "open-apiary";
 
 import {
   AboutContract,
@@ -26,7 +26,7 @@ import { UPLOAD, upload } from "../utils/uploads";
 export const getSiteHome = apiary
   .GET("/site/home", {}, homeRecord)
   .handle((ctx) => ctx.resolve(HomeContract).fetch())
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:read")
   .withTags("site")
   .withSpec({ summary: "Get the home page" });
@@ -35,7 +35,7 @@ export const getSiteHome = apiary
 export const putSiteHome = apiary
   .PUT("/site/home", { body: homeBody }, homeRecord)
   .handle((ctx, input) => ctx.resolve(HomeContract).update(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Write the home page's metadata" });
@@ -44,7 +44,7 @@ export const putSiteHome = apiary
 export const patchSiteHomeBody = apiary
   .PATCH("/site/home/body", { body: homeArticle }, homeRecord)
   .handle((ctx, input) => ctx.resolve(HomeContract).setBody(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Write what is written on the home page" });
@@ -57,7 +57,7 @@ export const patchSiteHomeBody = apiary
 export const patchSiteHomeImage = apiary
   .PATCH("/site/home/image", { body: upload(homeImage) }, homeRecord)
   .handle((ctx, input) => ctx.resolve(HomeContract).setImage(input.body.file))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site", UPLOAD)
   .withSpec({ summary: "Upload the picture of the home page's hero" });
@@ -69,7 +69,7 @@ export const patchSiteHomeImage = apiary
 export const deleteSiteHomeImage = apiary
   .DELETE("/site/home/image", {}, homeRecord)
   .handle((ctx) => ctx.resolve(HomeContract).clearImage())
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Remove the picture of the home page's hero" });
@@ -78,7 +78,7 @@ export const deleteSiteHomeImage = apiary
 export const getSiteAbout = apiary
   .GET("/site/about", {}, aboutRecord)
   .handle((ctx) => ctx.resolve(AboutContract).fetch())
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:read")
   .withTags("site")
   .withSpec({ summary: "Get About Us" });
@@ -87,7 +87,7 @@ export const getSiteAbout = apiary
 export const putSiteAbout = apiary
   .PUT("/site/about", { body: aboutBody }, aboutRecord)
   .handle((ctx, input) => ctx.resolve(AboutContract).update(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Write About Us's metadata" });
@@ -96,7 +96,7 @@ export const putSiteAbout = apiary
 export const patchSiteAboutBody = apiary
   .PATCH("/site/about/body", { body: aboutArticle }, aboutRecord)
   .handle((ctx, input) => ctx.resolve(AboutContract).setBody(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Write what is written on About Us" });
@@ -105,7 +105,7 @@ export const patchSiteAboutBody = apiary
 export const getSiteConnect = apiary
   .GET("/site/connect", {}, connectRecord)
   .handle((ctx) => ctx.resolve(ConnectContract).fetch())
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:read")
   .withTags("site")
   .withSpec({ summary: "Get the connect page" });
@@ -114,7 +114,7 @@ export const getSiteConnect = apiary
 export const putSiteConnect = apiary
   .PUT("/site/connect", { body: connectBody }, connectRecord)
   .handle((ctx, input) => ctx.resolve(ConnectContract).update(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Write the connect page's metadata" });
@@ -123,7 +123,7 @@ export const putSiteConnect = apiary
 export const patchSiteConnectBody = apiary
   .PATCH("/site/connect/body", { body: connectArticle }, connectRecord)
   .handle((ctx, input) => ctx.resolve(ConnectContract).setBody(input.body))
-  .withErrors(NotFoundError)
+  .withExceptions(NotFoundException)
   .withScopes("site:write")
   .withTags("site")
   .withSpec({ summary: "Write what is written on the connect page" });

@@ -6,10 +6,10 @@ import {
   sermonId,
   sermonSync,
 } from "@bbf/schema";
-import { BadGatewayError, apiary } from "open-apiary";
+import { BadGatewayException, apiary } from "open-apiary";
 
 import { SermonsContract } from "../contracts/admin";
-import { SermonNotFound } from "../errors/records";
+import { SermonNotFound } from "../exceptions/records";
 
 /**
  * A batch of the sermons the search finds, the latest preached first.
@@ -27,7 +27,7 @@ export const getSermons = apiary
 export const getSermonsById = apiary
   .GET("/sermons/{id}", { path: sermonId }, sermonDetail)
   .handle((ctx, input) => ctx.resolve(SermonsContract).fetch(input.path.id))
-  .withErrors(SermonNotFound)
+  .withExceptions(SermonNotFound)
   .withScopes("sermons:read")
   .withTags("sermons")
   .withSpec({ summary: "Get a sermon" });
@@ -40,7 +40,7 @@ export const postSermonsSync = apiary
   .POST("/sermons/sync", {}, sermonSync)
   .handle((ctx) => ctx.resolve(SermonsContract).sync())
   .withStatus(200)
-  .withErrors(BadGatewayError)
+  .withExceptions(BadGatewayException)
   .withScopes("sermons:write")
   .withTags("sermons")
   .withSpec({ summary: "Sync the sermons with the YouTube channel" });

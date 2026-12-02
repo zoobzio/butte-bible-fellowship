@@ -14,8 +14,6 @@
     "settings:write",
     "site:read",
     "site:write",
-    "users:read",
-    "users:write",
     "views:read",
     "views:write"
   ],
