@@ -1,6 +1,7 @@
 {
   "id_token": {
     "email": { "essential": true },
-    "roles": { "essential": true, "values": ["admin", "editor"] }
+    "roles": { "essential": true, "values": ["admin", "editor"] },
+    "user_id": { "essential": true }
   }
 }

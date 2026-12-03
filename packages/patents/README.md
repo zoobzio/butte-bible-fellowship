@@ -23,7 +23,7 @@ which brings the scopes the endpoints of `@zoobzio/operations` check
 flat: the preset's scopes come first in `Scope`, the manifest and the built
 `resource.json`, then the admin's own.
 
-The admin's own scopes follow its records (`content:*`, `events:*`, `people:*`, `sermons:*`, `settings:*`, `site:*`), and `views:*` is each user's own saved views of the admin's lists; `email` is made essential, since a user is invited by it; roles
+The admin's own scopes follow its records (`content:*`, `events:*`, `people:*`, `sermons:*`, `settings:*`, `site:*`), and `views:*` is each user's own saved views of the admin's lists; `email` is made essential, since a user is invited by it; `user_id` is the id of the user's own row, which the bridge fills and the API names its caller by; roles
 are `admin` and `editor`, the same two the roles seed of `@bbf/database`
 writes, with the scopes each grants. The admin reads a user's roles and scopes from there. Google publishes no `roles` claim, so the build warns that the
 admin must supply roles from its own records. The `resource` URL is a

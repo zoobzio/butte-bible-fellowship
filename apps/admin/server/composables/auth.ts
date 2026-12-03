@@ -57,8 +57,14 @@ const signedIn = async (claims: GoogleClaims) => {
   return user === null || user.disabled_at !== null ? null : user;
 };
 
+/**
+ * Answers with the user as the database holds them now, and refuses whoever
+ * Google vouches for and the database does not have: a stranger, or a user
+ * shut out since. The id of the user's own row is the contract's `user_id`.
+ */
 export const bridge: Bridge<GoogleClaims, Contract> = async (claims) => {
   const user = await signedIn(claims);
+  if (user === null) return null;
   return {
     sub: claims.sub,
     ...(claims.email === undefined ? {} : { email: claims.email }),
@@ -69,9 +75,9 @@ export const bridge: Bridge<GoogleClaims, Contract> = async (claims) => {
     ...(claims.picture === undefined ? {} : { picture: claims.picture }),
     // What the database holds is the site's to say; the session carries
     // of it what the contract names.
-    scopes: user === null ? [] : user.scopes.filter(isScope),
-    roles: user === null ? [] : user.roles.filter(isRole),
-    meta: {},
+    scopes: user.scopes.filter(isScope),
+    roles: user.roles.filter(isRole),
+    meta: { user_id: user.id },
   };
 };
 

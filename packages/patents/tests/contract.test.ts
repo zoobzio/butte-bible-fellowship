@@ -35,10 +35,11 @@ describe("the built contract", () => {
 
   it("derives a schema that rules a user", () => {
     const schema = defineSchema<Contract>(config.contract);
+    const meta = { user_id: "1" };
+    expect(schema.check.user({ sub: "u", roles: ["editor"], meta })).toBe(true);
+    expect(schema.check.user({ sub: "u", roles: ["owner"], meta })).toBe(false);
+    // The id of the user's own row is required of every user.
     expect(schema.check.user({ sub: "u", roles: ["editor"], meta: {} })).toBe(
-      true,
-    );
-    expect(schema.check.user({ sub: "u", roles: ["owner"], meta: {} })).toBe(
       false,
     );
   });

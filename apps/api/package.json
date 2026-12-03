@@ -17,7 +17,7 @@
     "@bezoar/pglite": "catalog:",
     "@electric-sql/pglite": "catalog:",
     "@letters-patent/google": "catalog:",
-    "@letters-patent/nuxt": "catalog:",
+    "@letters-patent/h3": "catalog:",
     "@open-apiary/h3": "catalog:",
     "bezoar": "catalog:",
     "h3": "catalog:",

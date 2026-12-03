@@ -37,14 +37,17 @@ catalogs:
       specifier: ^1.2.138
       version: 1.2.138
     '@letters-patent/google':
-      specifier: 0.0.5
-      version: 0.0.5
+      specifier: 0.0.6
+      version: 0.0.6
+    '@letters-patent/h3':
+      specifier: 0.0.6
+      version: 0.0.6
     '@letters-patent/kit':
-      specifier: 0.0.5
-      version: 0.0.5
+      specifier: 0.0.6
+      version: 0.0.6
     '@letters-patent/nuxt':
-      specifier: 0.0.5
-      version: 0.0.5
+      specifier: 0.0.6
+      version: 0.0.6
     '@nuxt/fonts':
       specifier: ^0.14.0
       version: 0.14.0
@@ -154,8 +157,8 @@ catalogs:
       specifier: 0.0.8
       version: 0.0.8
     letters-patent:
-      specifier: 0.0.5
-      version: 0.0.5
+      specifier: 0.0.6
+      version: 0.0.6
     nitropack:
       specifier: ^2.13.4
       version: 2.13.4
@@ -259,10 +262,10 @@ importers:
         version: link:../../packages/utils
       '@letters-patent/google':
         specifier: 'catalog:'
-        version: 0.0.5
+        version: 0.0.6
       '@letters-patent/nuxt':
         specifier: 'catalog:'
-        version: 0.0.5(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.0.6(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@tiptap/core':
         specifier: 'catalog:'
         version: 3.32.0(@tiptap/pm@3.32.0)
@@ -295,7 +298,7 @@ importers:
         version: 1.15.11
       letters-patent:
         specifier: 'catalog:'
-        version: 0.0.5
+        version: 0.0.6
       nitropack:
         specifier: 'catalog:'
         version: 2.13.4(@electric-sql/pglite@0.5.10)(@vercel/blob@2.8.2)(rolldown@1.2.14)(srvx@1.0.5)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -371,10 +374,10 @@ importers:
         version: 0.5.10
       '@letters-patent/google':
         specifier: 'catalog:'
-        version: 0.0.5
-      '@letters-patent/nuxt':
+        version: 0.0.6
+      '@letters-patent/h3':
         specifier: 'catalog:'
-        version: 0.0.5(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.0.6
       '@open-apiary/h3':
         specifier: 'catalog:'
         version: 0.0.8(h3@1.15.11)(zod@4.6.5)
@@ -386,7 +389,7 @@ importers:
         version: 1.15.11
       letters-patent:
         specifier: 'catalog:'
-        version: 0.0.5
+        version: 0.0.6
       open-apiary:
         specifier: 'catalog:'
         version: 0.0.8(zod@4.6.5)
@@ -656,6 +659,9 @@ importers:
       '@electric-sql/pglite':
         specifier: 'catalog:'
         version: 0.5.10
+      '@letters-patent/google':
+        specifier: 'catalog:'
+        version: 0.0.6
       '@open-apiary/kit':
         specifier: 'catalog:'
         version: 0.0.8(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)
@@ -682,17 +688,17 @@ importers:
     dependencies:
       '@zoobzio/patents':
         specifier: 'catalog:'
-        version: 0.1.15(letters-patent@0.0.5)
+        version: 0.1.15(letters-patent@0.0.6)
       letters-patent:
         specifier: 'catalog:'
-        version: 0.0.5
+        version: 0.0.6
     devDependencies:
       '@bbf/toolbox':
         specifier: workspace:*
         version: link:../toolbox
       '@letters-patent/kit':
         specifier: 'catalog:'
-        version: 0.0.5
+        version: 0.0.6
       '@types/node':
         specifier: 'catalog:'
         version: 26.2.0
@@ -1621,24 +1627,27 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@letters-patent/core@0.0.5':
-    resolution: {integrity: sha512-rt0+2Ub+ob1xMn/vbEs2F07Otc1/EagBX2frqt9F+f/4vkXxfh9PG8FM4uVv8Ah2y+cCv/O6oKAIfj3MUzi3Bg==}
+  '@letters-patent/core@0.0.6':
+    resolution: {integrity: sha512-6Rfon+5rQYcvHuc96ABB/dGa4N/B6B1YyoeCiTaBXGxDBj8n+gL43Fm98lVAggrW5CyZG2gYi5Q8cGTqnZ7wgQ==}
 
-  '@letters-patent/google@0.0.5':
-    resolution: {integrity: sha512-aGk4/ZKz6QbsYFRF3N9ktxFTuHreu3Dvnx0klTJFchgW2LZKKbYqeXOyeaBfh7cqWm9SwGFhgIVtFzMTYWJckQ==}
+  '@letters-patent/google@0.0.6':
+    resolution: {integrity: sha512-pmmQsAcWQ8Xm8UnrK2P2oGQAXX3hfXHzMMFCpVbh3NToM6ly4Hz87sCQC0yjV0Sgt7UFhgRpkn8Sg/auHX98sQ==}
 
-  '@letters-patent/kit@0.0.5':
-    resolution: {integrity: sha512-E95dOtYELeflmA9B1fbvl4aYgzWwqMIHhy8Xv0e01f23Al/f5vNJ5L02Jr02cJXBnQuDdJv00H/AUL9eewwZBw==}
+  '@letters-patent/h3@0.0.6':
+    resolution: {integrity: sha512-pzNEmmWGimLZ4nxHIBqPNoP3GpXGd0vgrVPeXlo6GFCFWFmwQWbc3JzdoU7FpgvoR7opy+fRlQLt7UymshrQRg==}
+
+  '@letters-patent/kit@0.0.6':
+    resolution: {integrity: sha512-vtcteGsg0NpAbfem7oPYWv8HzlhpilaKt4HH5VwRsm2ifR1cZeQGvYAnyNHP7gP2kBBa2oCR4xHwkQR/XXgyMg==}
     hasBin: true
 
-  '@letters-patent/nuxt@0.0.5':
-    resolution: {integrity: sha512-Hjp15MysSFX+i5bUnmgXF0yVuW9yT2+HFios7ksZdsN23j5ZSWU/vhcQ10FJkIGDSc/ejDe/IrbaYYVtjlhRvQ==}
+  '@letters-patent/nuxt@0.0.6':
+    resolution: {integrity: sha512-Fk2uAuv1biCK0IdcGE5UNdT9tQELkVj2SrcpgpkTx8IoTCPqa7pevD1OB47a3fwEqiBZr4BWgxA4dvGsBQgbqA==}
 
-  '@letters-patent/schema@0.0.5':
-    resolution: {integrity: sha512-mMACe4qifJLTM1/EttBvCLUeg7AHwWgFOzXUKfwLso5ZXUIDXVm8jowsuiw9E9aYON2Su+PlCT/PJ8XBRTDONg==}
+  '@letters-patent/schema@0.0.6':
+    resolution: {integrity: sha512-j3aYOkO35xd8zKqzlLb3PN0VxnYXf8wErcOd9rYQgyXYLr+yWi/i7FdlDSjJzDmIJWZM18j/Ky1NDEOjfC7YhA==}
 
-  '@letters-patent/sdk@0.0.5':
-    resolution: {integrity: sha512-TPhU1gAkFtkUZMd0xb/hL0BLTfOFCJ/q2m0CVYI2nsHH/OvGX1fQG2tspx1pzjl4eOhbxVor5sDVP/Buqf0evA==}
+  '@letters-patent/sdk@0.0.6':
+    resolution: {integrity: sha512-D5BigCmlloPV3vo5g4ViMsi6uDWc8bThhxRQEgo57LFfQw23wPCYE1aDNmCZ1jXAAxJdCQ5+oTJGeZGilochTw==}
 
   '@lezer/common@1.5.4':
     resolution: {integrity: sha512-xt3Q4z64xM+xhg4M7NXqw1N//1O74bUFo5kz6fwMeC4qwxSuRdwkYSmjcqCEEKYkNw5e67f2hcNqBoNERAEU0w==}
@@ -4432,8 +4441,8 @@ packages:
     resolution: {integrity: sha512-b94GiNHQNy6JNTrt5w6zNyffMrNkXZb3KTkCZJb2V1xaEGCk093vkZ2jk3tpaeP33/OiXC+WvK9AxUebnf5nbw==}
     engines: {node: '>= 0.6.3'}
 
-  letters-patent@0.0.5:
-    resolution: {integrity: sha512-ewZrKoJXWlit07zmCjxeDTCMICSJEB8dfGYCBYl41NhPTGbhfo7bWaFNmwC2eFfYtufNmqUe9ow+gBiYZ67e9A==}
+  letters-patent@0.0.6:
+    resolution: {integrity: sha512-Ay+nvnB14lhsvwwK1FS5gGpeMT7nsaHCaY6tBqV1iODdaDyCQueaWzg1t8epwqU79XyIpfw8pfYN6B6K16sQpg==}
 
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
@@ -7332,28 +7341,34 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@letters-patent/core@0.0.5':
+  '@letters-patent/core@0.0.6':
     dependencies:
-      '@letters-patent/schema': 0.0.5
-      '@letters-patent/sdk': 0.0.5
+      '@letters-patent/schema': 0.0.6
+      '@letters-patent/sdk': 0.0.6
 
-  '@letters-patent/google@0.0.5':
+  '@letters-patent/google@0.0.6':
     dependencies:
       h3: 1.15.11
-      letters-patent: 0.0.5
+      letters-patent: 0.0.6
 
-  '@letters-patent/kit@0.0.5':
+  '@letters-patent/h3@0.0.6':
     dependencies:
-      '@letters-patent/schema': 0.0.5
+      h3: 1.15.11
+      letters-patent: 0.0.6
+
+  '@letters-patent/kit@0.0.6':
+    dependencies:
+      '@letters-patent/schema': 0.0.6
       jiti: 2.7.0
       objectively: 0.1.1
 
-  '@letters-patent/nuxt@0.0.5(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))':
+  '@letters-patent/nuxt@0.0.6(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
-      '@letters-patent/kit': 0.0.5
+      '@letters-patent/h3': 0.0.6
+      '@letters-patent/kit': 0.0.6
       '@nuxt/kit': 4.6.2(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       h3: 1.15.11
-      letters-patent: 0.0.5
+      letters-patent: 0.0.6
     transitivePeerDependencies:
       - '@nuxt/schema'
       - confbox
@@ -7366,13 +7381,13 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@letters-patent/schema@0.0.5':
+  '@letters-patent/schema@0.0.6':
     dependencies:
       objectively: 0.1.1
 
-  '@letters-patent/sdk@0.0.5':
+  '@letters-patent/sdk@0.0.6':
     dependencies:
-      '@letters-patent/schema': 0.0.5
+      '@letters-patent/schema': 0.0.6
       objectively: 0.1.1
 
   '@lezer/common@1.5.4': {}
@@ -9608,9 +9623,9 @@ snapshots:
       open-apiary: 0.0.8(zod@4.6.5)
       zod: 4.6.5
 
-  '@zoobzio/patents@0.1.15(letters-patent@0.0.5)':
+  '@zoobzio/patents@0.1.15(letters-patent@0.0.6)':
     dependencies:
-      letters-patent: 0.0.5
+      letters-patent: 0.0.6
 
   '@zoobzio/prose@0.1.15(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(prosary@0.0.11)':
     dependencies:
@@ -10976,11 +10991,11 @@ snapshots:
     dependencies:
       readable-stream: 2.3.8
 
-  letters-patent@0.0.5:
+  letters-patent@0.0.6:
     dependencies:
-      '@letters-patent/core': 0.0.5
-      '@letters-patent/schema': 0.0.5
-      '@letters-patent/sdk': 0.0.5
+      '@letters-patent/core': 0.0.6
+      '@letters-patent/schema': 0.0.6
+      '@letters-patent/sdk': 0.0.6
 
   levn@0.4.1:
     dependencies:

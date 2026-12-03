@@ -1,4 +1,5 @@
 import { scopes } from "@bbf/patents";
+import { securityScheme } from "@letters-patent/google";
 import { defineConfig } from "@open-apiary/kit";
 
 /**
@@ -82,13 +83,9 @@ export default defineConfig({
     ],
     components: {
       securitySchemes: {
-        session: {
-          type: "apiKey",
-          in: "cookie",
-          name: "letters-patent",
-          description:
-            "The session of whoever signed in to the admin, as a sealed cookie. An endpoint names the scopes it asks of them.",
-        },
+        // The cookie the sign-in of the admin seals the session in, as the
+        // provider names it. An endpoint names the scopes it asks of them.
+        session: { ...securityScheme() },
       },
     },
   },

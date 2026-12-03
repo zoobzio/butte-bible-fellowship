@@ -81,6 +81,7 @@ describe("bridge", () => {
       email: "pastor@example.com",
       roles: ["editor"],
       scopes: EDITOR,
+      meta: { user_id: ID },
     });
     expect(schema.check.user(user)).toBe(true);
   });
@@ -126,20 +127,19 @@ describe("bridge", () => {
   it("binds no one by an email Google has not verified", async () => {
     const user = await bridge({ ...CLAIMS, email_verified: false });
     expect(claim).not.toHaveBeenCalled();
-    expect(user).toMatchObject({ roles: [], scopes: [] });
+    expect(user).toBeNull();
   });
 
-  it("signs a stranger in with no grants", async () => {
+  it("refuses a stranger", async () => {
     const user = await bridge(CLAIMS);
     expect(update).not.toHaveBeenCalled();
-    expect(user).toMatchObject({ sub: SUB, roles: [], scopes: [] });
-    expect(schema.check.user(user)).toBe(true);
+    expect(user).toBeNull();
   });
 
-  it("grants a user who has been shut out nothing", async () => {
+  it("refuses a user who has been shut out", async () => {
     found.mockResolvedValue({ ...USER, disabled_at: new Date() });
     const user = await bridge(CLAIMS);
-    expect(user).toMatchObject({ sub: SUB, roles: [], scopes: [] });
+    expect(user).toBeNull();
   });
 });
 

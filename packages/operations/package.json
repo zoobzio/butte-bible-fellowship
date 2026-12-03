@@ -54,6 +54,7 @@
     "@bbf/toolbox": "workspace:*",
     "@bezoar/pglite": "catalog:",
     "@electric-sql/pglite": "catalog:",
+    "@letters-patent/google": "catalog:",
     "@open-apiary/kit": "catalog:",
     "@types/node": "catalog:",
     "bezoar": "catalog:",

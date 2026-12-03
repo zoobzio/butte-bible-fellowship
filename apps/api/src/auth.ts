@@ -9,11 +9,10 @@ import type { Config } from "./config";
 import { isRole, isScope } from "@bbf/patents";
 import config from "@bbf/patents/config";
 import { issuer as google } from "@bbf/patents/issuers/google";
-import { createGoogleProvider } from "@letters-patent/google";
-import { defineAuthHandlers } from "@letters-patent/nuxt/server";
+import { DEFAULT_COOKIE, createGoogleProvider } from "@letters-patent/google";
+import { defineAuthHandlers, defineSession } from "@letters-patent/h3";
 import { getCookie, getRequestURL } from "h3";
 import { defineSchema } from "letters-patent";
-import { defineState } from "letters-patent/sdk";
 
 export const schema = defineSchema<Contract>(config.contract);
 
@@ -22,12 +21,6 @@ export const schema = defineSchema<Contract>(config.contract);
  * name its discovery document gives itself.
  */
 const ISSUER = google.issuer;
-
-/**
- * The cookie the session is sealed in: the one the provider names it when
- * it is given no other, which is how it is made here.
- */
-const SESSION_COOKIE = "letters-patent";
 
 /** A user of the admin, as the database holds them with what they may do. */
 type SignedIn = NonNullable<
@@ -91,14 +84,12 @@ export const makeAuth = ({ db, prefix, config }: AuthOptions): Auth => {
   };
 
   /**
-   * The provider of a request. `seen` is told who the session's subject
-   * signs in as each time the session is resolved, so the caller of a
-   * request is built from the one read of the database the session takes.
+   * The provider of a request. Its bridge answers with the user as the
+   * database holds them now, and refuses whoever Google vouches for and
+   * the database does not have: a stranger, or a user shut out since. The
+   * id of the user's own row travels as the `user_id` of the contract.
    */
-  const resolving = (
-    event: H3Event,
-    seen?: (user: SignedIn | null) => void,
-  ): Provider<Contract> => {
+  const provider = (event: H3Event): Provider<Contract> => {
     const origin = config.origin ?? getRequestURL(event).origin;
     return createGoogleProvider(
       schema,
@@ -112,7 +103,7 @@ export const makeAuth = ({ db, prefix, config }: AuthOptions): Auth => {
       },
       async (claims) => {
         const user = await signedIn(claims);
-        seen?.(user);
+        if (user === null) return null;
         return {
           sub: claims.sub,
           ...(claims.email === undefined ? {} : { email: claims.email }),
@@ -123,39 +114,30 @@ export const makeAuth = ({ db, prefix, config }: AuthOptions): Auth => {
           ...(claims.picture === undefined ? {} : { picture: claims.picture }),
           // What the database holds is the site's to say; the session
           // carries of it what the contract names.
-          scopes: user === null ? [] : user.scopes.filter(isScope),
-          roles: user === null ? [] : user.roles.filter(isRole),
-          meta: {},
+          scopes: user.scopes.filter(isScope),
+          roles: user.roles.filter(isRole),
+          meta: { user_id: user.id },
         };
       },
     );
   };
 
-  const provider = (event: H3Event) => resolving(event);
+  const session = defineSession(schema, provider);
 
   /**
-   * Who a request is from: the user of its session, by their id, with the
-   * scopes the database holds for them now. A request with no session, or
-   * with the session of whoever signed in and is no user, or of one shut
-   * out since, has no caller: an endpoint that requires one answers 401.
-   * A request that carries no session is not looked into: the site's
-   * reads, which ask for no caller, cost no read of the users.
+   * Who a request is from: the user of its session, by the id of their
+   * row, with the scopes the database holds for them now. A request with
+   * no session, or with the session of one refused since, has no caller:
+   * an endpoint that requires one answers 401. A request that carries no
+   * session is not looked into: the site's reads, which ask for no caller,
+   * cost no read of the users.
    */
   const caller = async (event: H3Event): Promise<Caller | undefined> => {
-    if (getCookie(event, SESSION_COOKIE) === undefined) return undefined;
-    let user: SignedIn | null = null;
-    const state = defineState(schema);
-    await resolving(event, (found) => {
-      user = found;
-    }).resolve(state, schema);
-    const found = user as SignedIn | null;
-    if (state.current === null || found === null) return undefined;
-    return {
-      // The scopes of the contract, as the session carries them: the build
-      // of the API holds every endpoint to the same list.
-      scopes: found.scopes.filter(isScope),
-      user: found.id,
-    };
+    if (getCookie(event, DEFAULT_COOKIE) === undefined) return undefined;
+    const user = await session(event);
+    return user === null
+      ? undefined
+      : { scopes: user.scopes ?? [], user: user.meta.user_id };
   };
 
   return { provider, caller, handler: defineAuthHandlers(schema, provider) };
