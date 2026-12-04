@@ -110,6 +110,10 @@ describe("the build", () => {
         "POST /sermons/sync",
         "GET /web/events/{slug}",
         "GET /web/staff",
+        "GET /web/site/home",
+        "GET /web/site/about",
+        "GET /web/site/connect",
+        "GET /web/content/{slug}",
         "GET /users",
         "GET /roles",
       ]),
@@ -352,6 +356,38 @@ describe("the content", () => {
   });
 });
 
+describe("the pages the site reads", () => {
+  it("serves a page written in the admin by its slug alone, wherever it is filed", async () => {
+    await call("postContent", { body: { kind: "folder", name: "Filed" } });
+    await call("postContent", {
+      query: { path: "Filed" },
+      body: { kind: "document", slug: "membership", title: "Membership" },
+    });
+
+    const read = await call(
+      "getWebContentBySlug",
+      { path: { slug: "membership" } },
+      null,
+    );
+    expect(read.status).toBe(200);
+    expect(read.body).toEqual({
+      type: "root",
+      data: { matter: { title: "Membership" } },
+      children: [],
+    });
+  });
+
+  it("answers 404 for a slug no page goes by", async () => {
+    const missing = await call(
+      "getWebContentBySlug",
+      { path: { slug: "nowhere" } },
+      null,
+    );
+    expect(missing.status).toBe(404);
+    expect(missing.body).toMatchObject({ code: "content_not_found" });
+  });
+});
+
 describe("the site's own pages", () => {
   it("reads and writes the home page, and keeps the picture of its hero", async () => {
     const read = await call("getSiteHome");
@@ -379,6 +415,32 @@ describe("the site's own pages", () => {
     expect((await call("getWebAppearance", {}, null)).body).toEqual({
       patch: {},
       input: {},
+    });
+  });
+
+  it("serves each to the site as the document it renders, with no caller asked", async () => {
+    const home = await call("getWebSiteHome", {}, null);
+    expect(home.status).toBe(200);
+    expect(home.body).toMatchObject({
+      type: "root",
+      data: { matter: { hero: { link: "/about-us" } } },
+    });
+
+    const about = await call("getWebSiteAbout", {}, null);
+    expect(about.body).toMatchObject({
+      type: "root",
+      data: { matter: { title: "About Us" } },
+    });
+    // Every heading has an id, for the page's table of contents.
+    expect((about.body as { children: unknown[] }).children[0]).toMatchObject({
+      tagName: "h1",
+      properties: { id: "our-vision" },
+    });
+
+    const connect = await call("getWebSiteConnect", {}, null);
+    expect(connect.body).toMatchObject({
+      type: "root",
+      data: { matter: { title: "Connect", phone: "530-892-0521" } },
     });
   });
 });

@@ -43,18 +43,18 @@ One for each part of the API, with the same verbs throughout: `list` and
 `get` read, `create` adds, `update` writes metadata, `write` writes what is
 written, `remove` deletes.
 
-| Namespace  | Calls                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `people`   | `list` `create` `get` `update` `remove` `writeBio`, `avatar.upload` `avatar.remove`                                       |
-| `events`   | `list` `held` `create` `get` `update` `remove` `writeBody`, `image.upload` `image.remove`                                 |
-| `sermons`  | `list` `get` `sync`                                                                                                       |
-| `content`  | `get` `create` `update` `write` `remove`, each on the `path` of its query                                                 |
-| `site`     | `home`, `about` and `connect`, each `get` `update` `writeBody`; `home.image.upload` `home.image.remove`                   |
-| `settings` | `appearance.get` `appearance.update`                                                                                      |
-| `views`    | `list` `save` `remove`                                                                                                    |
-| `users`    | `list` `create` `get` `update` `remove` `disable` `enable` `setMeta`, `identities.*`, `roles.*`, `scopes.*`               |
-| `roles`    | `list` `save` `remove`, `scopes.grant` `scopes.revoke`                                                                    |
-| `web`      | `appearance` `staff`, `events.list` `events.get`, `sermons.list` `sermons.get`: what the site reads, with no caller asked |
+| Namespace  | Calls                                                                                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `people`   | `list` `create` `get` `update` `remove` `writeBio`, `avatar.upload` `avatar.remove`                                                                                               |
+| `events`   | `list` `held` `create` `get` `update` `remove` `writeBody`, `image.upload` `image.remove`                                                                                         |
+| `sermons`  | `list` `get` `sync`                                                                                                                                                               |
+| `content`  | `get` `create` `update` `write` `remove`, each on the `path` of its query                                                                                                         |
+| `site`     | `home`, `about` and `connect`, each `get` `update` `writeBody`; `home.image.upload` `home.image.remove`                                                                           |
+| `settings` | `appearance.get` `appearance.update`                                                                                                                                              |
+| `views`    | `list` `save` `remove`                                                                                                                                                            |
+| `users`    | `list` `create` `get` `update` `remove` `disable` `enable` `setMeta`, `identities.*`, `roles.*`, `scopes.*`                                                                       |
+| `roles`    | `list` `save` `remove`, `scopes.grant` `scopes.revoke`                                                                                                                            |
+| `web`      | `appearance` `staff`, `events.list` `events.get`, `sermons.list` `sermons.get`, `site.home` `site.about` `site.connect`, `content.get`: what the site reads, with no caller asked |
 
 ## Reliability
 

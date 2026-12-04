@@ -1,6 +1,9 @@
 import type {
   Appearance,
   ChurchEvent,
+  ConnectDocument,
+  HomeDocument,
+  PageDocument,
   Sermon,
   StaffMember,
 } from "@bbf/schema/types";
@@ -32,4 +35,34 @@ export interface SiteProvider {
 
   /** Those who serve the church, as the site lists them. */
   staff(): Promise<StaffMember[]>;
+
+  /**
+   * The home page as the document the site renders: its hero in its front
+   * matter, over what is written under it.
+   *
+   * @throws NotFoundException when its row is missing.
+   */
+  home(): Promise<HomeDocument>;
+
+  /**
+   * About Us as the document the site renders.
+   *
+   * @throws NotFoundException when its row is missing.
+   */
+  about(): Promise<PageDocument>;
+
+  /**
+   * The connect page as the document the site renders: how to find and
+   * reach the church in its front matter.
+   *
+   * @throws NotFoundException when its row is missing.
+   */
+  connect(): Promise<ConnectDocument>;
+
+  /**
+   * A page written in the admin, as the document the site renders.
+   *
+   * @throws ContentNotFound when no page goes by the slug.
+   */
+  page(slug: string): Promise<PageDocument>;
 }

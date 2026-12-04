@@ -12,17 +12,17 @@ the layer under it: the users of the admin, their roles and scopes, and the
 saved views of its lists, over the tables
 [`@bbf/database`](../database) takes from `@zoobzio/database`.
 
-| Part       | Routes                           | Scope                | Is                                                      |
-| ---------- | -------------------------------- | -------------------- | ------------------------------------------------------- |
-| `people`   | `/people`, `/people/{id}`, …     | `people:*`           | The people of the church, and each one's photo          |
-| `events`   | `/events`, `/events/held`, …     | `events:*`           | The events, and each one's picture                      |
-| `sermons`  | `/sermons`, `/sermons/sync`, …   | `sermons:*`          | The sermons, synced from the YouTube channel            |
-| `content`  | `/content?path=`                 | `content:*`          | The pages written in the admin, and their folders       |
-| `site`     | `/site/home`, `/site/about`, …   | `site:*`             | The pages with a table of their own                     |
-| `settings` | `/settings/appearance`           | `settings:*`         | How the site looks over what its theme says             |
-| `views`    | `/views/{surface}`, …            | `views:*`            | The saved views of the caller, in place of the preset's |
-| `users`    | `/users`, `/roles`, …            | `users:*`, `roles:*` | The preset's own                                        |
-| `web`      | `/web/events`, `/web/sermons`, … | none                 | What the site reads: what is published, and no more     |
+| Part       | Routes                             | Scope                | Is                                                      |
+| ---------- | ---------------------------------- | -------------------- | ------------------------------------------------------- |
+| `people`   | `/people`, `/people/{id}`, …       | `people:*`           | The people of the church, and each one's photo          |
+| `events`   | `/events`, `/events/held`, …       | `events:*`           | The events, and each one's picture                      |
+| `sermons`  | `/sermons`, `/sermons/sync`, …     | `sermons:*`          | The sermons, synced from the YouTube channel            |
+| `content`  | `/content?path=`                   | `content:*`          | The pages written in the admin, and their folders       |
+| `site`     | `/site/home`, `/site/about`, …     | `site:*`             | The pages with a table of their own                     |
+| `settings` | `/settings/appearance`             | `settings:*`         | How the site looks over what its theme says             |
+| `views`    | `/views/{surface}`, …              | `views:*`            | The saved views of the caller, in place of the preset's |
+| `users`    | `/users`, `/roles`, …              | `users:*`, `roles:*` | The preset's own                                        |
+| `web`      | `/web/events`, `/web/site/home`, … | none                 | What the site reads: what is published, and no more     |
 
 A read is `:read` and a write `:write`. The site's endpoints ask for no
 caller.
@@ -35,6 +35,13 @@ admin's `GET /events/{id}` is a row with everything on it, and the site's
 of this package, so one server hosts both, and the site's are under
 `/web`: two routes of one method that differ only in the name of a
 parameter cannot share a path.
+
+The site's pages are under `/web` too, each as the document the site
+renders, the tree of what is written with the page's front matter as its
+`data.matter`: `/web/site/home`, `/web/site/about` and `/web/site/connect`
+for the pages with a table of their own, and `/web/content/{slug}` for a
+page written in the admin, which the site addresses by its slug alone,
+wherever the admin has it filed.
 
 They do not share a database role either. The package holds the database
 once for each, under one contract it leaves open:
@@ -75,8 +82,8 @@ with no key.
 
 ## What differs from the routes a Nuxt app serves
 
-The handlers of `apps/web/server`, and those the admin had before it took
-to this API, were written for Nitro, and open-apiary is stricter in three
+The handlers the site and the admin had before they took to this API were
+written for Nitro, and open-apiary is stricter in three
 places. A client of the API follows these:
 
 - **An error is a problem details object**, as RFC 9457 defines it:

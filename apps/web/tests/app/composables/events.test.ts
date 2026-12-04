@@ -536,7 +536,7 @@ describe("useEvents", () => {
     setRoutePath("/connect");
     const events = await useEvents();
     expect(events.value).toEqual([WORSHIP]);
-    expect(fetch).toHaveBeenCalledWith("/api/events");
+    expect(fetch).toHaveBeenCalledWith("/api/web/events", {});
     expect(requestedDocuments).toEqual([]);
   });
 

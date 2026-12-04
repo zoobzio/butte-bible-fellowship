@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { setAppConfig, setContentPages, setRoutePath, useHead } from "#imports";
+import { setAppConfig, setRoutePath, useHead } from "#imports";
 import EventArticle from "~/components/EventArticle.vue";
 import Page from "~/pages/events/[event].vue";
-import { document, element } from "#test/support/content";
+import { element } from "#test/support/content";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
 
 const WORSHIP = {
@@ -27,17 +27,33 @@ const DINNER = {
 
 const EVENTS = [WORSHIP, PRAYER, DINNER];
 
-const WORSHIP_PAGE = document(
-  { title: "Worship Service – Test Church" },
-  element("p", {}, "We gather to worship."),
-);
+const WRITTEN = {
+  type: "root",
+  children: [element("p", {}, "We gather to worship.")],
+};
+
+/** The events as the API serves each on its own: what is written, with it. */
+const DETAILS: Record<string, object> = {
+  "worship-service": {
+    ...WORSHIP,
+    summary: "We gather on Sunday morning.",
+    body: WRITTEN,
+  },
+  "harvest-dinner": DINNER,
+};
+
+/** The API: the list of the events, and each of them by its slug. */
+const serve = async (address: string) => {
+  if (address === "/api/web/events") return EVENTS;
+  const event = DETAILS[address.slice("/api/web/events/".length)];
+  if (event === undefined) {
+    throw Object.assign(new Error("Event not found"), { status: 404 });
+  }
+  return event;
+};
 
 const mountPage = async (path: string) => {
-  vi.stubGlobal(
-    "$fetch",
-    vi.fn(async () => EVENTS),
-  );
-  setContentPages({ "/events/worship-service": WORSHIP_PAGE });
+  vi.stubGlobal("$fetch", vi.fn(serve));
   setRoutePath(path);
   return mountSuspended(Page);
 };
@@ -54,11 +70,15 @@ describe("event page", () => {
     const { wrapper } = await mountPage("/events/worship-service");
     expect(wrapper.findComponent(EventArticle).props()).toEqual({
       event: WORSHIP,
-      page: { title: "Worship Service – Test Church", body: WORSHIP_PAGE },
+      page: {
+        title: "Worship Service",
+        description: "We gather on Sunday morning.",
+        body: WRITTEN,
+      },
     });
   });
 
-  it("finds an event by its own slug, with no page of its own", async () => {
+  it("finds an event the list has and the API no longer serves on its own, with no page", async () => {
     const { wrapper } = await mountPage("/events/prayer-meeting");
     expect(wrapper.findComponent(EventArticle).props()).toEqual({
       event: PRAYER,
@@ -66,10 +86,18 @@ describe("event page", () => {
     });
   });
 
-  it("titles the document after the event's own page, or after the event", async () => {
+  it("titles the document after the event, with a page of its own or none", async () => {
     await mountPage("/events/worship-service");
+    expect(useHead.mock.calls[0]![0]()).toEqual({ title: "Worship Service" });
+
+    useHead.mockClear();
+    await mountPage("/events/harvest-dinner");
+    expect(useHead.mock.calls[0]![0]()).toEqual({ title: "Harvest Dinner" });
+
+    useHead.mockClear();
+    await mountPage("/events/prayer-meeting");
     expect(useHead.mock.calls[0]![0]()).toEqual({
-      title: "Worship Service – Test Church",
+      title: "Reunión de Oración",
     });
 
     useHead.mockClear();

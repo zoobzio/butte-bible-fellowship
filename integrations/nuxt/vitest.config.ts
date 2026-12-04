@@ -10,7 +10,6 @@ export default defineConfig({
     alias: {
       "#imports": r("./testing/imports.ts"),
       "#components": r("./testing/components.ts"),
-      "#bezoar/service": r("./testing/bezoar.ts"),
       "#layers/bbf": r("."),
       "@bbf/nuxt/testing": r("./testing"),
     },
@@ -22,7 +21,7 @@ export default defineConfig({
     fsModuleCache: true,
     setupFiles: ["tests/setup.ts"],
     coverage: {
-      include: ["app/**/*.{ts,vue}", "server/**/*.ts", "testing/**/*.ts"],
+      include: ["app/**/*.{ts,vue}", "testing/**/*.ts"],
       reportsDirectory: ".coverage",
     },
   },

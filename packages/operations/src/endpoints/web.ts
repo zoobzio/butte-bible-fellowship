@@ -5,17 +5,22 @@ import {
   appearance,
   churchEvent,
   churchEvents,
+  connectDocument,
+  contentPath,
   eventPath,
   eventsQuery,
+  homeDocument,
+  pageDocument,
   sermon,
   sermonPath,
   sermons,
   sermonsQuery,
   staffMembers,
 } from "@bbf/schema";
-import { apiary } from "open-apiary";
+import { NotFoundException, apiary } from "open-apiary";
 
 import { SiteContract } from "../contracts/web";
+import { ContentNotFound } from "../exceptions/content";
 import { EventNotFound, SermonNotFound } from "../exceptions/records";
 
 /** How the site looks over what its theme says, as the site reads it. */
@@ -79,4 +84,55 @@ export const getWebStaff = apiary
     summary: "List those who serve the church",
     description:
       "The people who serve the church, as the site lists them: the pastor, then the elders, then the staff, each by last name. Members are never listed. It asks for no caller.",
+  });
+
+/** The home page, as the site renders it. */
+export const getWebSiteHome = apiary
+  .GET("/web/site/home", {}, homeDocument)
+  .handle((ctx) => ctx.resolve(SiteContract).home())
+  .withExceptions(NotFoundException)
+  .withTags("web")
+  .withSpec({
+    summary: "Get the home page as the site renders it",
+    description:
+      "The home page as a document: the tree of what is written under its hero, every heading with an id, and the hero with the page's title and description as its front matter. It asks for no caller.",
+  });
+
+/** About Us, as the site renders it. */
+export const getWebSiteAbout = apiary
+  .GET("/web/site/about", {}, pageDocument)
+  .handle((ctx) => ctx.resolve(SiteContract).about())
+  .withExceptions(NotFoundException)
+  .withTags("web")
+  .withSpec({
+    summary: "Get About Us as the site renders it",
+    description:
+      "About Us as a document: the tree of what is written on it, every heading with an id, and the title and description it opens with as its front matter. It asks for no caller.",
+  });
+
+/** The connect page, as the site renders it. */
+export const getWebSiteConnect = apiary
+  .GET("/web/site/connect", {}, connectDocument)
+  .handle((ctx) => ctx.resolve(SiteContract).connect())
+  .withExceptions(NotFoundException)
+  .withTags("web")
+  .withSpec({
+    summary: "Get the connect page as the site renders it",
+    description:
+      "The connect page as a document: the tree of what is written on it, every heading with an id, and how to find and reach the church with the page's title and description as its front matter. It asks for no caller.",
+  });
+
+/**
+ * A page written in the admin, by its slug: the site addresses a page by
+ * its slug alone, wherever the admin has it filed.
+ */
+export const getWebContentBySlug = apiary
+  .GET("/web/content/{slug}", { path: contentPath }, pageDocument)
+  .handle((ctx, input) => ctx.resolve(SiteContract).page(input.path.slug))
+  .withExceptions(ContentNotFound)
+  .withTags("web")
+  .withSpec({
+    summary: "Get a page by its slug, as the site renders it",
+    description:
+      "A page written in the admin as a document: the tree of what is written on it, every heading with an id, and its title and description as its front matter. The slug alone names it, whatever folder the admin has it filed in. It asks for no caller.",
   });

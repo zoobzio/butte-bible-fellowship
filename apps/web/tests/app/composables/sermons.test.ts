@@ -22,7 +22,7 @@ describe("useSermons", () => {
     const fetch = vi.fn(async () => [SERMON]);
     vi.stubGlobal("$fetch", fetch);
     const { data } = await useSermons();
-    expect(fetch).toHaveBeenCalledWith("/api/sermons");
+    expect(fetch).toHaveBeenCalledWith("/api/web/sermons", {});
     expect(data.value).toEqual([SERMON]);
   });
 

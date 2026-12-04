@@ -136,6 +136,16 @@ export const createSdk = client({
       list: op("get", "/web/sermons").with(...read),
       get: op("get", "/web/sermons/{slug}").with(...read),
     },
+    /** The pages with a table of their own, each as the document the site renders. */
+    site: {
+      home: op("get", "/web/site/home").with(...read),
+      about: op("get", "/web/site/about").with(...read),
+      connect: op("get", "/web/site/connect").with(...read),
+    },
+    /** A page written in the admin, by its slug, as the document the site renders. */
+    content: {
+      get: op("get", "/web/content/{slug}").with(...read),
+    },
   },
 });
 

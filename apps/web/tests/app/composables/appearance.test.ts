@@ -19,11 +19,11 @@ const STORED = {
 const state = () => accessUntheme().config.value;
 
 describe("useSiteAppearance", () => {
-  it("reads how the site looks from the site's API, and lays it over the theme", async () => {
+  it("reads how the site looks from the church's API, and lays it over the theme", async () => {
     const fetch = vi.fn(async () => STORED);
     vi.stubGlobal("$fetch", fetch);
     await useSiteAppearance().load();
-    expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/appearance");
+    expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/web/appearance", {});
     expect(useAppearance().site.value).toEqual(STORED);
     expect(useUntheme().resolve("primary-600")).toEqual(VIOLET);
     expect(state().input).toEqual({ ...theme.input, color: "dark" });

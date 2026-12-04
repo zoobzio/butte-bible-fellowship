@@ -18,10 +18,15 @@ import type { Sdk, SdkConfig } from "@bbf/sdk";
 import { createSdk } from "@bbf/sdk";
 import { errorFromException, errorFromResponse } from "openapi-press/error";
 
-/** The path the app asks for the API under. */
+/** The path an app asks for the API under. */
 const BASE = "/api";
 
-type Stub = (path: string, request: Record<string, unknown>) => unknown;
+/** What answers a call: given the request it would have made. */
+export type Stub = (path: string, request: Record<string, unknown>) => unknown;
+
+/** The `$fetch` a test stubs, asked as a call is made. */
+const stubbed: Stub = (path, request) =>
+  (globalThis as unknown as { $fetch: Stub }).$fetch(path, request);
 
 interface Options {
   body?: unknown;
@@ -64,7 +69,7 @@ const refused = (method: string, path: string, cause: unknown) => {
 };
 
 const call =
-  ({ method, path }: Declared["meta"], config: SdkConfig) =>
+  ({ method, path }: Declared["meta"], config: SdkConfig, stub: Stub) =>
   async (...args: unknown[]) => {
     const names = path.match(/\{\w+\}/g) ?? [];
     const options = (args[names.length] ?? {}) as Options;
@@ -80,7 +85,6 @@ const call =
     const started = config.hooks?.onRequest?.(context);
     if (started instanceof Promise) await started;
     try {
-      const stub = (globalThis as unknown as { $fetch: Stub }).$fetch;
       const answer = await stub(address, {
         ...(verb === "GET" ? {} : { method: verb }),
         ...(options.body === undefined ? {} : { body: carried(options.body) }),
@@ -98,18 +102,26 @@ const call =
     }
   };
 
-const bind = (branch: object, config: SdkConfig): object =>
+const bind = (branch: object, config: SdkConfig, stub: Stub): object =>
   Object.fromEntries(
     Object.entries(branch).map(([key, value]) => [
       key,
       typeof value === "function"
-        ? call((value as Declared).meta, config)
-        : bind(value as object, config),
+        ? call((value as Declared).meta, config, stub)
+        : bind(value as object, config, stub),
     ]),
   );
 
 /** The endpoints of the SDK, read off a client of it that is never asked. */
 const declared = createSdk({ baseUrl: BASE });
 
+/**
+ * A client whose calls are answered by the stub given, in place of the
+ * `$fetch` of the test: for an app whose tests answer some of the API
+ * another way.
+ */
+export const makePress = (stub: Stub, config: SdkConfig = {}): Sdk =>
+  bind(declared, config, stub) as Sdk;
+
 export const usePress = (_name: "api", config: SdkConfig = {}): Sdk =>
-  bind(declared, config) as Sdk;
+  makePress(stubbed, config);

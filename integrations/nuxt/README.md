@@ -2,13 +2,12 @@
 
 The Nuxt layer every app of the church extends: [`@zoobzio/nuxt`](https://github.com/zoobzio/foundation),
 the design system's layer, with the church's icons, theme, fonts, stylesheet,
-words and database service set up over it. An app extends it and names only
+words and API client set up over it. An app extends it and names only
 what is its own:
 
 ```ts
 export default defineNuxtConfig({
   extends: ["@bbf/nuxt"],
-  bezoar: { role: "web" },
 });
 ```
 
@@ -17,20 +16,18 @@ export default defineNuxtConfig({
 - `@nuxt/fonts`, with Newsreader and Work Sans.
 - `@icon-sheets/nuxt`, over [`@bbf/icons`](../../packages/icons).
 - `@untheme/nuxt`, over the [`@bbf/theme`](../../packages/theme) preset.
-- `@bezoar/nuxt`, over the [`@bbf/database`](../../packages/database) build,
-  on a Postgres in the process in development. The app names the role its
-  connection runs as in `bezoar.role`; an app with no database of its own,
-  as the admin is, sets `bezoar: false`.
 - `@openapi-press/nuxt`, over [`@bbf/sdk`](../../packages/sdk): the church's
-  API as `usePress("api")`, typed from its OpenAPI document. The browser
+  API as `usePress("api")`, typed from its OpenAPI document, and all an app
+  reads or writes of the church's records: no app holds a database. The browser
   asks under the app's own `/api`, which the module sends on to the API;
   the server asks the API itself, with the cookie of the request.
   `NUXT_PRESS_CLIENTS_API_HOST` names where the API is, with the path it
   mounts at: `http://localhost:3002/api` unless set.
 - `@prosary/nuxt`, over the [`@bbf/prose`](../../packages/prose) build: `$t`
   on every app, in the reader's language, which the module picks from their
-  cookie, else their browser's languages. The web's pages are served along
-  with the messages; the admin leaves them unread.
+  cookie, else their browser's languages. The site's pages are not of the
+  build: the site reads each from the API, and renders it with the
+  module's `<Prose>`.
 - The stylesheet and public files of [`@bbf/assets`](../../packages/assets).
 - Long-lived caching of `/_nuxt/**` and `/_fonts/**`, and the viewport meta.
 - No auto-imports and no component scanning, as `@zoobzio/nuxt` has it.
@@ -38,15 +35,13 @@ export default defineNuxtConfig({
 ## What it holds
 
 The layer is named `bbf`, so an app reaches its code as `#layers/bbf/…`,
-the app side under `app/` and the server side under `server/`. Nothing is
+under `app/`. Nothing is
 scanned or auto-imported: an app names what it uses, as it does the design
 system's.
 
 ```ts
 import ColorMode from "#layers/bbf/app/components/ColorMode.vue";
 import { useThemes } from "#layers/bbf/app/composables/themes";
-import { useDatabase } from "#layers/bbf/server/composables/database";
-import type { DatabaseRow } from "#layers/bbf/server/types/database";
 ```
 
 The layer's own files reach one another the same way, by `#layers/bbf/…`:
@@ -135,18 +130,17 @@ The apps' tests share its support through the package, as `@bbf/nuxt/testing/…
 | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `testing/imports.ts`    | the vitest shim for `#imports` every app shares: Vue, `useState`, `useUntheme`, `useLocale`, `useRoute`, `$t`… |
 | `testing/components.ts` | the vitest shim for `#components` every app shares: `NuxtLink`, `Icon`, `Popover`, `Menu`…                     |
-| `testing/bezoar.ts`     | the vitest shim for `#bezoar/service`: a stub service a test fills                                             |
+| `testing/press.ts`      | the church's API as the tests have it: `usePress`, each call answered by the `$fetch` a test stubs             |
 | `testing/mount.ts`      | `withSetup` and `mountSuspended`, to run a composable or async setup                                           |
 | `testing/page.ts`       | `stubPage`: the window's scroll, size and frames, for a test to move                                           |
 
 An app's `tests/mocks/imports.ts` and `tests/mocks/components.ts` re-export
 the shared shims and add what the app's own modules put there (the web's
-`useRequestFetch`, the admin's `useAuth`, …). The shared `useNuxtApp` is
+pages of the API, the admin's `useAuth`, …). The shared `useNuxtApp` is
 `$t` over the real build of `@bbf/prose`, and `setLocale` switches it, as
 `setRoutePath` moves the shared `useRoute`; an app whose modules put more on
 the Nuxt app spreads it into its own. An app's `vitest.config.ts` aliases the
-virtual modules to its mocks, `#bezoar/service` to the shim and `#layers/bbf`
-to the layer, as Nuxt would.
+virtual modules to its mocks and `#layers/bbf` to the layer, as Nuxt would.
 
 ## Layout
 
@@ -160,8 +154,6 @@ app/types/theme.ts              the themes and settings, as types
 app/utils/locale.ts             languageName: a language's name in that language
 app/utils/navigation.ts         isWithin: whether a path is a section's page or under it
 app/utils/theme.ts              transition: a change as a view-transition cross-fade
-server/composables/database.ts  useDatabase: the bezoar service, as the app's role
-server/types/database.ts        DatabaseQuery and DatabaseRow, from the service
 testing/                        the test support the apps share
 tests/                          the layer's own tests
 ```

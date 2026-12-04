@@ -6,12 +6,6 @@ const assets = fileURLToPath(
   new URL("src", import.meta.resolve("@bbf/assets/package.json")),
 );
 
-// `defineContentHandlers`, which @prosary/nuxt offers the server as an
-// auto-import only: named here, since nothing is auto-imported.
-const handlers = fileURLToPath(
-  new URL("runtime/server/handlers", import.meta.resolve("@prosary/nuxt")),
-);
-
 export default defineNuxtConfig({
   compatibilityDate: "2026-08-19",
 
@@ -23,7 +17,6 @@ export default defineNuxtConfig({
     "@nuxt/fonts",
     "@icon-sheets/nuxt",
     "@untheme/nuxt",
-    "@bezoar/nuxt",
     "@prosary/nuxt",
     "@openapi-press/nuxt",
   ],
@@ -36,11 +29,7 @@ export default defineNuxtConfig({
 
   untheme: { preset: "@bbf/theme" },
 
-  bezoar: { build: "@bbf/database" },
-
   prosary: { build: "@bbf/prose" },
-
-  alias: { "#prosary-handlers": handlers },
 
   // @openapi-press/nuxt 0.1.3 declares its keys of the runtime config a
   // second time, over the declaration Nuxt writes from the config itself.
@@ -62,9 +51,11 @@ export default defineNuxtConfig({
     },
   },
 
-  // The church's API, as `usePress("api")`: the client of `@bbf/sdk`. The
-  // browser asks for it under `/api` of the app, which sends each request
-  // on; the server asks the API itself, with the cookie of the request.
+  // The church's API, as `usePress("api")`: the client of `@bbf/sdk`, and
+  // all an app reads or writes of the church's records: no app holds a
+  // database. The browser asks for it under `/api` of the app, which sends
+  // each request on; the server asks the API itself, with the cookie of
+  // the request.
   // `NUXT_PRESS_CLIENTS_API_HOST` names where a deployment's API is.
   press: {
     clients: {
@@ -82,10 +73,6 @@ export default defineNuxtConfig({
     public: {
       youtube: { channel: "UCCVz4wFgCBmw-Iwyz61OPng" },
     },
-  },
-
-  $development: {
-    bezoar: { driver: "pglite", migrate: true, roles: true, seed: true },
   },
 
   fonts: {

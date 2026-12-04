@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   requestedDocuments,
@@ -9,6 +9,7 @@ import {
 import {
   useAboutPage,
   useConnectPage,
+  useEventPage,
   useHomePage,
   usePage,
 } from "~/composables/page";
@@ -17,6 +18,10 @@ import { document, element } from "#test/support/content";
 const ABOUT = document({ title: "About" }, element("p", {}, "Modern wisdom…"));
 
 const PAGE = { title: "About", body: ABOUT };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("usePage", () => {
   it("resolves the page at a path: its front matter, and its body", async () => {
@@ -37,24 +42,26 @@ describe("usePage", () => {
     setContentPages({ "/about-us": ABOUT });
     setRoutePath("/acerca");
     const { data } = await usePage("/about-us");
-    expect(requestedDocuments).toEqual(["en/about-us.json"]);
+    expect(requestedDocuments).toEqual(["/api/web/content/about-us"]);
     expect(data.value).toEqual(PAGE);
   });
 
-  it("asks for the page in the language being read", async () => {
+  it("asks for the one page there is, whatever language is being read", async () => {
     setContentPages({ "/about-us": ABOUT });
     setLocale("es");
     setRoutePath("/about-us");
     const { data } = await usePage();
-    expect(requestedDocuments).toEqual(["es/about-us.json"]);
+    expect(requestedDocuments).toEqual(["/api/web/content/about-us"]);
     expect(data.value).toEqual(PAGE);
   });
 
-  it("asks for the home page as index", async () => {
-    setLocale("fr");
-    setRoutePath("/");
-    await usePage();
-    expect(requestedDocuments).toEqual(["fr/index.json"]);
+  it("resolves a path that is no slug to null, and asks the API for nothing", async () => {
+    for (const path of ["/", "/About_Us", "/notes/romans"]) {
+      setRoutePath(path);
+      const { data } = await usePage();
+      expect(data.value, path).toBeNull();
+    }
+    expect(requestedDocuments).toEqual([]);
   });
 
   it("refuses a page whose front matter is not a page's", async () => {
@@ -79,7 +86,7 @@ describe("useHomePage", () => {
     setContentPages({ "/": home });
     setRoutePath("/somewhere");
     const { data } = await useHomePage();
-    expect(requestedDocuments).toEqual(["en/index.json"]);
+    expect(requestedDocuments).toEqual(["/api/web/site/home"]);
     expect(data.value).toEqual({ title: "Home", hero: HERO, body: home });
   });
 
@@ -103,7 +110,7 @@ describe("useAboutPage", () => {
     setContentPages({ "/about-us": about });
     setRoutePath("/");
     const { data } = await useAboutPage();
-    expect(requestedDocuments).toEqual(["en/about-us.json"]);
+    expect(requestedDocuments).toEqual(["/api/web/site/about"]);
     expect(data.value).toEqual({
       title: "About Us",
       description: "A clean canvas.",
@@ -129,7 +136,7 @@ describe("useConnectPage", () => {
     setContentPages({ "/connect": connect });
     setRoutePath("/");
     const { data } = await useConnectPage();
-    expect(requestedDocuments).toEqual(["en/connect.json"]);
+    expect(requestedDocuments).toEqual(["/api/web/site/connect"]);
     expect(data.value).toEqual({ ...matter, body: connect });
   });
 
@@ -141,5 +148,93 @@ describe("useConnectPage", () => {
   it("refuses a connect page with no address", async () => {
     setContentPages({ "/connect": document({ title: "Connect" }) });
     await expect(useConnectPage()).rejects.toThrow();
+  });
+});
+
+describe("useEventPage", () => {
+  const BODY = { type: "root", children: [element("p", {}, "We gather.")] };
+
+  const EVENT = {
+    slug: "worship-service",
+    title: "Worship Service",
+    summary: "We gather on Sunday morning.",
+    image: "https://cdn.example.com/events/worship-service.jpg",
+    day: "sunday",
+    start: "10:00",
+    body: BODY,
+  };
+
+  /** The API with the one event, by its slug, and no other. */
+  const serve = (event: object = EVENT) => {
+    const fetch = vi.fn(async (address: string) => {
+      if (address === "/api/web/events/worship-service") return event;
+      throw Object.assign(new Error("Event not found"), { status: 404 });
+    });
+    vi.stubGlobal("$fetch", fetch);
+    return fetch;
+  };
+
+  it("resolves the page of the event the route ends in: what is written about it, under its title, summary and picture", async () => {
+    const fetch = serve();
+    setRoutePath("/events/worship-service");
+    const { data } = await useEventPage();
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+      "/api/web/events/worship-service",
+      {},
+    );
+    expect(data.value).toEqual({
+      title: "Worship Service",
+      description: "We gather on Sunday morning.",
+      image: "https://cdn.example.com/events/worship-service.jpg",
+      body: BODY,
+    });
+  });
+
+  it("resolves the page of the event a component names, whatever the route", async () => {
+    serve();
+    setRoutePath("/");
+    const { data } = await useEventPage("/events/worship-service");
+    expect(data.value).toMatchObject({ title: "Worship Service" });
+  });
+
+  it("is a page with nothing written for an event nothing is written about", async () => {
+    serve({
+      slug: "worship-service",
+      title: "Worship Service",
+      day: "sunday",
+      start: "10:00",
+    });
+    setRoutePath("/events/worship-service");
+    const { data } = await useEventPage();
+    expect(data.value).toEqual({
+      title: "Worship Service",
+      body: { type: "root", children: [] },
+    });
+  });
+
+  it("resolves to null for a slug no event goes by", async () => {
+    serve();
+    setRoutePath("/events/nope");
+    const { data } = await useEventPage();
+    expect(data.value).toBeNull();
+  });
+
+  it("resolves a path that ends in no slug to null, and asks the API for nothing", async () => {
+    const fetch = serve();
+    setRoutePath("/events/Not_A_Slug");
+    const { data } = await useEventPage();
+    expect(data.value).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("fails for an event that cannot be read: it is not one that is not there", async () => {
+    vi.stubGlobal(
+      "$fetch",
+      vi.fn(async () => {
+        throw new Error("The server is away.");
+      }),
+    );
+    setRoutePath("/events/worship-service");
+    await expect(useEventPage()).rejects.toThrow();
   });
 });

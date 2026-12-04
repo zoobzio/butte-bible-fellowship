@@ -5,8 +5,6 @@
   "main": "./nuxt.config.ts",
   "exports": {
     ".": "./nuxt.config.ts",
-    "./server/composables/*": "./server/composables/*.ts",
-    "./server/types/*": "./server/types/*.ts",
     "./testing/*": "./testing/*.ts",
     "./package.json": "./package.json"
   },
@@ -19,12 +17,10 @@
   },
   "dependencies": {
     "@bbf/assets": "workspace:*",
-    "@bbf/database": "workspace:*",
     "@bbf/icons": "workspace:*",
     "@bbf/prose": "workspace:*",
     "@bbf/sdk": "workspace:*",
     "@bbf/theme": "workspace:*",
-    "@bezoar/nuxt": "catalog:",
     "@icon-sheets/nuxt": "catalog:",
     "@nuxt/fonts": "catalog:",
     "@openapi-press/nuxt": "catalog:",

@@ -18,7 +18,7 @@ describe("useStaff", () => {
     const fetch = vi.fn(async () => [MEMBER]);
     vi.stubGlobal("$fetch", fetch);
     const { data } = await useStaff();
-    expect(fetch).toHaveBeenCalledWith("/api/staff");
+    expect(fetch).toHaveBeenCalledWith("/api/web/staff", {});
     expect(data.value).toEqual([MEMBER]);
   });
 

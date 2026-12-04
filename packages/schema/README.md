@@ -22,6 +22,7 @@ src/models/      what the API answers with: one file per kind of thing
   about.ts       About Us as the admin reads it
   connect.ts     the connect page as the admin reads it, and its front matter as the site reads it
   content.ts     a page written in the admin as the admin reads it, and the pages of one folder
+  document.ts    a page as the site renders it: the tree of what is written, its front matter in it
   folder.ts      a folder of the content as the admin reads it, and the folders of one level
   home.ts        the home page as the admin reads it, its hero, and its front matter as the site reads it
   link.ts        where a link leads: a path of the site, or a web address
@@ -212,7 +213,7 @@ what it renders: the components, their references, the parameters.
   name — `ChurchEvent`, `ChurchEvents`, `EventDay`, `EventTime`, `Hast`, `HastElement`,
   `HastText`, `ContentStatus`, `PersonRole`, `Mime`, `StaffMember`, `StaffMembers`,
   `PersonRecord`, `PersonListing`,
-  `Page`, `Sermon`, `Sermons`, `Slug`, `EventPath`, `EventsQuery`,
+  `Page`, `PageDocument`, `HomeDocument`, `ConnectDocument`, `Sermon`, `Sermons`, `Slug`, `EventPath`, `EventsQuery`,
   `EventBody`, `ContentRecord`, `ContentRecords`, `ContentBody`, `ContentForm`,
   `ContentArticle`, `ContentPlacement`, `ContentDraft`, `FolderRecord`,
   `FolderRecords`, `FolderBody`, `FolderPlacement`, `FolderDraft`,

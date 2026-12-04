@@ -9,7 +9,7 @@ import {
 
 import EventArticle from "~/components/EventArticle.vue";
 import { useEvent } from "~/composables/events";
-import { usePage } from "~/composables/page";
+import { useEventPage } from "~/composables/page";
 </script>
 
 <script setup lang="ts">
@@ -29,7 +29,7 @@ if (!event.value) {
   });
 }
 
-const { data: page } = await usePage(route.path);
+const { data: page } = await useEventPage(route.path);
 
 useHead(() => ({ title: page.value?.title ?? event.value?.title }));
 </script>

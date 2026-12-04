@@ -3,14 +3,20 @@ import type { WebDatabase } from "../types/database";
 import type { SiteProvider } from "../types/web";
 
 import {
+  toAboutDocument,
   toAppearance,
   toChurchEvent,
+  toConnectDocument,
+  toContentDocument,
+  toHomeDocument,
   toSermon,
   toStaffMember,
 } from "@bbf/utils";
+import { NotFoundException } from "open-apiary";
 
 import { ConnectionContract } from "../contracts/connection";
 import { SiteContract } from "../contracts/web";
+import { ContentNotFound } from "../exceptions/content";
 import { EventNotFound, SermonNotFound } from "../exceptions/records";
 import { churchDate } from "../utils/time";
 
@@ -57,5 +63,29 @@ export default class PublishedSite implements SiteProvider {
   async staff() {
     const rows = await this.db.staff.list();
     return rows.map(toStaffMember);
+  }
+
+  async home() {
+    const row = await this.db.home.fetch.first();
+    if (row === null) throw new NotFoundException("Page not found");
+    return toHomeDocument(row);
+  }
+
+  async about() {
+    const row = await this.db.about.fetch.first();
+    if (row === null) throw new NotFoundException("Page not found");
+    return toAboutDocument(row);
+  }
+
+  async connect() {
+    const row = await this.db.connect.fetch.first();
+    if (row === null) throw new NotFoundException("Page not found");
+    return toConnectDocument(row);
+  }
+
+  async page(slug: string) {
+    const row = await this.db.content.fetch.first({ slug });
+    if (row === null) throw new ContentNotFound("Page not found");
+    return toContentDocument(row);
   }
 }

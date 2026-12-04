@@ -13,10 +13,11 @@ pnpm dev          # start the dev server at http://localhost:3000
 
 ## Local environment
 
-`pnpm dev` runs the site and the API each over a Postgres of its own, in
-the process. The admin holds no database: it reads and writes through the
-API, at `http://localhost:3002`, so a change it makes never reaches the
-site. To see them together, run them over one database in Docker:
+`pnpm dev` runs the API over a Postgres of its own, in the process, at
+`http://localhost:3002`. Neither the site nor the admin holds a database:
+each reads through the API, and the admin writes through it, so a change
+the admin makes is on the site at once. That Postgres is gone when the API
+stops. To keep what is written, run them over a database in Docker:
 
 ```sh
 make dev          # Postgres, the site at :3000, the admin at :3001 and the API at :3002, detached
@@ -27,15 +28,13 @@ make down         # stop; `make reset` also drops the database
 
 [`compose.yaml`](compose.yaml) bind-mounts the checkout into each app's
 container, so the dev servers hot-reload the files you edit as they would
-on the host. The site and the API connect to the one Postgres through the
-`pg` driver, each applying the migrations, the roles and the seeds as it
-starts, and the admin sends its `/api` on to the API. The database is also
-on `localhost:5432`, so `pnpm dev` on the host can use it instead: the site
-with `NUXT_BEZOAR_DRIVER` and `NUXT_BEZOAR_URL`, the API with
-`BEZOAR_DRIVER` and `BEZOAR_URL`:
+on the host. The API connects to the Postgres through the `pg` driver,
+applying the migrations, the roles and the seeds as it starts, and the site
+and the admin each send their `/api` on to the API. The database is also
+on `localhost:5432`, so `pnpm dev` on the host can use it instead, with
+the API's `BEZOAR_DRIVER` and `BEZOAR_URL`:
 
 ```sh
-NUXT_BEZOAR_DRIVER=pg NUXT_BEZOAR_URL=postgres://postgres:postgres@localhost:5432/bbf \
 BEZOAR_DRIVER=pg BEZOAR_URL=postgres://postgres:postgres@localhost:5432/bbf pnpm dev
 ```
 
@@ -117,11 +116,12 @@ timeline leads to its own page: its details in a form that is read and
 not yet changed, its recording played beside them, and what is written
 about it under that.
 
-The site answers for a page where a built one was served, from
-`server/routes/i18n/[...path].ts`: `index`, `about-us` and `connect` from
-their own tables, any other slug from the content. `useHomePage`,
-`useAboutPage`, `useConnectPage` and `usePage` fetch one and check its
-front matter against [`@bbf/schema`](packages/schema); the home page's
+The API serves each page as the document a build of Markdown wrote, the
+tree of what is written with its front matter in it: the home page, About
+Us and the connect page from their own tables, at `/web/site/…`, and any
+other by its slug from the content, at `/web/content/{slug}`.
+`useHomePage`, `useAboutPage`, `useConnectPage` and `usePage` ask for one
+through the SDK and check its front matter against [`@bbf/schema`](packages/schema); the home page's
 carries its hero, and the connect page's how to reach the church. A
 page's body renders through the module's `<Prose>`, with the components
 under `app/components/prose/` in place of the elements and blocks they are
@@ -154,32 +154,37 @@ the `@zoobzio/nuxt` design system layer, from `nuxt.config.ts`:
 ```ts
 export default defineNuxtConfig({
   extends: ["@bbf/nuxt"],
-  bezoar: { role: "web" },
 });
 ```
 
-The site is its own server over the database. The admin is not: it has no
-`server/` and no database, and everything it reads or writes is a call of
+Neither app is a server over the database: neither has a `server/` or a
+database of its own, and everything an app reads or writes is a call of
 [`@bbf/sdk`](packages/sdk), the typed client of the API that
-[`apps/api`](apps/api) hosts from [`@bbf/operations`](packages/operations):
+[`apps/api`](apps/api) hosts from [`@bbf/operations`](packages/operations).
+The admin calls the endpoints that ask for a session, and the site those
+under `web`, which ask for no caller and run as the database's `web` role:
 
 ```ts
 // apps/admin/app/composables/people/removal.ts
 const api = useApi();
 await api.people.remove(record.id);
+
+// apps/web/app/composables/sermons.ts
+const api = useApi();
+const listed = await api.web.sermons.list();
 ```
 
 `useApi` is the layer's `usePress("api")`, which
 [`@openapi-press/nuxt`](https://github.com/zoobzio/openapi-press) makes of
-the SDK: in the browser it asks under the admin's own `/api`, which the
+the SDK: in the browser it asks under the app's own `/api`, which the
 module sends on to the API, and on the server it asks the API itself, with
-the cookie of the request. The sign-in is the API's too, sent on from
-`/api/auth` by `@letters-patent/nuxt`, so the session cookie is the admin's
-own and nothing is cross-origin.
+the cookie of the request. The admin's sign-in is the API's too, sent on
+from `/api/auth` by `@letters-patent/nuxt`, so the session cookie is the
+admin's own and nothing is cross-origin.
 
-The layer sets up the icons, theme, fonts, stylesheet, words, database
-service and API client every app shares, and holds the language and appearance controls,
-the server code and the test support they share;
+The layer sets up the icons, theme, fonts, stylesheet, words and API
+client every app shares, and holds the language and appearance controls
+and the test support they share;
 see [`integrations/`](integrations). The design system disables
 auto-imports, so everything is imported explicitly — its modules come in
 through the package's subpath exports:
@@ -228,63 +233,45 @@ app/
   components/       — template and style; the logic in a composable
   pages/            — routes
   layouts/, middleware/, plugins/
-server/
-  types/            — the shapes the server speaks in
-  constants/
-  utils/            — pure, single-purpose functions of this app alone; the shared ones are @bbf/utils
-  composables/      — the services an endpoint needs, over the request and the Nitro runtime
-  api/              — endpoints: each names a composable and runs it
 nuxt.config.ts      — extends @bbf/nuxt
 ```
 
 ### Layers
 
-Both sides of the app are the same directed graph, and `apps/web/.oxlintrc.json`
-enforces it with `no-restricted-imports`, one override per layer. A file
-imports by alias — `~/<layer>/…` in the app, `~~/server/<layer>/…` on the
-server — so the layer is in the specifier, and a file may only import the
-layers above its own:
+An app is a directed graph, and `apps/web/.oxlintrc.json` enforces it with
+`no-restricted-imports`, one override per layer. A file imports by alias,
+`~/<layer>/…`, so the layer is in the specifier, and a file may only import
+the layers above its own:
 
 | layer       | may import                                 | may not                                           |
 | ----------- | ------------------------------------------ | ------------------------------------------------- |
 | types       | types, external packages (`import type`)   | anything with a runtime                           |
-| constants   | types, constants, external packages        | utils and below; the Nitro or Vue runtime         |
-| utils       | types, constants, utils, external packages | the runtime; the request; the database            |
-| composables | all of the above, and composables          | components or endpoints                           |
+| constants   | types, constants, external packages        | utils and below; the Vue runtime                  |
+| utils       | types, constants, utils, external packages | the runtime; the API                              |
+| composables | all of the above, and composables          | components                                        |
 | the bottom  | composables, constants, types              | utils (put the logic in a composable); each other |
 
-In the app the bottom is `components`, `pages`, `layouts`, `middleware` and
-`plugins`; on the server it is `api`, `routes`, `middleware` and `plugins`.
-The app layer is out of the server's reach — no `~/`, `#imports` or `vue` —
-and the server imports `h3` and `nitropack/runtime` by name.
+The bottom is `components`, `pages`, `layouts`, `middleware` and `plugins`.
 
-### Server
+### The API
 
-An endpoint is an executor: it names the composable that does the work and
-the policy it runs under — caching, say — and nothing else, so what it does
-can be read in a line. A composable is a function of the request's
-`H3Event` that gathers what the endpoint needs — the runtime config, the
-database, another service — and hands back the operations to run. A util is
-a pure function. The ones every app shares — a row of
-[`@bbf/database`](packages/database) into the shape
-[`@bbf/schema`](packages/schema) says the API serves, and an input back into
-a query's arguments — are in [`@bbf/utils`](packages/utils), and a
-composable runs them over what the database returns. The database is a
-service: only a composable builds it, and only a composable hands a
-connection on.
+What a Nuxt app's `server/` would hold is the API's: an endpoint of
+[`@bbf/operations`](packages/operations) names the provider that does the
+work and nothing else, a provider runs the queries of
+[`@bbf/database`](packages/database) as its role, and the transforms of
+[`@bbf/utils`](packages/utils) turn a row into the shape
+[`@bbf/schema`](packages/schema) says the API serves. An app reaches it
+through a composable alone, which asks for the client as it is set up:
 
 ```ts
-// server/composables/sermons.ts
-export const useSermons = () => {
-  const db = useDatabase();
-  const list = (limit: number) =>
-    db.web.sermons.list({ limit }).then((rows) => rows.map(toSermon));
-  return { list };
+// apps/web/app/composables/staff.ts
+export const useStaff = () => {
+  const api = useApi();
+  return useAsyncData("staff", () =>
+    api.web
+      .staff()
+      .then((data) => staffMembers.parse(data))
+      .catch((): StaffMember[] => []),
+  );
 };
-
-// server/api/sermons/index.get.ts
-export default defineEventHandler((event) => {
-  const { limit } = sermonsQuery.parse(getQuery(event));
-  return useSermons().list(limit);
-});
 ```

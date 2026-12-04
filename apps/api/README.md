@@ -16,7 +16,8 @@ pnpm --filter @bbf/api dev      # http://localhost:3002/api
 With nothing set, the server runs a Postgres of its own in the process,
 migrated, granted and seeded as it starts. `http://localhost:3002/api/docs`
 is a Scalar page over the document, and `/api/openapi.json` the document.
-`make dev` runs it beside the site and the admin, over the one Postgres of
+The site and the admin hold no database of their own: each sends its `/api`
+on here. `make dev` runs it beside them, over the Postgres of
 [`compose.yaml`](../../compose.yaml). [`.env.example`](.env.example) lists
 what the environment sets.
 

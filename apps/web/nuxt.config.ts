@@ -9,8 +9,6 @@ export default defineNuxtConfig({
 
   extends: ["@bbf/nuxt"],
 
-  bezoar: { role: "web" },
-
   routeRules: {
     "/calendar": { redirect: { to: "/events", statusCode: 301 } },
     ...Object.fromEntries(

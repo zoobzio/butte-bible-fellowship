@@ -14,9 +14,6 @@ export default defineNuxtConfig({
 
   devServer: { port: 3001 },
 
-  // The admin reads and writes through the API, and holds no database.
-  bezoar: false,
-
   routeRules: {
     "/": { redirect: { to: "/people", statusCode: 302 } },
   },

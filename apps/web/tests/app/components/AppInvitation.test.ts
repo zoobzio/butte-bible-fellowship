@@ -98,7 +98,7 @@ describe("AppInvitation", () => {
 
   it("reads the events from the API, and no page of content for them", async () => {
     await mountAt("/connect");
-    expect(globalThis.$fetch).toHaveBeenCalledWith("/api/events");
+    expect(globalThis.$fetch).toHaveBeenCalledWith("/api/web/events", {});
     expect(requestedDocuments).toEqual([]);
   });
 

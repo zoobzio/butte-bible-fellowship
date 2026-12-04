@@ -34,7 +34,7 @@ afterEach(() => {
 describe("events page", () => {
   it("hands the events the API lists to the browser", async () => {
     const { wrapper, fetch } = await mountPage();
-    expect(fetch).toHaveBeenCalledWith("/api/events");
+    expect(fetch).toHaveBeenCalledWith("/api/web/events", {});
     expect(wrapper.findComponent(EventsBrowser).props("events")).toEqual(
       EVENTS,
     );

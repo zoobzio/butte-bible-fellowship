@@ -83,6 +83,11 @@ import type { folderRecord, folderRecords } from "./models/folder";
 import type { contentLocation } from "./models/path";
 import type { contentResource } from "./models/resource";
 import type { hast, hastElement, hastText } from "./models/hast";
+import type {
+  connectDocument,
+  homeDocument,
+  pageDocument,
+} from "./models/document";
 import type { homeHero, homePage, homeRecord } from "./models/home";
 import type { link } from "./models/link";
 import type { page } from "./models/page";
@@ -154,6 +159,12 @@ export type SermonBatch = z.infer<typeof sermonBatch>;
 export type SermonSync = z.infer<typeof sermonSync>;
 
 export type Page = z.infer<typeof page>;
+
+export type PageDocument = z.infer<typeof pageDocument>;
+
+export type HomeDocument = z.infer<typeof homeDocument>;
+
+export type ConnectDocument = z.infer<typeof connectDocument>;
 
 export type Link = z.infer<typeof link>;
 

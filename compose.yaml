@@ -5,12 +5,6 @@ x-app: &app
   working_dir: /app
   volumes:
     - .:/app
-  environment:
-    NUXT_BEZOAR_DRIVER: pg
-    NUXT_BEZOAR_URL: postgres://postgres:postgres@db:5432/bbf
-  depends_on:
-    db:
-      condition: service_healthy
   init: true
 
 services:
@@ -35,6 +29,11 @@ services:
     command: pnpm --filter @bbf/web dev --host 0.0.0.0
     ports:
       - "3000:3000"
+    environment:
+      # The site holds no database: it sends its `/api` on to the API.
+      NUXT_PRESS_CLIENTS_API_HOST: http://api:3002/api
+    depends_on:
+      - api
 
   admin:
     <<: *app
@@ -64,6 +63,9 @@ services:
       BEZOAR_SEED: "true"
       # The browser reaches the API through the admin, at the admin's origin.
       PUBLIC_ORIGIN: http://localhost:3001
+    depends_on:
+      db:
+        condition: service_healthy
     env_file:
       - path: apps/api/.env
         required: false

@@ -13,6 +13,7 @@ import {
   churchEvents,
   connectArticle,
   connectBody,
+  connectDocument,
   connectPage,
   connectRecord,
   contentBody,
@@ -37,9 +38,11 @@ import {
   folderRecord,
   homeArticle,
   homeBody,
+  homeDocument,
   homePage,
   homeRecord,
   page,
+  pageDocument,
   sermon,
   sermonBody,
   sermonPath,
@@ -129,6 +132,15 @@ const document = createDocument(
       },
       "/api/pages/{slug}": {
         get: { responses: { 200: json(page) } },
+      },
+      "/api/web/content/{slug}": {
+        get: { responses: { 200: json(pageDocument) } },
+      },
+      "/api/web/site/home": {
+        get: { responses: { 200: json(homeDocument) } },
+      },
+      "/api/web/site/connect": {
+        get: { responses: { 200: json(connectDocument) } },
       },
       "/admin/api/people": {
         get: {
@@ -356,6 +368,7 @@ describe("the components", () => {
       "ChurchEvent",
       "ConnectArticle",
       "ConnectBody",
+      "ConnectDocument",
       "ConnectPage",
       "ConnectRecord",
       "ContentBody",
@@ -385,11 +398,13 @@ describe("the components", () => {
       "HastText",
       "HomeArticle",
       "HomeBody",
+      "HomeDocument",
       "HomeHero",
       "HomePage",
       "HomeRecord",
       "Mime",
       "Page",
+      "PageDocument",
       "PeopleView",
       "PeopleViewBody",
       "PersonBio",

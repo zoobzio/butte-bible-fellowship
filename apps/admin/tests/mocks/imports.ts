@@ -97,7 +97,7 @@ export const onBeforeRouteLeave = (guard: RouteGuard) => {
 
 export const navigateTo = vi.fn(async () => {});
 
-export { usePress } from "#test/mocks/press";
+export { usePress } from "@bbf/nuxt/testing/press";
 
 export const useLazyAsyncData = <T>(
   _key: string,

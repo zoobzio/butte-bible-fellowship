@@ -24,6 +24,7 @@ import {
   useRoute,
   useState,
 } from "#imports";
+import { useApi } from "~/composables/api";
 import { emailHref, phoneHref } from "~/utils/contact";
 import {
   addMonths,
@@ -55,9 +56,10 @@ export const useToday = (): Ref<string> => {
  * one-offs to come. None when they cannot be read.
  */
 export const useEvents = async (): Promise<ComputedRef<ChurchEvent[]>> => {
+  const api = useApi();
   const { data } = await useAsyncData("events", async () => {
     try {
-      return churchEvents.parse(await $fetch("/api/events"));
+      return churchEvents.parse(await api.web.events.list());
     } catch {
       return [];
     }

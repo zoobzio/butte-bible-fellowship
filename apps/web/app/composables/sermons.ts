@@ -5,10 +5,13 @@ import type { Sermon } from "@bbf/schema/types";
 import { sermons } from "@bbf/schema";
 
 import { computed, useAsyncData } from "#imports";
+import { useApi } from "~/composables/api";
 
 export const useSermons = () => {
+  const api = useApi();
   return useAsyncData("sermons", () =>
-    $fetch("/api/sermons")
+    api.web.sermons
+      .list()
       .then((data) => sermons.parse(data))
       .catch((): Sermon[] => []),
   );

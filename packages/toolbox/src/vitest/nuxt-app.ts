@@ -18,7 +18,6 @@ export function nuxtApp(url: string) {
         "#imports": r("./tests/mocks/imports.ts"),
         "#app": r("./tests/mocks/imports.ts"),
         "#components": r("./tests/mocks/components.ts"),
-        "#bezoar/service": layer("./testing/bezoar.ts"),
         "#layers/bbf": layer("."),
         "~": r("./app"),
         "~~": r("."),
@@ -32,7 +31,7 @@ export function nuxtApp(url: string) {
       fsModuleCache: true,
       setupFiles: ["tests/setup.ts"],
       coverage: {
-        include: ["app/**/*.{ts,vue}", "server/**/*.ts"],
+        include: ["app/**/*.{ts,vue}"],
         reportsDirectory: ".coverage",
       },
     },

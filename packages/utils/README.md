@@ -102,8 +102,8 @@ person's `bio` and an event's `body` are stored as the tree already, and
 `toStaffMember` and `toChurchEvent` check each against the schema's `hast`
 as they read it.
 
-A page of the site is stored as the tree too. `toContentDocument` builds what the site's `usePage`
-fetches, the document a build of Markdown wrote: the title and the
+A page of the site is stored as the tree too. `toContentDocument` builds what the API serves the site's `usePage`,
+the document a build of Markdown wrote: the title and the
 description as `data.matter`, over the body's children. `toAboutDocument`
 builds the same of About Us's row, and `toHomeDocument` of the home
 page's, with its hero in the front matter beside them, and

@@ -55,7 +55,7 @@ const mountPage = () => mountSuspended(Page);
 describe("connect page", () => {
   it("heads the page with the title and description its own row carries", async () => {
     const { wrapper } = await mountPage();
-    expect(requestedDocuments).toEqual(["en/connect.json"]);
+    expect(requestedDocuments).toEqual(["/api/web/site/connect"]);
     const header = wrapper.findComponent(PageHeader);
     expect(header.element).toBe(
       wrapper.find(".connect > :first-child").element,
@@ -68,7 +68,7 @@ describe("connect page", () => {
 
   it("leads with the staff, a card each, under the header", async () => {
     const { wrapper } = await mountPage();
-    expect(fetchStaff).toHaveBeenCalledWith("/api/staff");
+    expect(fetchStaff).toHaveBeenCalledWith("/api/web/staff", {});
     const section = wrapper.find(
       ".connect > .page-header + section.connect-staff",
     );
