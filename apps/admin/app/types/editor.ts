@@ -51,12 +51,10 @@ export interface PictureLabels {
 }
 
 /**
- * What a save asks of the server for a picture, where the picture is
- * written: an upload, a form with the image as its file, or a removal.
+ * What a save owes a picture, where the picture is written: an upload of
+ * the image picked, or a removal.
  */
-export type ImageRequest =
-  | { method: "PATCH"; body: FormData }
-  | { method: "DELETE" };
+export type ImageChange = { kind: "upload"; file: File } | { kind: "remove" };
 
 /**
  * The form of a page's metadata, as the panel that draws it takes it: the

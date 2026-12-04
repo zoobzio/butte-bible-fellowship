@@ -11,7 +11,7 @@ import ContentBody from "~/components/ContentBody.vue";
 const { body: _, ...BARE } = HOME;
 
 /** Where the body of the page the tests write is written. */
-const address = "/api/content/index";
+const address = { content: ["index"] };
 
 const content = (wrapper: ReturnType<typeof mount>) =>
   wrapper.find(".f-data-editor-content");
@@ -147,7 +147,8 @@ describe("ContentBody", () => {
     expect(drafts.dirty.value).toBe(true);
     await drafts.save();
     await wrapper.vm.$nextTick();
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PATCH",
       body: { body: written },
     });

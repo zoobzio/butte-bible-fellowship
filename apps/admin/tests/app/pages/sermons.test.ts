@@ -208,7 +208,10 @@ describe("sermons page", () => {
 
   it("reports a sync that fails in the status's place", async () => {
     const { wrapper, fetch } = await mountSermons([FAITH]);
-    fetch.mockRejectedValueOnce({ data: { message: "YouTube answered 500" } });
+    fetch.mockRejectedValueOnce({
+      status: 502,
+      data: { detail: "YouTube answered 500" },
+    });
     await wrapper.find("button.page-header-action").trigger("click");
     await flushPromises();
     expect(wrapper.find('[role="alert"]').text()).toBe("YouTube answered 500");

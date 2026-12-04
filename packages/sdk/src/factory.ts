@@ -138,3 +138,9 @@ export const createSdk = client({
     },
   },
 });
+
+/**
+ * The same factory, as the default export: what `@openapi-press/nuxt`
+ * registers a client from, by the name of this package.
+ */
+export default createSdk;

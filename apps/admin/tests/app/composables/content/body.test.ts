@@ -16,7 +16,7 @@ const paragraph = (value: string) => ({
 });
 
 /** Where the body of the page the tests write is written. */
-const ADDRESS = "/api/content/index";
+const ADDRESS = { content: ["index"] };
 
 const useBody = (record: Parameters<typeof useContentBody>[0]) =>
   useContentBody(record, ADDRESS);
@@ -64,7 +64,8 @@ describe("useContentBody", () => {
     expect(bio.saving.value).toBe(true);
     await saving;
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PATCH",
       body: { body: paragraph("Since 2010.") },
     });
@@ -83,7 +84,8 @@ describe("useContentBody", () => {
     bio.editor.run((chain) => chain.clearContent(true));
     expect(bio.editor.empty).toBe(true);
     await bio.save();
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PATCH",
       body: {},
     });
@@ -195,7 +197,8 @@ describe("useContentBody", () => {
     expect(body.dirty.value).toBe(true);
     await body.save();
     const [first, ...rest] = CONNECT.children;
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PATCH",
       body: {
         body: {
@@ -216,7 +219,7 @@ describe("useContentBody", () => {
       updatedAt: "2026-10-18T09:30:00.000Z",
     }));
     vi.stubGlobal("$fetch", fetch);
-    const body = useContentBody({ body: BIO }, "/api/site/home/body");
+    const body = useContentBody({ body: BIO }, { site: "home" });
     write(body, "Since 2010.");
     await body.save();
     expect(fetch).toHaveBeenCalledWith("/api/site/home/body", {

@@ -5,9 +5,8 @@ import type { ContentTasks } from "~/types/content";
 
 import { computed, ref, useNuxtApp, useState, watch } from "#imports";
 import { useApi } from "~/composables/api";
-import { endpoint } from "~/composables/content/routes";
 import { failure, isNotFound } from "~/utils/errors";
-import { isUnder, parentOf, samePath } from "~/utils/folders";
+import { isUnder, parentOf, samePath, toPathQuery } from "~/utils/folders";
 
 /**
  * What the browser's rows have asked for and the content page has yet to
@@ -84,8 +83,8 @@ export const useContentTasks = (
     run(async () => {
       const item = held.value;
       if (item === null) return;
-      await api(endpoint(item.path), {
-        method: "PATCH",
+      await api.content.write({
+        query: toPathQuery(item.path),
         body: { parent: here.value },
       });
       requests.value.held = null;
@@ -113,7 +112,9 @@ export const useContentTasks = (
         return;
       }
       run(async () => {
-        await api(endpoint([...here.value, asked.key]), { method: "DELETE" });
+        await api.content.remove({
+          query: toPathQuery([...here.value, asked.key]),
+        });
       });
     },
     { immediate: true },
@@ -130,7 +131,7 @@ export const useContentTasks = (
       run(async () => {
         const results = await Promise.allSettled(
           [...asked.documents, ...asked.folders].map((step) =>
-            api(endpoint([...here.value, step]), { method: "DELETE" }),
+            api.content.remove({ query: toPathQuery([...here.value, step]) }),
           ),
         );
         const failed = results.find(

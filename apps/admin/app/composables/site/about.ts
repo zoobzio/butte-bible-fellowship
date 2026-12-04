@@ -4,7 +4,6 @@ import { aboutForm, aboutRecord } from "@bbf/schema";
 import { toAboutBody, toAboutForm } from "@bbf/utils/vm";
 import { useNuxtApp } from "#imports";
 import { blank, useSiteEditor } from "~/composables/site/editor";
-import { ABOUT } from "~/composables/site/routes";
 
 /**
  * The form of About Us's metadata: the title and the description the page
@@ -32,9 +31,8 @@ export const useAboutEditor = (record: AboutRecord) => {
     ],
     schema: aboutForm,
     middleware: { description: blank },
-    endpoint: ABOUT,
+    write: (api, form) => api.site.about.update({ body: toAboutBody(form) }),
     record: aboutRecord,
     toForm: toAboutForm,
-    toBody: toAboutBody,
   });
 };

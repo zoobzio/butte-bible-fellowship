@@ -1,27 +1,28 @@
 import type { EventRecords } from "@bbf/schema/types";
 
+import type { QueryOf } from "~/types/api";
 import type { CalendarEntries, CalendarFetch } from "~/types/calendar";
 
 import { eventRecords } from "@bbf/schema";
 import { createCalendar } from "#imports";
 import { useApi } from "~/composables/api";
-import { HELD } from "~/composables/events/routes";
 import { EVENTS_CALENDAR } from "~/constants/events";
 import { toEntry, toWindowQuery } from "~/utils/events";
 
-const api = useApi();
-
 /**
- * The events held within the days the calendar shows, over the admin's
- * API, narrowed by its search.
+ * The events held within the days the calendar shows, over the API,
+ * narrowed by its search. The calendar is wired at module scope, so the
+ * client is asked for as each fetch is made.
  */
 const fetch: CalendarFetch<EventRecords> = async (params, calendar) =>
   eventRecords.parse(
-    await api(HELD, { query: toWindowQuery(calendar.days, params) }),
+    await useApi().events.held({
+      query: toWindowQuery(calendar.days, params) as QueryOf<"getEventsHeld">,
+    }),
   );
 
 /**
- * The events calendar: the config of the constants over the admin's API.
+ * The events calendar: the config of the constants over the API.
  * Each move through time, and each change to the search, asks the API for
  * the events held within the days the calendar then shows, and reads each
  * as an entry the calendar recurs itself, in the church's time zone. It

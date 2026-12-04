@@ -54,8 +54,8 @@ describe("useFolderFetch", () => {
     );
     expect(fetch.mock.calls).toEqual([
       [
-        "/api/content/Sermon%20notes",
-        { query: { sort: "size", direction: "asc" } },
+        "/api/content",
+        { query: { sort: "size", direction: "asc", path: "Sermon%20notes" } },
       ],
     ]);
     expect(listing.files).toEqual([ABOUT]);
@@ -82,14 +82,21 @@ describe("useFolderRefresh", () => {
       undefined as never,
     );
 
-  it("asks for the open folder with the mark it was last read at, and hands back nothing where the API answers nothing", async () => {
-    const fetch = vi.fn(async () => undefined);
+  it("asks for the open folder with the mark it was last read at, and hands back nothing where the API answers null", async () => {
+    const fetch = vi.fn(async () => null);
     vi.stubGlobal("$fetch", fetch);
     expect(await poll()).toBe(null);
     expect(fetch.mock.calls).toEqual([
       [
-        "/api/content/Sermon%20notes",
-        { query: { sort: "size", direction: "asc", since: "7" } },
+        "/api/content",
+        {
+          query: {
+            sort: "size",
+            direction: "asc",
+            since: "7",
+            path: "Sermon%20notes",
+          },
+        },
       ],
     ]);
   });
@@ -117,7 +124,7 @@ describe("useContentRequest", () => {
     request(["Sermon notes"]);
     // Before anything has been awaited: the trail is not asked for first.
     expect(fetch.mock.calls).toEqual([
-      ["/api/content/Sermon%20notes", { query: {} }],
+      ["/api/content", { query: { path: "Sermon%20notes" } }],
     ]);
   });
 

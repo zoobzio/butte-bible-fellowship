@@ -3,6 +3,8 @@ import type { ListingQuery } from "@bbf/schema/types";
 import type { AppProsaryMessage, TableOptions, UseTable } from "#imports";
 import type { z } from "zod";
 
+import type { Api } from "~/types/api";
+
 /**
  * A page of a list as the API answers with it, and the mark it was read
  * at where the list keeps one: what to ask it with next, as `since`.
@@ -18,6 +20,15 @@ export type RecordLink<T> = (record: T) => string;
  * column filter per key, each as the value the table committed.
  */
 export type ListingRequest = ListingQuery & Record<string, string | number>;
+
+/**
+ * The endpoint of the API a table lists from: asked for a page, and for
+ * the poll of the table's sync with the mark it was last read at as well.
+ */
+export type ListingRead = (
+  api: Api,
+  query: ListingRequest & { since?: string },
+) => Promise<unknown>;
 
 /** A record a table lists: what each of its rows is read from. */
 export type TableRecord = Record<string, unknown>;

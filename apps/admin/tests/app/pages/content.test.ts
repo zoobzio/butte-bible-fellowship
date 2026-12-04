@@ -49,7 +49,7 @@ const IMAGES: ViewRecord = {
 
 /** Where the notes are browsed, and read: their path, as an address has it. */
 const IN_NOTES = "/content/Sermon%20notes";
-const NOTES_API = "/api/content/Sermon%20notes";
+const NOTES_PATH = "Sermon%20notes";
 
 /** A folder as the API answers with it: what it holds. */
 const folder = (held: Held) => ({
@@ -59,9 +59,10 @@ const folder = (held: Held) => ({
 });
 
 /**
- * The admin's API over the content: the top holds `top`, and each folder
- * under it what `inside` gives under its path, `Sermon notes/Romans` the
- * folder of that name inside the notes. A path is answered with the folder
+ * The API over the content: the top holds `top`, and each folder under it
+ * what `inside` gives under its path, `Sermon notes/Romans` the folder of
+ * that name inside the notes. A path, the `path` of a request's query, its
+ * steps between slashes, is answered with the folder
  * it names, or the document of its last step filed in the folder above, and
  * is not found otherwise. Every write answers with `answer`, and the views
  * whoever is signed in has saved are `saved`.
@@ -75,8 +76,7 @@ const api = (
   vi.fn(async (path: string, request: Request = {}) => {
     if (request.method !== undefined) return answer;
     if (path.startsWith("/api/views/")) return saved;
-    const steps = path
-      .slice("/api/content".length)
+    const steps = String(request.query?.path ?? "")
       .split("/")
       .filter((step) => step !== "")
       .map((step) => decodeURIComponent(step));
@@ -156,7 +156,7 @@ const writes = (fetch: ReturnType<typeof api>) =>
 const reads = (fetch: ReturnType<typeof api>) =>
   fetch.mock.calls.filter(
     ([path, request]) =>
-      request?.method === undefined && path.startsWith("/api/content"),
+      request?.method === undefined && path === "/api/content",
   );
 
 /** Picks an action of the menu that is open, by its label. */
@@ -310,7 +310,7 @@ describe("content page", () => {
     ).toEqual(["Content", "Sermon notes", "Romans"]);
     // Nothing is asked of the API for the trail, nor for the folders above.
     expect(reads(fetch)).toEqual([
-      ["/api/content/Sermon%20notes/Romans", { query: {} }],
+      ["/api/content", { query: { path: "Sermon%20notes/Romans" } }],
     ]);
     expect(
       wrapper.findAll(`${POST} a.f-anchor`).map((link) => link.text()),
@@ -388,7 +388,7 @@ describe("content page", () => {
       message: "Folder or document not found",
     });
     expect(reads(fetch)).toEqual([
-      ["/api/content/Sermon%20notes/Gone/deeper", { query: {} }],
+      ["/api/content", { query: { path: "Sermon%20notes/Gone/deeper" } }],
     ]);
     expect(wrapper.findComponent(Browser).exists()).toBe(false);
     expect(wrapper.findComponent(PageHeader).exists()).toBe(false);
@@ -402,7 +402,10 @@ describe("content page", () => {
       { "Q&A: one, two + three!": { documents: [ABOUT] } },
     );
     expect(reads(fetch)).toEqual([
-      ["/api/content/Q%26A%3A%20one%2C%20two%20%2B%20three!", { query: {} }],
+      [
+        "/api/content",
+        { query: { path: "Q%26A%3A%20one%2C%20two%20%2B%20three!" } },
+      ],
     ]);
     expect(wrapper.find(`${POST} a.f-anchor`).attributes("href")).toBe(
       "/content/Q%26A%3A%20one%2C%20two%20%2B%20three!/about-us",
@@ -479,7 +482,7 @@ describe("content page", () => {
     query.add({ kind: "literal", key: "text", value: "fellowship" });
     await flushPromises();
     expect(fetch.mock.calls).toEqual([
-      [NOTES_API, { query: { q: "fellowship" } }],
+      ["/api/content", { query: { path: NOTES_PATH, q: "fellowship" } }],
     ]);
     query.setDraft("Title: butte");
     query.submit();
@@ -490,8 +493,9 @@ describe("content page", () => {
       value: "2026-10-01",
     });
     await flushPromises();
-    expect(fetch).toHaveBeenLastCalledWith(NOTES_API, {
+    expect(fetch).toHaveBeenLastCalledWith("/api/content", {
       query: {
+        path: NOTES_PATH,
         q: "fellowship",
         titleContains: "butte",
         updatedAtOnOrAfter: "2026-10-01",
@@ -540,8 +544,15 @@ describe("content page", () => {
     const again = await go(wrapper, "Sermon notes");
     expect(reads(fetch)).toEqual([
       [
-        NOTES_API,
-        { query: { q: "fellowship", sort: "size", direction: "asc" } },
+        "/api/content",
+        {
+          query: {
+            path: NOTES_PATH,
+            q: "fellowship",
+            sort: "size",
+            direction: "asc",
+          },
+        },
       ],
     ]);
     expect(browserOf(again).isFiltered).toBe(true);
@@ -654,9 +665,10 @@ describe("content views", () => {
     await flushPromises();
     expect(reads(fetch)).toEqual([
       [
-        NOTES_API,
+        "/api/content",
         {
           query: {
+            path: NOTES_PATH,
             mimeStartsWith: "image/",
             sort: "size",
             direction: "desc",
@@ -848,6 +860,7 @@ describe("new document dialog", () => {
       [
         "/api/content",
         {
+          query: {},
           method: "POST",
           body: { kind: "document", slug: "about-us", title: "About Us" },
         },
@@ -871,8 +884,9 @@ describe("new document dialog", () => {
     await editor.find("form").trigger("submit");
     await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
     expect(writes(fetch)[0]).toEqual([
-      NOTES_API,
+      "/api/content",
       {
+        query: { path: NOTES_PATH },
         method: "POST",
         body: { kind: "document", slug: "about-us", title: "About Us" },
       },
@@ -907,7 +921,11 @@ describe("folders", () => {
     expect(writes(fetch)).toEqual([
       [
         "/api/content",
-        { method: "POST", body: { kind: "folder", name: "Sermon notes" } },
+        {
+          query: {},
+          method: "POST",
+          body: { kind: "folder", name: "Sermon notes" },
+        },
       ],
     ]);
     // The top is listed again, the new folder with it.
@@ -929,8 +947,12 @@ describe("folders", () => {
     await editor.find("form").trigger("submit");
     await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
     expect(writes(fetch)[0]).toEqual([
-      NOTES_API,
-      { method: "POST", body: { kind: "folder", name: "Romans" } },
+      "/api/content",
+      {
+        query: { path: NOTES_PATH },
+        method: "POST",
+        body: { kind: "folder", name: "Romans" },
+      },
     ]);
   });
 
@@ -975,7 +997,10 @@ describe("folders", () => {
       expect(wrapper.findComponent(FolderEditor).exists()).toBe(false),
     );
     expect(writes(fetch)).toEqual([
-      [NOTES_API, { method: "PUT", body: { name: "Notes" } }],
+      [
+        "/api/content",
+        { query: { path: NOTES_PATH }, method: "PUT", body: { name: "Notes" } },
+      ],
     ]);
   });
 
@@ -991,8 +1016,12 @@ describe("folders", () => {
     await editor.find("form").trigger("submit");
     await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
     expect(writes(fetch)[0]).toEqual([
-      "/api/content/Sermon%20notes/Romans",
-      { method: "PUT", body: { name: "Galatians" } },
+      "/api/content",
+      {
+        query: { path: "Sermon%20notes/Romans" },
+        method: "PUT",
+        body: { name: "Galatians" },
+      },
     ]);
   });
 
@@ -1016,7 +1045,8 @@ describe("folders", () => {
     await wrapper.find("button.content-new-folder").trigger("click");
     await flushPromises();
     fetch.mockRejectedValueOnce({
-      data: { message: "That name is already in use" },
+      status: 409,
+      data: { detail: "That name is already in use" },
     });
     const editor = wrapper.findComponent(FolderEditor);
     await editor.find("#folder-name").setValue("Sermon notes");
@@ -1038,7 +1068,10 @@ describe("folders", () => {
     expect(confirm).toHaveBeenCalledWith(
       "Delete Sermon notes? This cannot be undone.",
     );
-    expect(writes(fetch)[0]).toEqual([NOTES_API, { method: "DELETE" }]);
+    expect(writes(fetch)[0]).toEqual([
+      "/api/content",
+      { query: { path: NOTES_PATH }, method: "DELETE" },
+    ]);
     await flushPromises();
     expect(fetch).toHaveBeenLastCalledWith("/api/content", { query: {} });
   });
@@ -1060,7 +1093,8 @@ describe("folders", () => {
     );
     const { wrapper, fetch } = await mountContent({ folders: [NOTES] });
     fetch.mockRejectedValueOnce({
-      data: { message: "The folder is not empty" },
+      status: 409,
+      data: { detail: "The folder is not empty" },
     });
     await act(wrapper, FOLDER, "Delete");
     await vi.waitFor(() =>
@@ -1111,12 +1145,18 @@ describe("moving", () => {
     );
     expect(writes(fetch)).toEqual([
       [
-        "/api/content/index",
-        { method: "PATCH", body: { parent: ["Sermon notes"] } },
+        "/api/content",
+        {
+          query: { path: "index" },
+          method: "PATCH",
+          body: { parent: ["Sermon notes"] },
+        },
       ],
     ]);
     // The folder is listed again, the document now in it.
-    expect(fetch).toHaveBeenLastCalledWith(NOTES_API, { query: {} });
+    expect(fetch).toHaveBeenLastCalledWith("/api/content", {
+      query: { path: NOTES_PATH },
+    });
   });
 
   it("puts a document back at the top: the path of no steps", async () => {
@@ -1130,8 +1170,12 @@ describe("moving", () => {
     await dropOf(top).trigger("click");
     await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
     expect(writes(fetch)[0]).toEqual([
-      "/api/content/Sermon%20notes/about-us",
-      { method: "PATCH", body: { parent: [] } },
+      "/api/content",
+      {
+        query: { path: "Sermon%20notes/about-us" },
+        method: "PATCH",
+        body: { parent: [] },
+      },
     ]);
   });
 
@@ -1164,8 +1208,12 @@ describe("moving", () => {
     await dropOf(notes).trigger("click");
     await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
     expect(writes(fetch)[0]).toEqual([
-      "/api/content/Romans",
-      { method: "PATCH", body: { parent: ["Sermon notes"] } },
+      "/api/content",
+      {
+        query: { path: "Romans" },
+        method: "PATCH",
+        body: { parent: ["Sermon notes"] },
+      },
     ]);
   });
 
@@ -1184,7 +1232,8 @@ describe("moving", () => {
     await act(wrapper, POST, "Move");
     const notes = await go(wrapper, "Sermon notes");
     fetch.mockRejectedValueOnce({
-      data: { message: "The folder no longer exists" },
+      status: 409,
+      data: { detail: "The folder no longer exists" },
     });
     await dropOf(notes).trigger("click");
     await vi.waitFor(() =>
@@ -1240,7 +1289,9 @@ describe("selection", () => {
     await select(wrapper, 0, 1, 2);
     // What was removed is gone from what the folder lists next.
     fetch.mockImplementation(async (path, request) =>
-      request?.method === undefined && path === "/api/content"
+      request?.method === undefined &&
+      path === "/api/content" &&
+      request?.query?.path === undefined
         ? folder({})
         : listing(path, request),
     );
@@ -1250,9 +1301,9 @@ describe("selection", () => {
       "Delete 3 items? This cannot be undone.",
     );
     expect(writes(fetch)).toEqual([
-      ["/api/content/index", { method: "DELETE" }],
-      ["/api/content/about-us", { method: "DELETE" }],
-      [NOTES_API, { method: "DELETE" }],
+      ["/api/content", { query: { path: "index" }, method: "DELETE" }],
+      ["/api/content", { query: { path: "about-us" }, method: "DELETE" }],
+      ["/api/content", { query: { path: NOTES_PATH }, method: "DELETE" }],
     ]);
     expect(fetch).toHaveBeenLastCalledWith("/api/content", { query: {} });
     expect(wrapper.find(BAR).exists()).toBe(false);
@@ -1270,8 +1321,14 @@ describe("selection", () => {
     await press(wrapper, "Delete");
     await flushPromises();
     expect(writes(fetch)).toEqual([
-      ["/api/content/Sermon%20notes/about-us", { method: "DELETE" }],
-      ["/api/content/Sermon%20notes/Romans", { method: "DELETE" }],
+      [
+        "/api/content",
+        { query: { path: "Sermon%20notes/about-us" }, method: "DELETE" },
+      ],
+      [
+        "/api/content",
+        { query: { path: "Sermon%20notes/Romans" }, method: "DELETE" },
+      ],
     ]);
   });
 
@@ -1298,8 +1355,8 @@ describe("selection", () => {
     const listing = fetch.getMockImplementation()!;
     await select(wrapper, 0, 1);
     fetch.mockImplementation(async (path, request) => {
-      if (path === NOTES_API && request?.method === "DELETE") {
-        throw { data: { message: "The folder is not empty" } };
+      if (request?.query?.path === NOTES_PATH && request?.method === "DELETE") {
+        throw { status: 409, data: { detail: "The folder is not empty" } };
       }
       // The document went; the folder that was refused is still listed.
       if (path === "/api/content" && request?.method === undefined) {
@@ -1333,7 +1390,7 @@ describe("selection", () => {
     await press(wrapper, "Delete");
     await flushPromises();
     expect(writes(fetch)).toEqual([
-      ["/api/content/index", { method: "DELETE" }],
+      ["/api/content", { query: { path: "index" }, method: "DELETE" }],
     ]);
     expect(wrapper.find(".content-error").exists()).toBe(false);
     expect(wrapper.find(BAR).exists()).toBe(false);
@@ -1361,7 +1418,9 @@ describe("a document's page", () => {
     });
     expect(wrapper.findComponent(ContentFolder).exists()).toBe(false);
     expect(wrapper.findComponent(Browser).exists()).toBe(false);
-    expect(reads(fetch)).toEqual([["/api/content/index", { query: {} }]]);
+    expect(reads(fetch)).toEqual([
+      ["/api/content", { query: { path: "index" } }],
+    ]);
     const header = wrapper.findComponent(PageHeader);
     expect(header.props()).toMatchObject({
       title: "Butte Bible Fellowship",
@@ -1397,9 +1456,9 @@ describe("a document's page", () => {
       record: ABOUT,
       folder: ["Sermon notes"],
     });
-    expect(wrapper.findComponent(ContentBody).props("address")).toBe(
-      "/api/content/Sermon%20notes/about-us",
-    );
+    expect(wrapper.findComponent(ContentBody).props("address")).toEqual({
+      content: ["Sermon notes", "about-us"],
+    });
   });
 
   it("offers the document's own pages as tabs, the document itself the first and only one, at its own address, lit when read", async () => {
@@ -1464,7 +1523,9 @@ describe("a document's page", () => {
     fetch.mockClear();
     const back = await go(document, "Sermon notes");
     expect(browserOf(back).pathKeys).toEqual(["Sermon notes"]);
-    expect(reads(fetch)).toEqual([[NOTES_API, { query: { q: "about" } }]]);
+    expect(reads(fetch)).toEqual([
+      ["/api/content", { query: { path: NOTES_PATH, q: "about" } }],
+    ]);
   });
 
   it("lays the document out in two panels: its metadata, then what is written on it", async () => {
@@ -1578,15 +1639,20 @@ describe("a document's page", () => {
     await flushPromises();
     expect(writes(page.fetch)).toEqual([
       [
-        "/api/content/index",
+        "/api/content",
         {
+          query: { path: "index" },
           method: "PATCH",
           body: { body: expect.objectContaining({ type: "root" }) },
         },
       ],
       [
-        "/api/content/index",
-        { method: "PUT", body: expect.objectContaining({ title: "Welcome" }) },
+        "/api/content",
+        {
+          query: { path: "index" },
+          method: "PUT",
+          body: expect.objectContaining({ title: "Welcome" }),
+        },
       ],
     ]);
     expect(page.wrapper.find(".page-header-title").text()).toBe("Welcome");
@@ -1603,10 +1669,13 @@ describe("a document's page", () => {
     await page.save.trigger("click");
     await flushPromises();
     expect(
-      writes(page.fetch).map(([path, request]) => [path, request?.method]),
+      writes(page.fetch).map(([, request]) => [
+        request?.query?.path,
+        request?.method,
+      ]),
     ).toEqual([
-      ["/api/content/Sermon%20notes/about-us", "PATCH"],
-      ["/api/content/Sermon%20notes/about-us", "PUT"],
+      ["Sermon%20notes/about-us", "PATCH"],
+      ["Sermon%20notes/about-us", "PUT"],
     ]);
     expect(useRouter().replace).toHaveBeenCalledWith(
       "/content/Sermon%20notes/who-we-are",
@@ -1636,7 +1705,10 @@ describe("a document's page", () => {
     await page.save.trigger("click");
     await flushPromises();
     expect(writes(page.fetch)).toEqual([
-      ["/api/content/index", expect.objectContaining({ method: "PATCH" })],
+      [
+        "/api/content",
+        expect.objectContaining({ method: "PATCH", query: { path: "index" } }),
+      ],
     ]);
   });
 

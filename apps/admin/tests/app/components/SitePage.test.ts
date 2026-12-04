@@ -13,7 +13,7 @@ import SiteEditor from "~/components/SiteEditor.vue";
 import SitePage from "~/components/SitePage.vue";
 import { useHomeEditor } from "~/composables/site/home";
 
-const ADDRESS = "/api/site/home/body";
+const ADDRESS = { site: "home" } as const;
 
 /** The home page as its content tab draws it: the tab builds the form, and hands it on. */
 const mountPage = (record = HOME_PAGE) => {
@@ -134,7 +134,7 @@ describe("SitePage", () => {
       method: "PUT",
       body: expect.objectContaining({ title: "Welcome" }),
     });
-    expect(fetch).toHaveBeenCalledWith(ADDRESS, {
+    expect(fetch).toHaveBeenCalledWith("/api/site/home/body", {
       method: "PATCH",
       body: { body: expect.objectContaining({ type: "root" }) },
     });

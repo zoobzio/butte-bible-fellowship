@@ -4,9 +4,9 @@ import { contentForm, contentRecord } from "@bbf/schema";
 import { toContentBody, toContentForm } from "@bbf/utils/vm";
 import { computed, createForm, ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
-import { endpoint } from "~/composables/content/routes";
 import { browse } from "~/constants/content";
 import { failure } from "~/utils/errors";
+import { toPathQuery } from "~/utils/folders";
 
 /**
  * An optional field once cleared: the control writes an empty string, the
@@ -79,8 +79,8 @@ export const useContentEditor = (
       const body = toContentBody(contentForm.parse(form.payload));
       if (kept === null) {
         const created = contentRecord.parse(
-          await api(endpoint(folder), {
-            method: "POST",
+          await api.content.create({
+            query: toPathQuery(folder),
             body: { kind: "document", ...body },
           }),
         );
@@ -89,7 +89,10 @@ export const useContentEditor = (
       }
       const moved = kept.slug;
       const changed = contentRecord.parse(
-        await api(endpoint([...folder, moved]), { method: "PUT", body }),
+        await api.content.update({
+          query: toPathQuery([...folder, moved]),
+          body,
+        }),
       );
       kept = changed;
       form.update(toContentForm(changed));

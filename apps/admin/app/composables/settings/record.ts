@@ -3,11 +3,10 @@ import type { AppearanceRecord } from "@bbf/schema/types";
 import { appearanceRecord } from "@bbf/schema";
 import { useAsyncData } from "#imports";
 import { useApi } from "~/composables/api";
-import { APPEARANCE } from "~/composables/settings/routes";
 import { isNotFound } from "~/utils/errors";
 
 /**
- * How the site looks over what its theme says, read from the admin's API:
+ * How the site looks over what its theme says, read from the API:
  * there is one of it, so its address names it. Nothing should its row be
  * missing.
  */
@@ -18,7 +17,7 @@ export const useAppearanceRecord = () => {
     "settings:appearance",
     async (): Promise<AppearanceRecord | null> => {
       try {
-        return appearanceRecord.parse(await api(APPEARANCE));
+        return appearanceRecord.parse(await api.settings.appearance.get());
       } catch (error) {
         if (isNotFound(error)) return null;
         throw error;

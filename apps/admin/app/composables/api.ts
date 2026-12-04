@@ -1,39 +1,40 @@
-import { tryUseNuxtApp, useLoadingIndicator, useRequestFetch } from "#imports";
+import type { Sdk } from "@bbf/sdk";
 
-export interface ApiRequest {
-  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-  // A record goes as JSON; a form, as an upload carries a file.
-  body?: Record<string, unknown> | FormData;
-  query?: Record<string, number | string>;
-}
-
-export type ApiFetch = (path: string, request?: ApiRequest) => Promise<unknown>;
+import { tryUseNuxtApp, useLoadingIndicator, usePress } from "#imports";
 
 /**
  * The shell's loading indicator, shared with the page loader, where a Nuxt
  * instance is reachable: on the client always, on the server within a
- * request. Table fetches are wired at module scope, where there is none, so
- * the indicator is resolved per call rather than as the API is built.
+ * request.
  */
 const useIndicator = () =>
   tryUseNuxtApp() ? useLoadingIndicator() : undefined;
 
-export const useApi =
-  (): ApiFetch =>
-  async (path, request = {}) => {
-    // Get the fetch per call. Table fetches are wired at module scope.
-    const fetch: unknown = useRequestFetch();
-    // Every call starts the indicator and finishes it, red on failure, so
-    // the bar runs across the top of the viewport for an API interaction as
-    // it does for a page change.
-    const indicator = useIndicator();
-    indicator?.start();
-    try {
-      const result = await (fetch as ApiFetch)(path, request);
-      indicator?.finish();
-      return result;
-    } catch (error) {
-      indicator?.finish({ error: true });
-      throw error;
-    }
-  };
+/**
+ * The church's API, as the client of `@bbf/sdk` the layer registers: in the
+ * browser it asks under the admin's own `/api`, which sends each request on,
+ * and on the server it asks the API itself, as whoever the request is from.
+ *
+ * Every request starts the indicator and finishes it, red on failure, so
+ * the bar runs across the top of the viewport for an API interaction as it
+ * does for a page change.
+ *
+ * A client is of the request it is made in. What is wired at module scope,
+ * a table's fetch or a list's views, asks for one per call.
+ */
+export const useApi = (): Sdk => {
+  const indicator = useIndicator();
+  return usePress("api", {
+    hooks: {
+      onRequest: () => {
+        indicator?.start();
+      },
+      onResponse: ({ response }) => {
+        if (response.ok) indicator?.finish();
+      },
+      onError: () => {
+        indicator?.finish({ error: true });
+      },
+    },
+  });
+};

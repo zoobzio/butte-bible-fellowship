@@ -22,6 +22,7 @@ catalog:
   "@nuxt/kit": "^4.5.2"
   "@open-apiary/h3": "0.0.8"
   "@open-apiary/kit": "0.0.8"
+  "@openapi-press/nuxt": "0.1.3"
   "@prosary/kit": "0.0.11"
   "@prosary/nuxt": "0.0.11"
   "@prosary/parse": "0.0.11"

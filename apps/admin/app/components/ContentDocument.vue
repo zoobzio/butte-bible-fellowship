@@ -2,6 +2,8 @@
 import type { ContentRecord } from "@bbf/schema/types";
 import type { OutlineEntry } from "#layers/bbf/app/types/outline";
 
+import type { BodyAddress } from "~/types/content";
+
 import { computed, ref, useHead, useNuxtApp, useRoute } from "#imports";
 
 import TableOfContents from "#layers/bbf/app/components/TableOfContents.vue";
@@ -10,7 +12,6 @@ import ContentEditor from "~/components/ContentEditor.vue";
 import ContentMenu from "~/components/ContentMenu.vue";
 import PageHeader from "~/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
-import { endpoint } from "~/composables/content/routes";
 import { useDrafts } from "~/composables/drafts";
 import { browse } from "~/constants/content";
 </script>
@@ -55,7 +56,7 @@ const tabs = computed(() => [
  * path it was read at. A slug changed moves the document, and this page
  * with it, to another.
  */
-const address = endpoint([...folder, read.slug]);
+const address: BodyAddress = { content: [...folder, read.slug] };
 
 /*
  * The record is saved and reset as a whole, from one bar at the foot of

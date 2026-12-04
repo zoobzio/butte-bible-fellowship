@@ -7,12 +7,11 @@ import { PERSON_AVATAR_TYPES, personForm, personRecord } from "@bbf/schema";
 import { toPersonBody, toPersonForm } from "@bbf/utils/vm";
 import { computed, createForm, ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
-import { ROUTE, avatar, endpoint } from "~/composables/people/routes";
 import { ROLE_OPTIONS } from "~/constants/editor";
 import { link } from "~/constants/people";
 import { toOptions } from "~/utils/editor";
 import { failure } from "~/utils/errors";
-import { toImageRequest } from "~/utils/image";
+import { toImageChange } from "~/utils/image";
 import { initials } from "~/utils/people";
 
 /**
@@ -142,16 +141,20 @@ export const usePersonEditor = (
       const payload = personForm.parse(form.payload);
       const body = toPersonBody(payload);
       if (record === null) {
-        const created = await api(ROUTE, { method: "POST", body });
+        const created = await api.people.create({ body });
         await router.push(link(personRecord.parse(created)));
         return;
       }
-      kept = personRecord.parse(
-        await api(endpoint(record.id), { method: "PUT", body }),
-      );
-      const request = toImageRequest(payload.photo, kept.photo);
-      if (request !== null) {
-        kept = personRecord.parse(await api(avatar(record.id), request));
+      kept = personRecord.parse(await api.people.update(record.id, { body }));
+      const change = toImageChange(payload.photo, kept.photo);
+      if (change !== null) {
+        kept = personRecord.parse(
+          await (change.kind === "upload"
+            ? api.people.avatar.upload(record.id, {
+                body: { file: change.file },
+              })
+            : api.people.avatar.remove(record.id)),
+        );
       }
       form.update(toPersonForm(kept));
       saved(kept);

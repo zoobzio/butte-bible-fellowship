@@ -2,6 +2,8 @@
 import type { ContentRecord } from "@bbf/schema/types";
 import type { OutlineEntry } from "#layers/bbf/app/types/outline";
 
+import type { BodyAddress } from "~/types/content";
+
 import { Editor } from "#components";
 import { computed, useId, useNuxtApp, useTemplateRef } from "#imports";
 import { useDraft } from "~/composables/drafts";
@@ -18,7 +20,7 @@ defineOptions({ name: "ContentBody" });
  */
 const { record, address } = defineProps<{
   record: Pick<ContentRecord, "body">;
-  address: string;
+  address: BodyAddress;
 }>();
 
 /*

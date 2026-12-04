@@ -145,13 +145,13 @@ describe("home page's content tab", () => {
     const page = wrapper.findComponent(SitePage);
     expect(page.props()).toMatchObject({
       record: HOME_PAGE,
-      address: "/api/site/home/body",
+      address: { site: "home" },
     });
     expect(page.props("editor").form.id).toBe("home");
     expect(wrapper.findComponent(SiteEditor).exists()).toBe(true);
-    expect(wrapper.findComponent(ContentBody).props("address")).toBe(
-      "/api/site/home/body",
-    );
+    expect(wrapper.findComponent(ContentBody).props("address")).toEqual({
+      site: "home",
+    });
     expect(
       (wrapper.find("#home-heroHeading").element as HTMLInputElement).value,
     ).toBe("Discover God’s **Love, Grace & Truth**");
@@ -186,7 +186,7 @@ describe("About Us's content tab", () => {
     const page = wrapper.findComponent(SitePage);
     expect(page.props()).toMatchObject({
       record: ABOUT_PAGE,
-      address: "/api/site/about/body",
+      address: { site: "about" },
     });
     expect(page.props("editor").form.id).toBe("about");
     expect(
@@ -215,7 +215,7 @@ describe("connect page's content tab", () => {
     const page = wrapper.findComponent(SitePage);
     expect(page.props()).toMatchObject({
       record: CONNECT_PAGE,
-      address: "/api/site/connect/body",
+      address: { site: "connect" },
     });
     expect(page.props("editor").form.id).toBe("connect");
     expect(
@@ -224,9 +224,9 @@ describe("connect page's content tab", () => {
     expect(
       (wrapper.find("#connect-hours").element as HTMLTextAreaElement).value,
     ).toBe("Tuesday–Thursday: 9am–4pm\nFriday: 9am–noon");
-    expect(wrapper.findComponent(ContentBody).props("address")).toBe(
-      "/api/site/connect/body",
-    );
+    expect(wrapper.findComponent(ContentBody).props("address")).toEqual({
+      site: "connect",
+    });
     expect(wrapper.find(".image-field").exists()).toBe(false);
   });
 

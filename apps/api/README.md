@@ -71,4 +71,13 @@ holds it.
 
 Ahead of the router of open-apiary are the routes the server adds: the
 sign-in, the limit of the size of each endpoint tagged `upload`, and, in development with no Blob
-store, the pictures kept in `.data`, at `/avatars`.
+store, the pictures kept in `.data`, at `/api/avatars`.
+
+## Behind the admin
+
+The admin holds no routes of its own: it sends its `/api` on here, sign-in
+and all, so the browser only ever asks the admin's origin and the session
+cookie is the admin's own. Two things follow for this server, both set by
+`PUBLIC_ORIGIN`, the admin's origin: the redirect URI Google sends the
+browser back to is the admin's `/api/auth/callback`, and a picture kept on
+this machine is read at the admin's `/api/avatars`.

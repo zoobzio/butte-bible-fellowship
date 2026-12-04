@@ -73,11 +73,11 @@ Vercel Blob, and a server with no Blob store registers a store of its own
 in its place. `YoutubeContract` is filled with the church's channel, read
 with no key.
 
-## What differs from the routes the Nuxt apps serve
+## What differs from the routes a Nuxt app serves
 
-The handlers of `apps/admin/server` and `apps/web/server` were written for
-Nitro, and open-apiary is stricter in three places. A client of the API
-follows these:
+The handlers of `apps/web/server`, and those the admin had before it took
+to this API, were written for Nitro, and open-apiary is stricter in three
+places. A client of the API follows these:
 
 - **An error is a problem details object**, as RFC 9457 defines it:
   `{ type, title, status, detail, code }`, as `application/problem+json`.

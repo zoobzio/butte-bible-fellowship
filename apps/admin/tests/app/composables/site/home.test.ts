@@ -157,7 +157,7 @@ describe("useHomeEditor", () => {
     vi.stubGlobal(
       "$fetch",
       vi.fn(async () => {
-        throw {};
+        throw { status: 500 };
       }),
     );
     const editor = useHomeEditor(HOME_PAGE);

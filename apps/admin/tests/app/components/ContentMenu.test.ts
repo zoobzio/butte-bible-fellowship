@@ -56,7 +56,8 @@ describe("ContentMenu", () => {
     expect(confirm).toHaveBeenCalledWith(
       "Delete About Us? This cannot be undone.",
     );
-    expect(fetch).toHaveBeenCalledWith("/api/content/Sermon%20notes/about-us", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "Sermon%20notes/about-us" },
       method: "DELETE",
     });
     expect(useRouter().push).toHaveBeenCalledWith("/content/Sermon%20notes");

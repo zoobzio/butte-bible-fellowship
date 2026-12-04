@@ -19,7 +19,14 @@ export default defineNuxtConfig({
 - `@untheme/nuxt`, over the [`@bbf/theme`](../../packages/theme) preset.
 - `@bezoar/nuxt`, over the [`@bbf/database`](../../packages/database) build,
   on a Postgres in the process in development. The app names the role its
-  connection runs as in `bezoar.role`.
+  connection runs as in `bezoar.role`; an app with no database of its own,
+  as the admin is, sets `bezoar: false`.
+- `@openapi-press/nuxt`, over [`@bbf/sdk`](../../packages/sdk): the church's
+  API as `usePress("api")`, typed from its OpenAPI document. The browser
+  asks under the app's own `/api`, which the module sends on to the API;
+  the server asks the API itself, with the cookie of the request.
+  `NUXT_PRESS_CLIENTS_API_HOST` names where the API is, with the path it
+  mounts at: `http://localhost:3002/api` unless set.
 - `@prosary/nuxt`, over the [`@bbf/prose`](../../packages/prose) build: `$t`
   on every app, in the reader's language, which the module picks from their
   cookie, else their browser's languages. The web's pages are served along

@@ -2,9 +2,9 @@ import type { ContentRecord } from "@bbf/schema/types";
 
 import { ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
-import { endpoint } from "~/composables/content/routes";
 import { browse } from "~/constants/content";
 import { failure } from "~/utils/errors";
+import { toPathQuery } from "~/utils/folders";
 
 /**
  * The deletion of a document, from its page's menu: asked by title first,
@@ -30,7 +30,9 @@ export const useContentRemoval = (
     error.value = null;
     removing.value = true;
     try {
-      await api(endpoint([...folder, record.slug]), { method: "DELETE" });
+      await api.content.remove({
+        query: toPathQuery([...folder, record.slug]),
+      });
       await router.push(browse(folder));
     } catch (caught) {
       error.value = failure(caught) ?? $t.admin.editor.failed();

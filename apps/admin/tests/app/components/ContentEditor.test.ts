@@ -86,6 +86,7 @@ describe("ContentEditor", () => {
     await wrapper.find("form").trigger("submit");
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
     expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: {},
       method: "POST",
       body: {
         kind: "document",
@@ -113,7 +114,8 @@ describe("ContentEditor", () => {
         "/content/Sermon%20notes/about-us",
       ),
     );
-    expect(fetch).toHaveBeenCalledWith("/api/content/Sermon%20notes", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "Sermon%20notes" },
       method: "POST",
       body: { kind: "document", slug: "about-us", title: "About Us" },
     });
@@ -128,7 +130,8 @@ describe("ContentEditor", () => {
     await wrapper.find("form").trigger("submit");
     await vi.waitFor(() => expect(wrapper.emitted("saved")).toBeTruthy());
     expect(wrapper.emitted("saved")).toEqual([[changed]]);
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PUT",
       body: expect.objectContaining({ title: "Welcome", slug: "index" }),
     });
@@ -186,7 +189,8 @@ describe("ContentEditor", () => {
     expect(drafts.dirty.value).toBe(true);
     expect(drafts.open.value).toBe(true);
     await drafts.save();
-    expect(fetch).toHaveBeenCalledWith("/api/content/Sermon%20notes/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "Sermon%20notes/index" },
       method: "PUT",
       body: expect.objectContaining({ title: "Welcome" }),
     });

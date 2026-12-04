@@ -1,20 +1,22 @@
 import type { FormOptions } from "#imports";
 import type { ZodType } from "zod";
 
+import type { Api } from "~/types/api";
 import type { Metadata, PictureLabels } from "~/types/editor";
 
 import { computed, createForm, ref, useNuxtApp } from "#imports";
 import { useApi } from "~/composables/api";
 import { failure } from "~/utils/errors";
-import { toImageRequest } from "~/utils/image";
+import { toImageChange } from "~/utils/image";
 
 /**
  * What tells one page's metadata from another's: the form's id, fields
- * and schema; where the metadata is written, and the schema of the record
- * that answers; and the record as the form holds it, and the form as the
- * body the API takes. A page with a picture among its fields says so with
- * `picture`: where the picture is written, on its own; the picture as the
- * form holds it and as the record keeps it; and what its control says.
+ * and schema; `write`, which writes the metadata to the API, the form as
+ * the body its endpoint takes, and the schema of the record that answers;
+ * and the record as the form holds it. A page with a picture among its
+ * fields says so with `picture`: `upload` and `remove`, which write the
+ * picture, on its own; the picture as the form holds it and as the record
+ * keeps it; and what its control says.
  * `saved` is handed the record each save keeps, for a page that holds it.
  */
 export interface SiteForm<Form, Saved> extends Pick<
@@ -22,12 +24,12 @@ export interface SiteForm<Form, Saved> extends Pick<
   "fields" | "schema" | "middleware"
 > {
   id: string;
-  endpoint: string;
+  write: (api: Api, form: Form) => Promise<unknown>;
   record: ZodType<Saved>;
   toForm: (record: Saved) => NonNullable<FormOptions<Form>["defaults"]>;
-  toBody: (form: Form) => Record<string, unknown>;
   picture?: {
-    endpoint: string;
+    upload: (api: Api, file: File) => Promise<unknown>;
+    remove: (api: Api) => Promise<unknown>;
     held: (form: Form) => File | string | undefined;
     kept: (record: Saved) => string | undefined;
     labels: PictureLabels;
@@ -64,10 +66,9 @@ export const useSiteEditor = <Form, Saved>(
   record: Saved,
   {
     id,
-    endpoint,
+    write,
     record: schema,
     toForm,
-    toBody,
     picture,
     saved,
     ...options
@@ -83,15 +84,15 @@ export const useSiteEditor = <Form, Saved>(
     ...options,
     submit: async (form) => {
       const payload = options.schema.parse(form.payload);
-      const body = toBody(payload);
-      kept = schema.parse(await api(endpoint, { method: "PUT", body }));
+      kept = schema.parse(await write(api, payload));
       if (picture !== undefined) {
-        const request = toImageRequest(
-          picture.held(payload),
-          picture.kept(kept),
-        );
-        if (request !== null) {
-          kept = schema.parse(await api(picture.endpoint, request));
+        const change = toImageChange(picture.held(payload), picture.kept(kept));
+        if (change !== null) {
+          kept = schema.parse(
+            await (change.kind === "upload"
+              ? picture.upload(api, change.file)
+              : picture.remove(api)),
+          );
         }
       }
       form.update(toForm(kept));

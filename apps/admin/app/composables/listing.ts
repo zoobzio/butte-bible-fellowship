@@ -2,6 +2,7 @@ import type { ZodType } from "zod";
 
 import type {
   Listing,
+  ListingRead,
   TableFetch,
   TableRefresh,
   TableRecord,
@@ -12,14 +13,17 @@ import { useRequest } from "#imports";
 import { useApi } from "~/composables/api";
 import { answered, toFetchResult, toListingQuery } from "~/utils/listing";
 
+/**
+ * The fetch of a table, over the endpoint of the API that lists its
+ * records. A table is wired at module scope, so the client is asked for as
+ * each fetch is made.
+ */
 export const useListingFetch = <T extends TableRecord>(
-  path: string,
+  read: ListingRead,
   schema: ZodType<Listing<T>>,
 ) => {
-  const api = useApi();
-
   const fetch: TableFetch<T> = async (params) => {
-    const data = await api(path, { query: toListingQuery(params) });
+    const data = await read(useApi(), toListingQuery(params));
     return toFetchResult(schema.parse(data));
   };
 
@@ -27,22 +31,18 @@ export const useListingFetch = <T extends TableRecord>(
 };
 
 /**
- * The poll of a table's sync, over the same route as its fetch: the page
+ * The poll of a table's sync, over the same endpoint as its fetch: the page
  * the table shows, asked for with the mark it was last read at. The API
- * answers nothing where the list still stands, and the page as it now is,
+ * answers null where the list still stands, and the page as it now is,
  * with the mark to ask with next, where anything was added, changed or
  * removed.
  */
 export const useListingRefresh = <T extends TableRecord>(
-  path: string,
+  read: ListingRead,
   schema: ZodType<Listing<T>>,
 ) => {
-  const api = useApi();
-
   const refresh: TableRefresh<T> = async ({ since, ...params }) => {
-    const data = await api(path, {
-      query: { ...toListingQuery(params), since },
-    });
+    const data = await read(useApi(), { ...toListingQuery(params), since });
     return answered(data) ? toFetchResult(schema.parse(data)) : null;
   };
 

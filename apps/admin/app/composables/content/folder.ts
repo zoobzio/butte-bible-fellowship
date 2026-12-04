@@ -5,8 +5,8 @@ import type { BrowserFolder } from "~/types/content";
 import { folderBody } from "@bbf/schema";
 import { createForm, ref, useNuxtApp } from "#imports";
 import { useApi } from "~/composables/api";
-import { endpoint } from "~/composables/content/routes";
 import { failure } from "~/utils/errors";
+import { toPathQuery } from "~/utils/folders";
 
 /**
  * The form of one folder, which is its name: a new folder, made inside
@@ -38,11 +38,14 @@ export const useFolderEditor = (
     submit: async (form) => {
       const body = folderBody.parse(form.payload);
       await (folder === null
-        ? api(endpoint(parent), {
-            method: "POST",
+        ? api.content.create({
+            query: toPathQuery(parent),
             body: { kind: "folder", ...body },
           })
-        : api(endpoint([...parent, folder.key]), { method: "PUT", body }));
+        : api.content.update({
+            query: toPathQuery([...parent, folder.key]),
+            body,
+          }));
       saved();
     },
   });

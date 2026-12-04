@@ -2,7 +2,7 @@ import type { PersonRecord } from "@bbf/schema/types";
 
 import { ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
-import { BACK, endpoint } from "~/composables/people/routes";
+import { BACK } from "~/composables/people/routes";
 import { failure } from "~/utils/errors";
 
 /**
@@ -26,7 +26,7 @@ export const usePersonRemoval = (record: PersonRecord) => {
     error.value = null;
     removing.value = true;
     try {
-      await api(endpoint(record.id), { method: "DELETE" });
+      await api.people.remove(record.id);
       await router.push(BACK);
     } catch (caught) {
       error.value = failure(caught) ?? $t.admin.editor.failed();

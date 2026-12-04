@@ -5,7 +5,6 @@ import { fromHtml, toHtml } from "@bbf/utils/vm";
 import { html } from "@zoobzio/editor";
 import { computed, createEditor, ref, useNuxtApp } from "#imports";
 import { useApi } from "~/composables/api";
-import { body as address } from "~/composables/events/routes";
 import { failure } from "~/utils/errors";
 import { Outline, outline as toOutline } from "~/utils/outline";
 
@@ -72,7 +71,7 @@ export const useEventBody = (record: EventRecord) => {
       const body = eventArticle.parse({
         body: editor.empty ? undefined : fromHtml(editor.document),
       });
-      const answer = await api(address(record.id), { method: "PATCH", body });
+      const answer = await api.events.writeBody(record.id, { body });
       saved = written(eventRecord.parse(answer));
       close();
     } catch (caught) {

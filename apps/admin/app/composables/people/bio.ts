@@ -5,7 +5,6 @@ import { fromHtml, toHtml } from "@bbf/utils/vm";
 import { html } from "@zoobzio/editor";
 import { computed, createEditor, ref, useNuxtApp } from "#imports";
 import { useApi } from "~/composables/api";
-import { bio } from "~/composables/people/routes";
 import { failure } from "~/utils/errors";
 import { Outline, outline as toOutline } from "~/utils/outline";
 
@@ -72,7 +71,7 @@ export const usePersonBio = (record: PersonRecord) => {
       const body = personBio.parse({
         bio: editor.empty ? undefined : fromHtml(editor.document),
       });
-      const answer = await api(bio(record.id), { method: "PATCH", body });
+      const answer = await api.people.writeBio(record.id, { body });
       saved = written(personRecord.parse(answer));
       close();
     } catch (caught) {

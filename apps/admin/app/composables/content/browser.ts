@@ -1,5 +1,6 @@
 import type { ContentRecord, ContentResource } from "@bbf/schema/types";
 
+import type { Api, QueryOf } from "~/types/api";
 import type { BrowserFetch, BrowserRefresh } from "~/types/content";
 
 import { contentResource } from "@bbf/schema";
@@ -11,7 +12,6 @@ import {
   useRoute,
 } from "#imports";
 import { useApi } from "~/composables/api";
-import { endpoint } from "~/composables/content/routes";
 import { useContentRequests } from "~/composables/content/tasks";
 import { CONTENT_BROWSER, browse } from "~/constants/content";
 import { isNotFound } from "~/utils/errors";
@@ -22,44 +22,56 @@ import {
   toCrumbs,
   toListing,
   toPath,
+  toPathQuery,
 } from "~/utils/folders";
 
 /**
- * What the open folder holds, over the admin's API: the folders inside it
- * and the documents filed in it, asked for in one request, of the folder's
- * own path.
+ * What a path of the content names, asked of the API in one request, of the
+ * path and of what the folder it may name is searched and sorted by.
  */
-export const useFolderFetch = (): BrowserFetch<ContentRecord> => {
-  const api = useApi();
+const read = (
+  api: Api,
+  path: readonly string[],
+  query: Record<string, number | string>,
+) =>
+  api.content.get({
+    query: { ...query, ...toPathQuery(path) } as QueryOf<"getContent">,
+  });
 
-  return async ({ path, ...search }) => {
+/**
+ * What the open folder holds, over the API: the folders inside it and the
+ * documents filed in it, asked for in one request, of the folder's own
+ * path. The browser is wired at module scope, so the client is asked for
+ * as each fetch is made.
+ */
+export const useFolderFetch =
+  (): BrowserFetch<ContentRecord> =>
+  async ({ path, ...search }) => {
     const resource = contentResource.parse(
-      await api(endpoint(path), { query: toContentQuery(search) }),
+      await read(useApi(), path, toContentQuery(search)),
     );
     return toListing(resource, path);
   };
-};
 
 /**
  * The poll of the browser's sync, over the same request as its fetch: the
  * open folder, asked for with the mark it was last read at. The API
- * answers nothing where the content still stands, and the folder as it now
+ * answers null where the content still stands, and the folder as it now
  * is, with the mark to ask with next, where anything was added, changed or
  * removed.
  */
-export const useFolderRefresh = (): BrowserRefresh<ContentRecord> => {
-  const api = useApi();
-
-  return async ({ path, since, ...search }) => {
-    const data = await api(endpoint(path), {
-      query: { ...toContentQuery(search), since },
+export const useFolderRefresh =
+  (): BrowserRefresh<ContentRecord> =>
+  async ({ path, since, ...search }) => {
+    const data = await read(useApi(), path, {
+      ...toContentQuery(search),
+      since,
     });
     return answered(data) ? toListing(contentResource.parse(data), path) : null;
   };
-};
 
 /**
- * The content browser: the config of the constants over the admin's API. A
+ * The content browser: the config of the constants over the API. A
  * document's edit is the way to its page, under the folder that is open.
  * Its move, and a folder's rename, move and delete, are left as requests
  * for the content page to carry out, each of a move with the path of what
@@ -141,7 +153,7 @@ export const useContentBrowser = createBrowser<ContentRecord>("content", {
 export const useContentPath = (): string[] => toPath(useRoute().params.path);
 
 /**
- * What the page's address names, asked of the admin's API in one request:
+ * What the page's address names, asked of the API in one request:
  * a folder with what it holds, a document, or nothing where the path names
  * neither. The address is all that is read to ask: its path is the
  * request's, and the trail over a folder is that path's own names, so
@@ -177,7 +189,7 @@ export const useContentRequest = (
       });
       let resource: ContentResource;
       try {
-        resource = contentResource.parse(await api(endpoint(path), { query }));
+        resource = contentResource.parse(await read(api, path, query));
       } catch (caught) {
         if (isNotFound(caught)) return null;
         throw caught;

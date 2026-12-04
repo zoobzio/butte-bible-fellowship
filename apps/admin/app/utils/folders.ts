@@ -98,6 +98,16 @@ export const toListing = (
  * search is the open folder's alone: it reaches into none of the folders
  * inside it.
  */
+/**
+ * A path of the content as the API is asked for it, the `path` of the
+ * query: its steps between slashes, each encoded as part of a URL. The top,
+ * the path of no steps, is left out.
+ */
+export const toPathQuery = (path: readonly string[]): { path?: string } =>
+  path.length === 0
+    ? {}
+    : { path: path.map((step) => encodeURIComponent(step)).join("/") };
+
 export const toContentQuery = (
   params: Omit<BrowserFetchParams, "path">,
 ): Record<string, number | string> => ({

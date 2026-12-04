@@ -26,7 +26,6 @@ import {
   ref,
   useNuxtApp,
 } from "#imports";
-import { APPEARANCE } from "~/composables/settings/routes";
 import { useSiteEditor } from "~/composables/site/editor";
 
 type Fields = FormOptions<AppearanceForm>["fields"];
@@ -143,11 +142,12 @@ export const useAppearanceEditor = (
     id: `appearance-${section}`,
     fields: fields(),
     schema: appearanceForm,
-    endpoint: APPEARANCE,
+    write: (api, form) =>
+      api.settings.appearance.update({
+        body: toAppearanceBody({ ...toAppearanceForm(latest()), ...own(form) }),
+      }),
     record: appearanceRecord,
     toForm: toAppearanceForm,
-    toBody: (form) =>
-      toAppearanceBody({ ...toAppearanceForm(latest()), ...own(form) }),
     saved,
   });
 

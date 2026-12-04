@@ -4,7 +4,6 @@ import { HOME_IMAGE_TYPES, homeForm, homeRecord } from "@bbf/schema";
 import { toHomeBody, toHomeForm } from "@bbf/utils/vm";
 import { useNuxtApp } from "#imports";
 import { blank, useSiteEditor } from "~/composables/site/editor";
-import { HOME, image } from "~/composables/site/routes";
 
 /**
  * The form of the home page's metadata: what the browser and search
@@ -67,12 +66,12 @@ export const useHomeEditor = (record: HomeRecord) => {
     ],
     schema: homeForm,
     middleware: { description: blank },
-    endpoint: HOME,
+    write: (api, form) => api.site.home.update({ body: toHomeBody(form) }),
     record: homeRecord,
     toForm: toHomeForm,
-    toBody: toHomeBody,
     picture: {
-      endpoint: image(HOME),
+      upload: (api, file) => api.site.home.image.upload({ body: { file } }),
+      remove: (api) => api.site.home.image.remove(),
       held: (form) => form.heroImage,
       kept: (saved) => saved.heroImage,
       labels: {

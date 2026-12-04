@@ -8,7 +8,7 @@ import { SERMON_VIEWS } from "~/constants/sermons";
 /**
  * The saved views of the sermons timeline: the one the admin starts
  * with, and beside it the ones whoever is signed in has saved, kept by
- * the admin's API. A view is the timeline's search, and not how far down
+ * the API. A view is the timeline's search, and not how far down
  * it was read: one picked is put in place from the latest preached. Each
  * is read through the schema the API checks a save against, so one saved
  * before the sermons' filters changed is set aside, not applied. Called

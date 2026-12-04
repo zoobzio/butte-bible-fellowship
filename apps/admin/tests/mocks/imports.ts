@@ -97,12 +97,7 @@ export const onBeforeRouteLeave = (guard: RouteGuard) => {
 
 export const navigateTo = vi.fn(async () => {});
 
-export const useRequestFetch =
-  () =>
-  (...args: unknown[]) =>
-    (
-      globalThis as unknown as { $fetch: (...args: unknown[]) => unknown }
-    ).$fetch(...args);
+export { usePress } from "#test/mocks/press";
 
 export const useLazyAsyncData = <T>(
   _key: string,
@@ -139,7 +134,8 @@ const indicator = {
 };
 
 // Whether a Nuxt instance is reachable: in setup, on the client, within a
-// request on the server. Off, the API runs without the indicator.
+// request on the server. Off, a client of the API is made without the
+// indicator.
 let instance = true;
 
 export const setNuxtInstance = (reachable: boolean) => {

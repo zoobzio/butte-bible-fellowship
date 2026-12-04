@@ -121,7 +121,7 @@ describe("an upload", () => {
     });
     expect(saved.status).toBe(200);
     const { photo } = (await saved.json()) as { photo: string };
-    expect(photo).toMatch(/^http:\/\/api\.test\/avatars\/1-[\w-]+\.png$/);
+    expect(photo).toMatch(/^http:\/\/api\.test\/api\/avatars\/1-[\w-]+\.png$/);
 
     const read = await fetch(new URL(photo).pathname);
     expect(read.headers.get("content-type")).toBe("image/png");

@@ -2,7 +2,7 @@ import type { EventRecord } from "@bbf/schema/types";
 
 import { ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
-import { BACK, endpoint } from "~/composables/events/routes";
+import { BACK } from "~/composables/events/routes";
 import { failure } from "~/utils/errors";
 
 /**
@@ -26,7 +26,7 @@ export const useEventRemoval = (record: EventRecord) => {
     error.value = null;
     removing.value = true;
     try {
-      await api(endpoint(record.id), { method: "DELETE" });
+      await api.events.remove(record.id);
       await router.push(BACK);
     } catch (caught) {
       error.value = failure(caught) ?? $t.admin.editor.failed();

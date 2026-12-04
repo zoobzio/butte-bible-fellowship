@@ -6,7 +6,7 @@ import { PERSON } from "#test/support/records";
 import { useRecord } from "~/composables/records";
 
 const usePeople = () =>
-  useRecord("people", (id) => `/api/people/${id}`, personRecord);
+  useRecord("people", (api, id) => api.people.get(id), personRecord);
 
 describe("useRecord", () => {
   it("resolves the record the route names, by id", async () => {

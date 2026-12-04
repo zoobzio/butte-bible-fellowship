@@ -4,7 +4,6 @@ import { createError, definePageMeta, useNuxtApp } from "#imports";
 import SitePage from "~/components/SitePage.vue";
 import { useConnectEditor } from "~/composables/site/connect";
 import { useConnectRecord } from "~/composables/site/record";
-import { CONNECT, body } from "~/composables/site/routes";
 </script>
 
 <script setup lang="ts">
@@ -30,6 +29,6 @@ const editor = useConnectEditor(record.value);
     v-if="record"
     :editor="editor"
     :record="record"
-    :address="body(CONNECT)"
+    :address="{ site: 'connect' }"
   />
 </template>

@@ -7,12 +7,11 @@ import { EVENT_IMAGE_TYPES, eventForm, eventRecord } from "@bbf/schema";
 import { toEventBody, toEventForm } from "@bbf/utils/vm";
 import { computed, createForm, ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
-import { ROUTE, endpoint, image } from "~/composables/events/routes";
 import { WEEK_OPTIONS } from "~/constants/editor";
 import { link } from "~/constants/events";
 import { toOptions } from "~/utils/editor";
 import { failure } from "~/utils/errors";
-import { toImageRequest } from "~/utils/image";
+import { toImageChange } from "~/utils/image";
 
 /**
  * An optional field once cleared: the control writes an empty string, the
@@ -143,16 +142,20 @@ export const useEventEditor = (
       const payload = eventForm.parse(form.payload);
       const body = toEventBody(payload);
       if (record === null) {
-        const created = await api(ROUTE, { method: "POST", body });
+        const created = await api.events.create({ body });
         await router.push(link(eventRecord.parse(created)));
         return;
       }
-      kept = eventRecord.parse(
-        await api(endpoint(record.id), { method: "PUT", body }),
-      );
-      const request = toImageRequest(payload.image, kept.image);
-      if (request !== null) {
-        kept = eventRecord.parse(await api(image(record.id), request));
+      kept = eventRecord.parse(await api.events.update(record.id, { body }));
+      const change = toImageChange(payload.image, kept.image);
+      if (change !== null) {
+        kept = eventRecord.parse(
+          await (change.kind === "upload"
+            ? api.events.image.upload(record.id, {
+                body: { file: change.file },
+              })
+            : api.events.image.remove(record.id)),
+        );
       }
       form.update(toEventForm(kept));
       saved(kept);

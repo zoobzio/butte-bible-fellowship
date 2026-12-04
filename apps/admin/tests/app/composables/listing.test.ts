@@ -1,6 +1,9 @@
 import { personListing } from "@bbf/schema";
 import { describe, expect, it, vi } from "vitest";
 
+import type { QueryOf } from "~/types/api";
+import type { ListingRead } from "~/types/listing";
+
 import { createTable } from "#imports";
 import { PERSON } from "#test/support/records";
 import { withSetup } from "@bbf/nuxt/testing/mount";
@@ -10,6 +13,9 @@ import {
   useTableRequest,
 } from "~/composables/listing";
 import { PEOPLE_TABLE } from "~/constants/people";
+
+const list: ListingRead = (api, query) =>
+  api.people.list({ query: query as QueryOf<"getPeople"> });
 
 const PARAMS = {
   pagination: { pageIndex: 1, pageSize: 10 },
@@ -22,7 +28,7 @@ describe("useListingFetch", () => {
   it("fetches the page the table asks for, and hands back its rows and their count", async () => {
     const fetch = vi.fn(async () => ({ items: [PERSON], total: 42 }));
     vi.stubGlobal("$fetch", fetch);
-    const result = await useListingFetch("/api/people", personListing)(PARAMS);
+    const result = await useListingFetch(list, personListing)(PARAMS);
     expect(fetch).toHaveBeenCalledWith("/api/people", {
       query: { page: 2, size: 10 },
     });
@@ -34,9 +40,11 @@ describe("useListingFetch", () => {
       "$fetch",
       vi.fn(async () => ({ items: [PERSON], total: 42, since: "7" })),
     );
-    expect(await useListingFetch("/api/people", personListing)(PARAMS)).toEqual(
-      { data: [PERSON], rowCount: 42, since: "7" },
-    );
+    expect(await useListingFetch(list, personListing)(PARAMS)).toEqual({
+      data: [PERSON],
+      rowCount: 42,
+      since: "7",
+    });
   });
 
   it("refuses an answer that is not the listing", async () => {
@@ -45,20 +53,20 @@ describe("useListingFetch", () => {
       vi.fn(async () => ({ items: [{ name: "x" }], total: 1 })),
     );
     await expect(
-      useListingFetch("/api/people", personListing)(PARAMS),
+      useListingFetch(list, personListing)(PARAMS),
     ).rejects.toThrow();
   });
 });
 
 describe("useListingRefresh", () => {
   const poll = () =>
-    useListingRefresh("/api/people", personListing)(
+    useListingRefresh(list, personListing)(
       { ...PARAMS, since: "7" },
       undefined as never,
     );
 
-  it("asks for the page the table shows with the mark it was last read at, and hands back nothing where the API answers nothing", async () => {
-    const fetch = vi.fn(async () => undefined);
+  it("asks for the page the table shows with the mark it was last read at, and hands back nothing where the API answers null", async () => {
+    const fetch = vi.fn(async () => null);
     vi.stubGlobal("$fetch", fetch);
     expect(await poll()).toBe(null);
     expect(fetch).toHaveBeenCalledWith("/api/people", {

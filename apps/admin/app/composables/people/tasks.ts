@@ -6,7 +6,6 @@ import type { PeopleTasks } from "~/types/people";
 
 import { ref, useNuxtApp, useState, watch } from "#imports";
 import { useApi } from "~/composables/api";
-import { endpoint } from "~/composables/people/routes";
 import { failure, isNotFound } from "~/utils/errors";
 
 /**
@@ -42,7 +41,7 @@ export const usePeopleTasks = (table: TableService<PersonRecord>) => {
     busy.value = true;
     try {
       const results = await Promise.allSettled(
-        ids.map((id) => api(endpoint(Number(id)), { method: "DELETE" })),
+        ids.map((id) => api.people.remove(Number(id))),
       );
       const failed = results.flatMap((result, index) =>
         result.status === "rejected" && !isNotFound(result.reason)

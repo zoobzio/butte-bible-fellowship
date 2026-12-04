@@ -12,8 +12,12 @@ import {
   setResponseHeader,
 } from "h3";
 
-/** Where the pictures kept on this machine are read from. */
-export const PICTURES_ROUTE = "/avatars";
+/**
+ * Where the pictures kept on this machine are read from: under the path
+ * the API mounts at, so an app that sends its `/api` on here serves them
+ * under its own origin with nothing more to send on.
+ */
+export const PICTURES_ROUTE = "/api/avatars";
 
 /**
  * The kind of image each extension a picture is kept under names: the
@@ -35,7 +39,7 @@ const extension = (file: File): string =>
 /**
  * A directory of this machine, as development keeps the pictures when
  * there is no Blob store to write to: read back from this server, at
- * `/avatars`, under the origin given. A person's photo is named by their
+ * `/api/avatars`, under the origin given. A person's photo is named by their
  * id, and another kind of record's by its folder first.
  *
  * @param directory - Where the files are kept.

@@ -69,6 +69,7 @@ describe("useContentEditor", () => {
     editor.form.set("description", "");
     await editor.form.submit();
     expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: {},
       method: "POST",
       body: { kind: "document", ...BARE, description: undefined },
     });
@@ -87,7 +88,8 @@ describe("useContentEditor", () => {
     editor.form.set("title", "About Us");
     editor.form.set("slug", "about-us");
     await editor.form.submit();
-    expect(fetch).toHaveBeenCalledWith("/api/content/Sermon%20notes/Romans", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "Sermon%20notes/Romans" },
       method: "POST",
       body: { kind: "document", ...BARE, description: undefined },
     });
@@ -104,7 +106,8 @@ describe("useContentEditor", () => {
     const editor = useContentEditor(HOME, saved);
     editor.form.set("title", "Welcome");
     await editor.form.submit();
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PUT",
       body: { ...FILLED, title: "Welcome" },
     });
@@ -121,7 +124,8 @@ describe("useContentEditor", () => {
     const editor = useContentEditor(HOME, undefined, ["Sermon notes"]);
     editor.form.set("title", "Welcome");
     await editor.form.submit();
-    expect(fetch).toHaveBeenCalledWith("/api/content/Sermon%20notes/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "Sermon%20notes/index" },
       method: "PUT",
       body: { ...FILLED, title: "Welcome" },
     });
@@ -136,7 +140,8 @@ describe("useContentEditor", () => {
     const editor = useContentEditor(HOME, saved, ["Sermon notes"]);
     editor.form.set("slug", "welcome");
     await editor.form.submit();
-    expect(fetch).toHaveBeenCalledWith("/api/content/Sermon%20notes/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "Sermon%20notes/index" },
       method: "PUT",
       body: { ...FILLED, slug: "welcome" },
     });
@@ -148,10 +153,11 @@ describe("useContentEditor", () => {
 
     editor.form.set("title", "Welcome");
     await editor.form.submit();
-    expect(fetch).toHaveBeenLastCalledWith(
-      "/api/content/Sermon%20notes/welcome",
-      { method: "PUT", body: { ...FILLED, slug: "welcome", title: "Welcome" } },
-    );
+    expect(fetch).toHaveBeenLastCalledWith("/api/content", {
+      query: { path: "Sermon%20notes/welcome" },
+      method: "PUT",
+      body: { ...FILLED, slug: "welcome", title: "Welcome" },
+    });
   });
 
   it("writes no description once the field is cleared", async () => {
@@ -161,7 +167,8 @@ describe("useContentEditor", () => {
     editor.form.set("description", " ");
     expect(editor.form.payload.description).toBeUndefined();
     await editor.form.submit();
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PUT",
       body: { ...FILLED, description: undefined },
     });
@@ -229,7 +236,8 @@ describe("useContentEditor", () => {
     const editor = useContentEditor(HOME, saved);
     editor.form.set("title", "Welcome");
     await editor.save();
-    expect(fetch).toHaveBeenCalledWith("/api/content/index", {
+    expect(fetch).toHaveBeenCalledWith("/api/content", {
+      query: { path: "index" },
       method: "PUT",
       body: expect.objectContaining({ title: "Welcome" }),
     });

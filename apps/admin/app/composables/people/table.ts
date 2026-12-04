@@ -1,14 +1,16 @@
 import type { PersonRecord } from "@bbf/schema/types";
 
+import type { QueryOf } from "~/types/api";
+import type { ListingRead } from "~/types/listing";
+
 import { personListing } from "@bbf/schema";
 import { createTable, navigateTo } from "#imports";
 import { useListingFetch, useListingRefresh } from "~/composables/listing";
-import { ROUTE } from "~/composables/people/routes";
 import { usePeopleRequests } from "~/composables/people/tasks";
 import { PEOPLE_TABLE, link } from "~/constants/people";
 
 /**
- * The people table: the config of the constants over the admin's API, each
+ * The people table: the config of the constants over the API, each
  * row's edit the way to the person's editor. The rows select, and the
  * removal of the ones selected is left as a request for the people page to
  * carry out. The layer's factory names the columns, the actions and the
@@ -19,10 +21,14 @@ import { PEOPLE_TABLE, link } from "~/constants/people";
  * read at, and the API answers only where the people have changed since,
  * with the page as it now stands, which lands without the table loading.
  */
+/** The people as the API lists them, a page at a time. */
+const list: ListingRead = (api, query) =>
+  api.people.list({ query: query as QueryOf<"getPeople"> });
+
 export const usePeopleTable = createTable<PersonRecord>("people", {
   ...PEOPLE_TABLE,
-  fetch: useListingFetch(ROUTE, personListing),
-  refresh: useListingRefresh(ROUTE, personListing),
+  fetch: useListingFetch(list, personListing),
+  refresh: useListingRefresh(list, personListing),
   actions: {
     edit: {
       label: "admin.editor.edit",

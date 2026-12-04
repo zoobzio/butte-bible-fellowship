@@ -2,6 +2,7 @@
 import type { ContentRecord } from "@bbf/schema/types";
 import type { OutlineEntry } from "#layers/bbf/app/types/outline";
 
+import type { BodyAddress } from "~/types/content";
 import type { Metadata } from "~/types/editor";
 
 import { ref } from "#imports";
@@ -25,7 +26,7 @@ defineOptions({ name: "SitePage" });
 const { editor, record, address } = defineProps<{
   editor: Metadata<T>;
   record: Pick<ContentRecord, "body">;
-  address: string;
+  address: BodyAddress;
 }>();
 
 /*

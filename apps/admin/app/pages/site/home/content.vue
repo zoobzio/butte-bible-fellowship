@@ -4,7 +4,6 @@ import { createError, definePageMeta, useNuxtApp } from "#imports";
 import SitePage from "~/components/SitePage.vue";
 import { useHomeEditor } from "~/composables/site/home";
 import { useHomeRecord } from "~/composables/site/record";
-import { HOME, body } from "~/composables/site/routes";
 </script>
 
 <script setup lang="ts">
@@ -30,6 +29,6 @@ const editor = useHomeEditor(record.value);
     v-if="record"
     :editor="editor"
     :record="record"
-    :address="body(HOME)"
+    :address="{ site: 'home' }"
   />
 </template>

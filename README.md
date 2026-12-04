@@ -13,9 +13,10 @@ pnpm dev          # start the dev server at http://localhost:3000
 
 ## Local environment
 
-`pnpm dev` runs each app over a Postgres of its own, in the process, so a
-change the admin app makes never reaches the site. To see them together,
-run both over one database in Docker:
+`pnpm dev` runs the site and the API each over a Postgres of its own, in
+the process. The admin holds no database: it reads and writes through the
+API, at `http://localhost:3002`, so a change it makes never reaches the
+site. To see them together, run them over one database in Docker:
 
 ```sh
 make dev          # Postgres, the site at :3000, the admin at :3001 and the API at :3002, detached
@@ -26,14 +27,21 @@ make down         # stop; `make reset` also drops the database
 
 [`compose.yaml`](compose.yaml) bind-mounts the checkout into each app's
 container, so the dev servers hot-reload the files you edit as they would
-on the host, and both connect to the one Postgres through the `pg` driver,
-each applying the migrations, the roles and the seeds as it starts. The
-database is also on `localhost:5432`, so `pnpm dev` on the host can use it
-instead with the same two variables:
+on the host. The site and the API connect to the one Postgres through the
+`pg` driver, each applying the migrations, the roles and the seeds as it
+starts, and the admin sends its `/api` on to the API. The database is also
+on `localhost:5432`, so `pnpm dev` on the host can use it instead: the site
+with `NUXT_BEZOAR_DRIVER` and `NUXT_BEZOAR_URL`, the API with
+`BEZOAR_DRIVER` and `BEZOAR_URL`:
 
 ```sh
-NUXT_BEZOAR_DRIVER=pg NUXT_BEZOAR_URL=postgres://postgres:postgres@localhost:5432/bbf pnpm dev
+NUXT_BEZOAR_DRIVER=pg NUXT_BEZOAR_URL=postgres://postgres:postgres@localhost:5432/bbf \
+BEZOAR_DRIVER=pg BEZOAR_URL=postgres://postgres:postgres@localhost:5432/bbf pnpm dev
 ```
+
+Signing in to the admin is the API's to do: Google's OAuth client, the
+session's secret and the admin's origin are set in `apps/api/.env`, as
+[`apps/api/.env.example`](apps/api/.env.example) lists them.
 
 The containers use the host's `node_modules`, so `pnpm install` runs on the
 host (`make dev` and `make up` run it), and a change to a package is built as it is on the
@@ -150,8 +158,27 @@ export default defineNuxtConfig({
 });
 ```
 
-The layer sets up the icons, theme, fonts, stylesheet, words and database
-service every app shares, and holds the language and appearance controls,
+The site is its own server over the database. The admin is not: it has no
+`server/` and no database, and everything it reads or writes is a call of
+[`@bbf/sdk`](packages/sdk), the typed client of the API that
+[`apps/api`](apps/api) hosts from [`@bbf/operations`](packages/operations):
+
+```ts
+// apps/admin/app/composables/people/removal.ts
+const api = useApi();
+await api.people.remove(record.id);
+```
+
+`useApi` is the layer's `usePress("api")`, which
+[`@openapi-press/nuxt`](https://github.com/zoobzio/openapi-press) makes of
+the SDK: in the browser it asks under the admin's own `/api`, which the
+module sends on to the API, and on the server it asks the API itself, with
+the cookie of the request. The sign-in is the API's too, sent on from
+`/api/auth` by `@letters-patent/nuxt`, so the session cookie is the admin's
+own and nothing is cross-origin.
+
+The layer sets up the icons, theme, fonts, stylesheet, words, database
+service and API client every app shares, and holds the language and appearance controls,
 the server code and the test support they share;
 see [`integrations/`](integrations). The design system disables
 auto-imports, so everything is imported explicitly — its modules come in

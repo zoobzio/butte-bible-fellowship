@@ -26,6 +26,11 @@ try {
 }
 ```
 
+`createSdk` is the default export too, which is what
+[`@openapi-press/nuxt`](https://github.com/zoobzio/openapi-press) registers
+a client from: the [`@bbf/nuxt`](../../integrations/nuxt) layer names this
+package as its `api` client, and an app asks for it with `usePress("api")`.
+
 The parameters of a path are the arguments of a call, in order, and its
 query and body are the options after them, all typed by the document. A
 call answers with what the endpoint answers with and throws for anything

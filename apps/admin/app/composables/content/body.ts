@@ -1,4 +1,6 @@
-import type { ContentRecord } from "@bbf/schema/types";
+import type { ContentArticle, ContentRecord } from "@bbf/schema/types";
+
+import type { BodyAddress } from "~/types/content";
 
 import { contentArticle } from "@bbf/schema";
 import { fromHtml, toHtml } from "@bbf/utils/vm";
@@ -8,6 +10,7 @@ import { useApi } from "~/composables/api";
 import { Block } from "~/utils/blocks";
 import { toPageBody } from "~/utils/content";
 import { failure } from "~/utils/errors";
+import { toPathQuery } from "~/utils/folders";
 import { Outline, outline as toOutline } from "~/utils/outline";
 
 /**
@@ -42,8 +45,14 @@ const written = (record: Written): string =>
  * open on what was written. `outline` is the page's table of contents as
  * it is written now.
  */
-export const useContentBody = (record: Written, address: string) => {
+export const useContentBody = (record: Written, address: BodyAddress) => {
   const api = useApi();
+
+  /* The endpoint the address names: a page of the site's, or the content's. */
+  const write = (body: ContentArticle): Promise<unknown> =>
+    "site" in address
+      ? api.site[address.site].writeBody({ body })
+      : api.content.write({ query: toPathQuery(address.content), body });
   const { $t } = useNuxtApp();
 
   const editor = useBodyEditor();
@@ -81,7 +90,7 @@ export const useContentBody = (record: Written, address: string) => {
       const body = contentArticle.parse({
         body: editor.empty ? undefined : toPageBody(fromHtml(editor.document)),
       });
-      const answer = await api(address, { method: "PATCH", body });
+      const answer = await write(body);
       saved = written(contentArticle.parse(answer));
       close();
     } catch (caught) {

@@ -5,7 +5,6 @@ import type { TimelineService } from "~/types/timeline";
 import { sermonSync } from "@bbf/schema";
 import { ref, useNuxtApp } from "#imports";
 import { useApi } from "~/composables/api";
-import { SYNC } from "~/composables/sermons/routes";
 import { failure } from "~/utils/errors";
 
 /**
@@ -32,7 +31,7 @@ export const useSermonTasks = (timeline: TimelineService<SermonRecord>) => {
     error.value = null;
     syncing.value = true;
     try {
-      const { added } = sermonSync.parse(await api(SYNC, { method: "POST" }));
+      const { added } = sermonSync.parse(await api.sermons.sync());
       if (added > 0) await timeline.fetch();
       notice.value =
         added > 0

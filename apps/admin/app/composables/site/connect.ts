@@ -4,7 +4,6 @@ import { connectForm, connectRecord } from "@bbf/schema";
 import { toConnectBody, toConnectForm } from "@bbf/utils/vm";
 import { useNuxtApp } from "#imports";
 import { blank, useSiteEditor } from "~/composables/site/editor";
-import { CONNECT } from "~/composables/site/routes";
 
 /**
  * The form of the connect page's metadata: the title and the description
@@ -60,9 +59,9 @@ export const useConnectEditor = (record: ConnectRecord) => {
       email: blank,
       hours: blank,
     },
-    endpoint: CONNECT,
+    write: (api, form) =>
+      api.site.connect.update({ body: toConnectBody(form) }),
     record: connectRecord,
     toForm: toConnectForm,
-    toBody: toConnectBody,
   });
 };

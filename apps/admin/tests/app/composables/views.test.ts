@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ROUTE, useViewStorage, useViewsRequest } from "~/composables/views";
+import { useViewStorage, useViewsRequest } from "~/composables/views";
 
 const ID = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
 
@@ -21,10 +21,6 @@ const VIEW = { id: ID, name: "Elders", origin: "user" as const };
 const service = {} as never;
 
 describe("useViewStorage", () => {
-  it("keeps each list's views under the list's own name", () => {
-    expect(ROUTE).toBe("/api/views");
-  });
-
   it("loads the views of its list as they were stored", async () => {
     const fetch = vi.fn(async () => [RECORD]);
     vi.stubGlobal("$fetch", fetch);

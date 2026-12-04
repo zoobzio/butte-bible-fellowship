@@ -80,8 +80,11 @@ describe("useSermonTasks", () => {
   it("reports a sync that fails as the API put it, and clears it on the next try", async () => {
     const sync = vi
       .fn()
-      .mockRejectedValueOnce({ data: { message: "YouTube answered 404" } })
-      .mockRejectedValueOnce(null)
+      .mockRejectedValueOnce({
+        status: 502,
+        data: { detail: "YouTube answered 404" },
+      })
+      .mockRejectedValueOnce({ status: 500 })
       .mockResolvedValueOnce({ found: 0, added: 0 });
     const { tasks } = await mounted({ sync });
     await tasks.sync();
