@@ -8,9 +8,6 @@ import { queries } from "@bbf/database/queries";
 import { roles } from "@bbf/database/roles";
 import { seeds } from "@bbf/database/seeds";
 import { pg } from "@bezoar/pg";
-import { pglite } from "@bezoar/pglite";
-import { fuzzystrmatch } from "@electric-sql/pglite/contrib/fuzzystrmatch";
-import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { makeBezoar } from "bezoar";
 
 /**
@@ -35,12 +32,23 @@ interface Executors {
  * Connects with the driver of the config. The `pg` driver opens a pool for
  * the login user and one for each role, which takes the role on each
  * connection: the login user is a member of both. The `pglite` driver runs
- * one Postgres in the process, and an executor over it for each role.
+ * one Postgres in the process, and an executor over it for each role. It
+ * is imported only when it is the driver: the function a deployment runs
+ * is bundled without it.
  *
  * @throws when the `pg` driver has no connection string.
  */
-const executors = ({ driver, url, dataDir }: Config["database"]): Executors => {
+const executors = async ({
+  driver,
+  url,
+  dataDir,
+}: Config["database"]): Promise<Executors> => {
   if (driver === "pglite") {
+    const [{ pglite }, { fuzzystrmatch }, { pg_trgm }] = await Promise.all([
+      import("@bezoar/pglite"),
+      import("@electric-sql/pglite/contrib/fuzzystrmatch"),
+      import("@electric-sql/pglite/contrib/pg_trgm"),
+    ]);
     const owner = pglite({
       ...(dataDir === "" ? {} : { dataDir }),
       extensions: { fuzzystrmatch, pg_trgm },
@@ -74,8 +82,10 @@ const executors = ({ driver, url, dataDir }: Config["database"]): Executors => {
  * the admin runs as the `admin` role and one of the site as the `web`
  * role, and the database holds each to its grants whatever the API asks.
  */
-export const connect = (config: Config["database"]): Database => {
-  const over = executors(config);
+export const connect = async (
+  config: Config["database"],
+): Promise<Database> => {
+  const over = await executors(config);
   return {
     owner: makeBezoar(contract, { executor: over.owner, queries }),
     admin: makeBezoar(contract, {

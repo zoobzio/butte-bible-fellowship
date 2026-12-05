@@ -2,3 +2,17 @@
 # providers go in the environment instead: VERCEL_API_TOKEN, NEON_API_KEY.
 
 # neon_org_id = "org-..."
+
+# The Google Cloud OAuth client the admin signs in through, of type Web
+# application. The secret can come from the environment instead, as
+# TF_VAR_google_client_secret.
+google_client_id     = "....apps.googleusercontent.com"
+google_client_secret = "..."
+
+# Custom domains, where an app has one. An app left out is reached at
+# <project>.vercel.app.
+# domains = {
+#   web   = "buttebible.org"
+#   admin = "admin.buttebible.org"
+#   api   = "api.buttebible.org"
+# }

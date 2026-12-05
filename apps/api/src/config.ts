@@ -6,9 +6,6 @@ const flag = (value: string | undefined, fallback: boolean): boolean =>
 
 /** What the server reads of its environment, once, as it starts. */
 export interface Config {
-  /** The port the server listens on. */
-  port: number;
-
   /**
    * The origin the browser reaches the API at, where that is not the
    * server's own: the admin's, when the admin sends its `/api` on here.
@@ -58,7 +55,6 @@ export const readConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
     throw new Error(`BEZOAR_DRIVER is "${driver}": it is pg or pglite`);
   }
   return {
-    port: Number(env.PORT ?? 3002),
     ...(env.PUBLIC_ORIGIN ? { origin: env.PUBLIC_ORIGIN } : {}),
     database: {
       driver,

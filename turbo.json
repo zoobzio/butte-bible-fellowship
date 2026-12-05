@@ -28,6 +28,10 @@
       "dependsOn": ["build", "^build"],
       "outputs": [".coverage/**"]
     },
+    "@bbf/api#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".vercel/output/**"]
+    },
     "@bbf/admin#typecheck": {
       "dependsOn": ["^build"],
       "outputs": []

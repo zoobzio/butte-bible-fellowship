@@ -52,7 +52,7 @@ services:
 
   api:
     <<: *app
-    command: pnpm --filter @bbf/api dev
+    command: pnpm --filter @bbf/api dev --host 0.0.0.0
     ports:
       - "3002:3002"
     environment:

@@ -16,14 +16,14 @@ import { makeLocalPictures } from "../src/pictures";
 
 const ORIGIN = "http://api.test";
 
-let database: ReturnType<typeof connect>;
+let database: Awaited<ReturnType<typeof connect>>;
 let directory: string;
 let fetch: (path: string, init?: RequestInit) => Promise<Response>;
 let dispose: () => Promise<void>;
 
 beforeAll(async () => {
   const config = readConfig({ NODE_ENV: "test" });
-  database = connect(config.database);
+  database = await connect(config.database);
   await prepare(database, config.database);
   directory = await mkdtemp(join(tmpdir(), "bbf-api-"));
 
@@ -54,7 +54,7 @@ afterAll(async () => {
 const asAdmin = { "x-test-caller": "admin" };
 
 describe("the config", () => {
-  it("runs a Postgres of its own in development, and asks for one in production", () => {
+  it("runs a Postgres of its own in development, and asks for one in production", async () => {
     expect(readConfig({}).database).toMatchObject({
       driver: "pglite",
       migrate: true,
@@ -67,9 +67,9 @@ describe("the config", () => {
       roles: false,
       seed: false,
     });
-    expect(() =>
+    await expect(
       connect(readConfig({ NODE_ENV: "production" }).database),
-    ).toThrow(/BEZOAR_URL/);
+    ).rejects.toThrow(/BEZOAR_URL/);
   });
 });
 

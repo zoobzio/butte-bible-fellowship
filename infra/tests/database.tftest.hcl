@@ -1,5 +1,5 @@
-# The roles: the groups cannot log in, each app's user is a member of its
-# group alone, and each app is given its own user's connection string.
+# The roles: the groups cannot log in, the API's user is a member of both
+# and inherits neither, and its connection string is its own.
 
 mock_provider "neon" {
   mock_resource "neon_project" {
@@ -16,6 +16,11 @@ mock_provider "neon" {
 }
 mock_provider "postgresql" {}
 mock_provider "vercel" {}
+
+variables {
+  google_client_id     = "client.apps.googleusercontent.com"
+  google_client_secret = "google-secret"
+}
 
 # The web project is imported, which a mock provider cannot do; the override
 # stands in for the import.
@@ -37,44 +42,46 @@ run "roles" {
   }
 
   assert {
-    condition     = alltrue([for key, user in postgresql_role.user : user.login && user.name == "bbf_${key}"])
-    error_message = "Each app's user logs in, and is named bbf_<role>."
+    condition     = postgresql_role.api.login && postgresql_role.api.name == "bbf_api"
+    error_message = "The API's user logs in, and is named bbf_api."
   }
 
   assert {
-    condition     = alltrue([for key, user in postgresql_role.user : toset(user.roles) == toset([key])])
-    error_message = "Each app's user is a member of its own group, and of nothing else."
+    condition     = toset(postgresql_role.api.roles) == toset(["web", "admin"])
+    error_message = "The API's user is a member of both groups, and of nothing else: it runs the admin's endpoints as the one and the site's as the other."
   }
 
   assert {
-    condition     = alltrue([for user in postgresql_role.user : user.superuser != true && user.create_role != true && user.create_database != true])
-    error_message = "An app's user holds no role attribute beyond LOGIN."
+    condition     = postgresql_role.api.inherit == false
+    error_message = "The API's user inherits neither group: it holds a role's grants only once it has taken the role."
+  }
+
+  assert {
+    condition     = postgresql_role.api.superuser != true && postgresql_role.api.create_role != true && postgresql_role.api.create_database != true
+    error_message = "The API's user holds no role attribute beyond LOGIN."
   }
 
   assert {
     condition     = neon_project.bbf.branch[0].role_name == "bbf_owner"
-    error_message = "The only role Neon makes is the owner; the apps' roles are made in SQL."
+    error_message = "The only role Neon makes is the owner; the API's roles are made in SQL."
   }
 }
 
-run "connection_strings" {
+run "connection_string" {
   command = apply
 
   assert {
-    condition = alltrue([
-      for key, url in local.database_url :
-      startswith(url, "postgres://bbf_${key}:") && endswith(url, "@ep-test-pooler.us-east-1.aws.neon.tech/bbf?sslmode=require")
-    ])
-    error_message = "Each app connects as its own user, over the pooler, to the project's database, with TLS."
+    condition     = startswith(local.database_url, "postgres://bbf_api:") && endswith(local.database_url, "@ep-test.us-east-1.aws.neon.tech/bbf?sslmode=require")
+    error_message = "The API connects as its own user, to the project's database, with TLS."
   }
 
   assert {
-    condition     = !strcontains(local.database_url["web"], "bbf_admin") && !strcontains(local.database_url["admin"], "bbf_web")
-    error_message = "No app's connection string carries another app's user."
+    condition     = !strcontains(local.database_url, "pooler")
+    error_message = "The API connects to the direct host: SET ROLE does not hold over the pooler."
   }
 
   assert {
-    condition     = alltrue([for key, url in local.database_url : !strcontains(url, "owner-secret")])
-    error_message = "No app's connection string carries the owner's password."
+    condition     = !strcontains(local.database_url, "owner-secret") && !strcontains(local.database_url, "bbf_owner")
+    error_message = "The API's connection string carries neither the owner nor the owner's password."
   }
 }

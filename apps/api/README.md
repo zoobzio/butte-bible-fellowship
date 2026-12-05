@@ -1,11 +1,13 @@
 # @bbf/api
 
-The server of the church's API: an [h3](https://h3.dev) app that hosts
+The church's API, as one function: an [h3](https://h3.dev) app that hosts
 [`@bbf/operations`](../../packages/operations) through the runtime engine
 of [open-apiary](https://github.com/zoobzio/open-apiary). The package is
 the whole of the API, for the admin and for the site alike. This app only
 hosts it: it connects to the database, says who the caller of a request
-is, and limits the size of an upload.
+is, and limits the size of an upload. There is no server of its own here:
+`src/function.ts` exports a handler of Node's requests, which Vercel runs
+as a Vercel Function and `pnpm dev` serves as it is.
 
 ## Run
 
@@ -13,7 +15,9 @@ is, and limits the size of an upload.
 pnpm --filter @bbf/api dev      # http://localhost:3002/api
 ```
 
-With nothing set, the server runs a Postgres of its own in the process,
+[listhen](https://github.com/unjs/listhen) serves the function, and loads
+it again when a file under `src` changes; each load lets go of the last
+one's database before it connects. With nothing set, the function runs a Postgres of its own in the process,
 migrated, granted and seeded as it starts. `http://localhost:3002/api/docs`
 is a Scalar page over the document, and `/api/openapi.json` the document.
 The site and the admin hold no database of their own: each sends its `/api`
@@ -26,9 +30,25 @@ curl localhost:3002/api/web/events      # 200: the site's reads ask for no calle
 curl localhost:3002/api/people          # 401: the admin's ask for a session
 ```
 
-The server runs its TypeScript through [tsx](https://tsx.is), with no
-build of its own: `@bbf/schema` and `@bbf/utils`, which the routes import,
-are TypeScript sources.
+## Build
+
+```sh
+pnpm --filter @bbf/api build    # .vercel/output
+```
+
+`scripts/build.mjs` bundles the function with esbuild, everything it
+imports included: `@bbf/schema` and `@bbf/utils`, which the routes import,
+are TypeScript sources, and a deployment has nothing to run them through.
+It writes the bundle as `.vercel/output`, the layout of Vercel's
+[Build Output API](https://vercel.com/docs/build-output-api): one function,
+and one route that sends every request to it. A deployment takes that
+directory as it is; [`vercel.json`](vercel.json) says only how and when to
+build. The Postgres in the process is left out of the bundle: the function
+imports it only when it is the driver, which a deployment never makes it.
+
+In development the function does the startup work as it loads. A
+deployment leaves that off, and starts connecting as the instance boots; a
+start that fails answers 503 and is tried again on the next request.
 
 ## Layout
 
@@ -39,7 +59,8 @@ src/auth.ts       the sign-in of the admin, and the caller of a request
 src/uploads.ts    the limit of the size of an upload, ahead of its route
 src/pictures.ts   the pictures kept on this machine, in development
 src/app.ts        the engine, the h3 app and its routers
-src/server.ts     the Node server over the app
+src/function.ts   the function: the app, started once, behind one handler
+scripts/build.mjs the build of the function, for a deployment
 ```
 
 ## How it works

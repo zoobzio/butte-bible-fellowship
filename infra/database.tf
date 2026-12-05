@@ -5,25 +5,25 @@ resource "postgresql_role" "group" {
   login = false
 }
 
-resource "random_password" "user" {
-  for_each = postgresql_role.group
-
+resource "random_password" "api" {
   length  = 32
   special = false
 }
 
-resource "postgresql_role" "user" {
-  for_each = postgresql_role.group
-
-  name     = "bbf_${each.key}"
+# The API's login user: a member of both groups, which it takes one at a
+# time with SET ROLE. It inherits neither, so a connection that has taken
+# no role can read and write nothing.
+resource "postgresql_role" "api" {
+  name     = "bbf_api"
   login    = true
-  password = random_password.user[each.key].result
-  roles    = [each.value.name]
+  inherit  = false
+  password = random_password.api.result
+  roles    = [for group in postgresql_role.group : group.name]
 }
 
 locals {
-  database_url = {
-    for key, user in postgresql_role.user :
-    key => "postgres://${user.name}:${urlencode(random_password.user[key].result)}@${neon_project.bbf.database_host_pooler}/${neon_project.bbf.database_name}?sslmode=require"
-  }
+  # The direct host, not the pooler: the API takes its role with SET ROLE
+  # on each connection, and Neon's pooler (PgBouncer, in transaction mode)
+  # keeps no session state from one transaction to the next.
+  database_url = "postgres://${postgresql_role.api.name}:${urlencode(random_password.api.result)}@${neon_project.bbf.database_host}/${neon_project.bbf.database_name}?sslmode=require"
 }
