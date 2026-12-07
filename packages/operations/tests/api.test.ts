@@ -130,8 +130,11 @@ describe("the build", () => {
 
   it("asks a scope of every endpoint but the site's", () => {
     for (const entry of manifest.endpoints) {
+      // What the site reads: the web's own endpoints, and those of the
+      // preset over the pages that are on the site.
       expect(entry.scopes.length === 0, entry.route).toBe(
-        entry.route.startsWith("/web/"),
+        entry.route.startsWith("/web/") ||
+          entry.route.startsWith("/published/"),
       );
     }
   });

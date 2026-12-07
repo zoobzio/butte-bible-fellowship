@@ -7,7 +7,8 @@ import { ConnectionContract } from "../contracts/connection";
 
 /**
  * The database of the preset: the users of the admin, how each signs in,
- * and their saved views, read and written as the `admin` role.
+ * their saved views, and the pages of the site, read and written as the
+ * `admin` role.
  */
 export default class AdminUsers implements Database {
   static readonly contract = DatabaseContract;
@@ -15,11 +16,13 @@ export default class AdminUsers implements Database {
   readonly users: Database["users"];
   readonly identities: Database["identities"];
   readonly views: Database["views"];
+  readonly pages: Database["pages"];
 
   constructor(ctx: Resolver) {
     const { admin } = ctx.resolve(ConnectionContract);
     this.users = admin.users;
     this.identities = admin.identities;
     this.views = admin.views;
+    this.pages = admin.pages;
   }
 }

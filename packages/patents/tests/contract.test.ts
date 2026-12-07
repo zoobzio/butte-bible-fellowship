@@ -19,6 +19,8 @@ describe("the built contract", () => {
       "users:write",
       "roles:read",
       "roles:write",
+      "pages:read",
+      "pages:write",
       ...source.scopes_supported,
     ]);
     expect(roles).toEqual(claims.id_token.roles.values);

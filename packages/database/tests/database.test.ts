@@ -41,7 +41,7 @@ afterAll(() => db.close());
 const HEADING = "Discover God’s **Love, Grace & Truth**";
 
 describe("the build", () => {
-  it("carries the preset's users and views migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes", () => {
+  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes", () => {
     expect(
       migrations.map((migration) => [
         "source" in migration ? migration.source : undefined,
@@ -50,6 +50,7 @@ describe("the build", () => {
     ).toEqual([
       ["@zoobzio/database", "users"],
       ["@zoobzio/database", "views"],
+      ["@zoobzio/database", "pages"],
       [undefined, "search"],
       [undefined, "people"],
       [undefined, "events"],
@@ -130,8 +131,8 @@ describe("the build", () => {
         .filter((name) => !/^(admin|web)\./.test(name))
         .map((name) => name.split(".")[0])
         .filter((group, at, groups) => groups.indexOf(group) === at),
-    ).toEqual(["identities", "users", "views"]);
-    expect(names).toHaveLength(88);
+    ).toEqual(["identities", "pages", "users", "views"]);
+    expect(names).toHaveLength(99);
   });
 });
 
@@ -2793,6 +2794,8 @@ describe("users", () => {
       "content:write",
       "events:read",
       "events:write",
+      "pages:read",
+      "pages:write",
       "people:read",
       "people:write",
       "roles:read",

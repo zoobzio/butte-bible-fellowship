@@ -81,6 +81,19 @@ export const createSdk = client({
       writeBody: op("patch", "/site/connect/body").with(...write),
     },
   },
+  /** The pages of the site: a tree, each page holding the blocks it is made of. */
+  pages: {
+    tree: op("get", "/pages").with(...read),
+    create: op("post", "/pages").with(...write),
+    get: op("get", "/pages/{id}").with(...read),
+    update: op("put", "/pages/{id}").with(...write),
+    remove: op("delete", "/pages/{id}").with(...write),
+    /** Writes the kind, config and blocks, whole, over a revision. */
+    write: op("put", "/pages/{id}/content").with(...write),
+    publish: op("put", "/pages/{id}/published").with(...write),
+    unpublish: op("delete", "/pages/{id}/published").with(...write),
+    move: op("put", "/pages/{id}/position").with(...write),
+  },
   settings: {
     appearance: {
       get: op("get", "/settings/appearance").with(...read),
@@ -141,6 +154,11 @@ export const createSdk = client({
       home: op("get", "/web/site/home").with(...read),
       about: op("get", "/web/site/about").with(...read),
       connect: op("get", "/web/site/connect").with(...read),
+    },
+    /** The pages that are on the site: their tree, and the one at a path. */
+    pages: {
+      tree: op("get", "/published/tree").with(...read),
+      get: op("get", "/published/page").with(...read),
     },
     /** A page written in the admin, by its slug, as the document the site renders. */
     content: {

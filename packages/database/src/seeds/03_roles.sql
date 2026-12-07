@@ -15,6 +15,7 @@ FROM (VALUES ('admin'), ('editor')) AS roles (role)
 CROSS JOIN (VALUES
   ('content:read'), ('content:write'),
   ('events:read'), ('events:write'),
+  ('pages:read'), ('pages:write'),
   ('people:read'), ('people:write'),
   ('sermons:read'), ('sermons:write'),
   ('settings:read'), ('settings:write'),

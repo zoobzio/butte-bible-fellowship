@@ -2,10 +2,11 @@
 GRANT SELECT, INSERT, UPDATE, DELETE ON people, events, sermons, content, folders TO admin;
 
 -- What the preset brings: the users, how each signs in and what each may
--- do, and the saved views of the admin's lists. What a user may do is read
--- gathered, through `user_access`.
+-- do, the saved views of the admin's lists, and the pages of the site, a
+-- tree the admin keeps. What a user may do is read gathered, through
+-- `user_access`.
 GRANT SELECT, INSERT, UPDATE, DELETE
-  ON users, identities, roles, user_roles, role_scopes, user_scopes, views TO admin;
+  ON users, identities, roles, user_roles, role_scopes, user_scopes, views, pages TO admin;
 GRANT SELECT ON user_access TO admin;
 
 -- A page with a table of its own is one row, made with the table: it is
