@@ -28,6 +28,8 @@ import type {
 import type { folderBody, folderSort } from "./input/folder";
 import type { homeArticle, homeBody, homeForm, homeImage } from "./input/home";
 import type { listingQuery, sortDirection } from "./input/listing";
+import type { pageSearch, pageSort } from "./input/pages";
+import type { pageBranch, pageEntry, pageStatus } from "./models/pages";
 import type {
   DATE_OPERATORS,
   MATCH_OPERATORS,
@@ -54,6 +56,8 @@ import type {
   contentViewBody,
   eventView,
   eventViewBody,
+  pageView,
+  pageViewBody,
   peopleView,
   peopleViewBody,
   sermonView,
@@ -248,6 +252,16 @@ export type FolderSort = z.infer<typeof folderSort>;
 
 export type FolderBody = z.infer<typeof folderBody>;
 
+export type PageStatus = z.infer<typeof pageStatus>;
+
+export type PageEntry = z.infer<typeof pageEntry>;
+
+export type PageBranch = z.infer<typeof pageBranch>;
+
+export type PageSort = z.infer<typeof pageSort>;
+
+export type PageSearch = z.infer<typeof pageSearch>;
+
 export type EventPath = z.infer<typeof eventPath>;
 
 export type EventId = z.infer<typeof eventId>;
@@ -329,3 +343,7 @@ export type EventViewBody = z.infer<typeof eventViewBody>;
 export type SermonView = z.infer<typeof sermonView>;
 
 export type SermonViewBody = z.infer<typeof sermonViewBody>;
+
+export type PageView = z.infer<typeof pageView>;
+
+export type PageViewBody = z.infer<typeof pageViewBody>;

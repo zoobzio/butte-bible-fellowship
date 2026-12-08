@@ -1,7 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { mount } from "@vue/test-utils";
+import type { ViewRecord } from "@bbf/schema/types";
 
-import { NuxtPage } from "#components";
+import { describe, expect, it, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+
+import { pageViewBody } from "@bbf/schema";
+import { Explorer, NuxtPage, Views } from "#components";
 import { setRoutePath } from "#imports";
 import ContentBody from "~/components/ContentBody.vue";
 import PageHeader from "~/components/PageHeader.vue";
@@ -15,6 +18,7 @@ import Connect from "~/pages/site/connect/content.vue";
 import HomePage from "~/pages/site/home.vue";
 import Home from "~/pages/site/home/content.vue";
 import Index from "~/pages/site/index.vue";
+import { BRANCHES } from "#test/support/pages";
 import { ABOUT_PAGE, CONNECT_PAGE, HOME_PAGE } from "#test/support/records";
 import { head } from "#test/support/head";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
@@ -24,12 +28,49 @@ const missing = () =>
     throw Object.assign(new Error("404"), { status: 404 });
   });
 
+type Request = { method?: string; body?: { path?: string } };
+
+const ID = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
+
+/** A view whoever is signed in saved: the drafts, by title, About Us open too. */
+const DRAFTS: ViewRecord = {
+  id: ID,
+  surface: "pages",
+  name: "Drafts",
+  payload: {
+    sortField: "title",
+    sortDirection: "desc",
+    clauses: [{ kind: "filter", key: "status", op: "is", value: "draft" }],
+    interval: 0,
+    expanded: ["%2F", "%2F/about"],
+  },
+  createdAt: "2026-10-17T18:00:00.000Z",
+  updatedAt: "2026-10-18T09:30:00.000Z",
+};
+
+/**
+ * The site's page in the admin, over an API that answers each search with
+ * its branch, and holds the views given as whoever is signed in has saved
+ * them.
+ */
+const visitSite = async (saved: ViewRecord[] = []) => {
+  const fetch = vi.fn(async (url: string, request: Request = {}) => {
+    if (url.startsWith("/api/views/")) return saved;
+    return BRANCHES[request.body?.path ?? "/"] ?? null;
+  });
+  vi.stubGlobal("$fetch", fetch);
+  const { wrapper, error } = await mountSuspended(Index);
+  expect(error).toBeUndefined();
+  return { wrapper, fetch };
+};
+
 describe("site page", () => {
-  it("heads the site's own pages, with no way back, no tabs and nothing to add", () => {
-    const wrapper = mount(Index);
+  it("heads the pages of the site, with no way back, no tabs and nothing to add", async () => {
+    const { wrapper } = await visitSite();
     expect(wrapper.findComponent(PageHeader).props()).toMatchObject({
       title: "Site",
-      description: "The site’s main pages. Select one to edit.",
+      description:
+        "The pages of the site, as a tree. Search, filter and sort to find one.",
       back: undefined,
       action: undefined,
       tabs: undefined,
@@ -39,40 +80,152 @@ describe("site page", () => {
     expect(head()).toEqual({ title: "Site" });
   });
 
-  it("lists a card for each page, in the site's order, each the link to its page in the admin", () => {
-    const wrapper = mount(Index);
-    const list = wrapper.find("header.page-header + ul.site-cards");
-    expect(list.attributes("aria-label")).toBe("Pages");
+  it("explores the pages as a tree under the header: the home page open onto those under it", async () => {
+    const { wrapper, fetch } = await visitSite();
+    const tree = wrapper.find(
+      "header.page-header + .f-views + section.site-tree",
+    );
+    expect(tree.attributes("aria-label")).toBe("Pages");
+    const explorer = tree.findComponent(Explorer);
+    expect(explorer.exists()).toBe(true);
     expect(
-      list
-        .findAll("li > a.site-card")
-        .map((card) => [
-          card.attributes("href"),
-          card.find("h2.site-card-title").text(),
+      explorer
+        .findAll(".f-tree-item")
+        .map((row) => [
+          row.attributes("data-kind"),
+          row.find(".f-span").text(),
         ]),
     ).toEqual([
-      ["/site/home", "Home"],
-      ["/site/about-us", "About Us"],
-      ["/site/connect", "Connect"],
+      ["folder", "Home"],
+      ["folder", "About Us"],
+      ["file", "Events"],
     ]);
-  });
-
-  it("says on each card what of the page is changed there", () => {
-    const wrapper = mount(Index);
     expect(
-      wrapper.findAll(".site-card-description").map((line) => line.text()),
+      fetch.mock.calls.map(([url, request]) => [url, request.body]),
     ).toEqual([
-      "The hero heading, image and welcome text.",
-      "The page title and description, and the church’s vision and beliefs.",
-      "The church’s address, phone, fax, email and office hours.",
+      // The views load first, so the tree's first fetch reads the open one.
+      ["/api/views/pages", undefined],
+      ["/api/pages/search", { path: "/" }],
+      ["/api/pages/search", { path: "/" }],
     ]);
   });
 
-  it("asks nothing of the API: a card needs no record", () => {
-    const fetch = vi.fn();
-    vi.stubGlobal("$fetch", fetch);
-    mount(Index);
-    expect(fetch).not.toHaveBeenCalled();
+  it("shows of each page its slug, its status, its kind, whether a menu lists it and when it was written", async () => {
+    const { wrapper } = await visitSite();
+    const events = wrapper
+      .findAll(".f-tree-item")
+      .find((row) => row.find(".f-span").text() === "Events");
+    expect(
+      events
+        ?.findAll(".f-explorer-cell")
+        .map((cell) => [cell.attributes("data-column"), cell.text()]),
+    ).toMatchObject([
+      ["slug", "events"],
+      ["status", "draft"],
+      ["kind", "stack"],
+      ["nav", expect.any(String)],
+      ["updatedAt", expect.stringContaining("2026")],
+    ]);
+  });
+
+  it("draws nothing under the tree: no cards of the site's own pages", async () => {
+    const { wrapper } = await visitSite();
+    expect(wrapper.find("section.site-tree ~ *").exists()).toBe(false);
+    expect(wrapper.find(".site-cards").exists()).toBe(false);
+  });
+});
+
+describe("site views", () => {
+  type Visited = Awaited<ReturnType<typeof visitSite>>["wrapper"];
+
+  const services = (wrapper: Visited) => ({
+    views: wrapper.findComponent(Views).props("service"),
+    explorer: wrapper.findComponent(Explorer).props("service"),
+  });
+
+  /** The searches of the pages the API was asked for, the views' left out. */
+  const searches = (fetch: Awaited<ReturnType<typeof visitSite>>["fetch"]) =>
+    fetch.mock.calls
+      .filter(([url]) => url === "/api/pages/search")
+      .map(([, request]) => request?.body);
+
+  it("opens on the admin's own view, the tree as it starts, with nothing edited", async () => {
+    const { wrapper } = await visitSite();
+    const { views, explorer } = services(wrapper);
+    expect(views.id).toBe("pages");
+    expect(views.initialized).toBe(true);
+    expect(views.views).toMatchObject([
+      { id: "all", name: "admin.pages.allView", origin: "system" },
+    ]);
+    expect(views.active).toBe("all");
+    expect(views.current.payload).toEqual(explorer.snapshot());
+    expect(views.drifted).toBe(false);
+    expect(wrapper.findAll(".f-views-tabs .f-tabs-trigger")).toHaveLength(1);
+  });
+
+  it("lists the views whoever is signed in has saved after it, and puts one picked in place: its sort, its search and the pages it holds open", async () => {
+    const { wrapper, fetch } = await visitSite([DRAFTS]);
+    const { views, explorer } = services(wrapper);
+    expect(views.views).toMatchObject([
+      { id: "all", origin: "system" },
+      { id: ID, name: "Drafts", origin: "user" },
+    ]);
+    expect(views.stale).toEqual([]);
+
+    fetch.mockClear();
+    expect(await views.select(ID)).toBe(true);
+    await flushPromises();
+    expect(views.active).toBe(ID);
+    expect(explorer.snapshot()).toEqual(DRAFTS.payload);
+    const search = {
+      filters: [{ field: "status", operator: "is", value: "draft" }],
+      sort: { field: "title", direction: "desc" },
+    };
+    expect(searches(fetch)).toEqual(
+      expect.arrayContaining([
+        { path: "/", ...search },
+        { path: "/about", ...search },
+      ]),
+    );
+    expect(views.drifted).toBe(false);
+  });
+
+  it("marks the open view as edited once the tree is searched, sorted or a page of it opened", async () => {
+    const { wrapper } = await visitSite();
+    const { views, explorer } = services(wrapper);
+    expect(views.drifted).toBe(false);
+    explorer.query.add({ kind: "literal", key: "text", value: "staff" });
+    await flushPromises();
+    expect(views.drifted).toBe(true);
+    expect(wrapper.find(".f-views").classes()).toContain("f-views-drifted");
+  });
+
+  it("saves a view under the pages' own name, as the API takes it", async () => {
+    const { wrapper, fetch } = await visitSite();
+    const { views, explorer } = services(wrapper);
+    explorer.query.add({ kind: "filter", key: "kind", value: "stack" });
+    await flushPromises();
+    const view = await views.saveAs("Stacks");
+    const [path, request] = fetch.mock.calls.at(-1)!;
+    expect(path).toBe(`/api/views/pages/${view.id}`);
+    expect(request).toMatchObject({
+      method: "PUT",
+      body: { name: "Stacks", payload: explorer.snapshot() },
+    });
+    expect(
+      pageViewBody.safeParse((request as { body: unknown }).body).success,
+    ).toBe(true);
+  });
+
+  it("sets aside a saved view the pages' schema would refuse", async () => {
+    const stale = {
+      ...DRAFTS,
+      payload: { clauses: [{ kind: "filter", key: "body", value: "x" }] },
+    };
+    const { wrapper } = await visitSite([stale]);
+    const { views } = services(wrapper);
+    expect(views.views.map((view: { id: string }) => view.id)).toEqual(["all"]);
+    expect(views.stale).toHaveLength(1);
   });
 });
 

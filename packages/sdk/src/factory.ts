@@ -2,7 +2,7 @@ import type { paths } from "@bbf/operations/openapi";
 
 import { definePress } from "openapi-press";
 
-import { read, write, upload, sync } from "./utils";
+import { read, search, write, upload, sync } from "./utils";
 import { FORM } from "./constants";
 
 const { op, client } = definePress<paths>();
@@ -84,6 +84,8 @@ export const createSdk = client({
   /** The pages of the site: a tree, each page holding the blocks it is made of. */
   pages: {
     tree: op("get", "/pages").with(...read),
+    /** One branch of the tree, as the admin lists it: a read, with a body. */
+    search: op("post", "/pages/search").with(...search),
     create: op("post", "/pages").with(...write),
     get: op("get", "/pages/{id}").with(...read),
     update: op("put", "/pages/{id}").with(...write),

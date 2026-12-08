@@ -12,6 +12,7 @@ export const NuxtPage = defineComponent({
 
 export { default as Avatar } from "@zoobzio/vue/components/avatar.vue";
 export { default as Browser } from "@zoobzio/vue/components/browser.vue";
+export { default as Explorer } from "@zoobzio/vue/components/explorer.vue";
 export { default as Calendar } from "@zoobzio/vue/components/calendar.vue";
 export { default as Dialog } from "@zoobzio/vue/components/dialog.vue";
 export { default as Editor } from "@zoobzio/vue/components/editor.vue";

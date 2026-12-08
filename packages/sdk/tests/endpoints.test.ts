@@ -79,7 +79,7 @@ describe("the client", () => {
     );
   });
 
-  it("tries every read three times, and sends anything else once", async () => {
+  it("tries every read three times, a search among them, and sends anything else once", async () => {
     const { declared, requests } = make(
       () => new Response(null, { status: 503 }),
     );
@@ -88,7 +88,7 @@ describe("the client", () => {
     );
     for (const endpoint of declared) {
       expect(sent(requests, endpoint), endpoint.name).toBe(
-        endpoint.method === "get" ? 3 : 1,
+        endpoint.method === "get" || endpoint.path.endsWith("/search") ? 3 : 1,
       );
     }
   });

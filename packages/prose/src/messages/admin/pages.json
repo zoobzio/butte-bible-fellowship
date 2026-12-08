@@ -4,16 +4,32 @@
     "description": "The title of the admin's page that lists the pages of the site with a layout of their own, each on a card, and the way back to it from the page of one."
   },
   "description": {
-    "defaultMessage": "The site’s main pages. Select one to edit.",
-    "description": "The line under the title of the page that lists the site's own pages: what it holds, and what to do there."
+    "defaultMessage": "The pages of the site, as a tree. Search, filter and sort to find one.",
+    "description": "The line under the title of the admin's page for the site: what it holds, the tree of the site's pages, and what to do there."
   },
   "content": {
     "defaultMessage": "Content",
     "description": "The first tab of the admin's page for one of the site's own pages: the editor of its metadata and of what is written on it."
   },
-  "list": {
+  "tree": {
     "defaultMessage": "Pages",
-    "description": "The accessible name of the list of cards, one for each of the site's own pages."
+    "description": "The heading over the tree of the site's pages, on the admin's page for the site."
+  },
+  "status": {
+    "defaultMessage": "Status",
+    "description": "The heading of the column, and the name of the filter, for whether a page of the site is a draft or published."
+  },
+  "kind": {
+    "defaultMessage": "Kind",
+    "description": "The heading of the column, and the name of the filter, for the kind a page of the site is made as: the layout that draws it."
+  },
+  "nav": {
+    "defaultMessage": "In menu",
+    "description": "The heading of the column, and the name of the filter, for whether a menu of the site lists a page."
+  },
+  "allView": {
+    "defaultMessage": "All pages",
+    "description": "The name of the view of the pages' tree that the admin starts with: every page, in the order of the site, the home page open onto those under it. Shown as the first tab over the tree, beside the views a user has saved."
   },
   "home": {
     "defaultMessage": "Home",

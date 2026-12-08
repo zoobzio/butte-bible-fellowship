@@ -125,14 +125,14 @@ describe("the build", () => {
       "web.sermons.list",
       "web.staff.list",
     ]);
-    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(49);
+    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(51);
     expect(
       names
         .filter((name) => !/^(admin|web)\./.test(name))
         .map((name) => name.split(".")[0])
         .filter((group, at, groups) => groups.indexOf(group) === at),
     ).toEqual(["identities", "pages", "users", "views"]);
-    expect(names).toHaveLength(99);
+    expect(names).toHaveLength(101);
   });
 });
 
@@ -3016,6 +3016,38 @@ describe("views", () => {
     expect(
       await db.build.selectFrom("views").selectAll().execute(),
     ).toHaveLength(0);
+  });
+});
+
+describe("admin.pages", () => {
+  const mark = async () => (await db.admin.pages.mark.first())?.version;
+
+  it("moves the mark of the pages with a page made, written or removed, and leaves it where nothing is", async () => {
+    const before = await mark();
+    expect(before).toMatch(/^1:\d/);
+    const home = await db.pages.tree.first();
+    expect(await mark()).toBe(before);
+
+    const made = await db.pages.create.first({
+      parent: home!.id,
+      slug: "marked",
+      title: "Marked",
+      description: null,
+      nav: true,
+      kind: "stack",
+      config: "{}",
+      regions: "{}",
+    });
+    const added = await mark();
+    expect(added).toMatch(/^2:/);
+
+    await db.pages.publish.first({ id: made!.id });
+    const written = await mark();
+    expect(written).not.toBe(added);
+
+    await db.pages.delete.first({ id: made!.id });
+    expect(await mark()).toMatch(/^1:/);
+    expect(await mark()).not.toBe(written);
   });
 });
 

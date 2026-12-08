@@ -9,6 +9,7 @@ import {
   SORT_DIRECTIONS,
 } from "./listing";
 import { DATE_OPERATORS, MATCH_OPERATORS, TEXT_OPERATORS } from "./operators";
+import { PAGE_SORT_KEYS } from "./pages";
 import { PERSON_SORT_KEYS } from "./person";
 
 /** How long a view's name may be. */
@@ -19,6 +20,9 @@ export const VIEW_CLAUSES_SIZE = 50;
 
 /** How many columns a view may put in order, or pin to a side. */
 export const VIEW_COLUMNS_SIZE = 100;
+
+/** How many folders of a tree a view may hold open. */
+export const VIEW_FOLDERS_SIZE = 1000;
 
 /** Every operator a filter may name, whatever the kind of column. */
 const OPERATORS = keys({
@@ -332,6 +336,67 @@ export const sermonView = timelineView({
 });
 
 /**
+ * The schema of a view over one of the admin's explorers: the explorer's
+ * arrangement as it is saved, and as it is put back. An explorer sorts by
+ * one column at a time, and has neither columns to arrange nor pages, so
+ * its view is the sort, the search and the folders that stand open:
+ * `sorts` names the columns the list's API sorts by and `columns` the ones
+ * it filters by, as a table's do. The folders are the tree's own to name,
+ * and are left as they come: one the tree no longer holds is not opened.
+ * Every member has a default, so a view saved before a member existed
+ * still reads.
+ *
+ * What it yields is the explorer's snapshot, member for member.
+ */
+export const explorerView = ({
+  sorts,
+  columns,
+}: {
+  sorts: readonly string[];
+  columns: readonly string[];
+}) =>
+  z.object({
+    sortField: among(sorts, "a column to sort by")
+      .nullable()
+      .default(null)
+      .meta({
+        description:
+          "The column the list is sorted by. None, the list's own order.",
+      }),
+    sortDirection: z.enum(SORT_DIRECTIONS).default("asc").meta({
+      description: "Which way the list is sorted.",
+    }),
+    clauses: clauses(columns),
+    interval,
+    expanded: z.array(z.string()).max(VIEW_FOLDERS_SIZE).default([]).meta({
+      description:
+        "The folders of the tree that stand open, each by the id the tree knows it by. Empty, none.",
+    }),
+  });
+
+/**
+ * The columns of the pages a view may filter by: the search's own
+ * filters.
+ */
+export const PAGE_VIEW_COLUMNS = [
+  "title",
+  "slug",
+  "status",
+  "kind",
+  "nav",
+  "updatedAt",
+] as const;
+
+export const pageView = explorerView({
+  sorts: PAGE_SORT_KEYS,
+  columns: PAGE_VIEW_COLUMNS,
+}).meta({
+  id: "PageView",
+  description:
+    "A view of the site's pages: the tree's sort, its search and the pages that stand open onto those under them.",
+});
+
+/**
  * The schema each list's views are held to, by the list's name: what a
  * view's payload is checked against before it is saved, and what the admin
  * reads a stored one through.
@@ -341,6 +406,7 @@ export const VIEW_PAYLOADS = {
   content: contentView,
   events: eventView,
   sermons: sermonView,
+  pages: pageView,
 } satisfies Record<z.infer<typeof viewSurface>, z.ZodType>;
 
 export const viewList = z.object({
@@ -397,10 +463,17 @@ export const sermonViewBody = viewBody(sermonView).meta({
     "A view of the sermons as it is saved: what a save writes, or replaces.",
 });
 
+export const pageViewBody = viewBody(pageView).meta({
+  id: "PageViewBody",
+  description:
+    "A view of the site's pages as it is saved: what a save writes, or replaces.",
+});
+
 /** What a save of a view carries, by the list the view is of. */
 export const VIEW_BODIES = {
   people: peopleViewBody,
   content: contentViewBody,
   events: eventViewBody,
   sermons: sermonViewBody,
+  pages: pageViewBody,
 } satisfies Record<z.infer<typeof viewSurface>, z.ZodType>;

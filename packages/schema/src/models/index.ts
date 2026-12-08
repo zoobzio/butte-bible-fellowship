@@ -10,6 +10,7 @@ export * from "./home";
 export * from "./link";
 export * from "./listing";
 export * from "./page";
+export * from "./pages";
 export * from "./path";
 export * from "./resource";
 export * from "./sermon";

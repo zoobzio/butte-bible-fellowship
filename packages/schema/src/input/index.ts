@@ -7,6 +7,8 @@ export * from "./folder";
 export * from "./home";
 export * from "./listing";
 export * from "./operators";
+export * from "./pages";
+export * from "./search";
 export * from "./sermon";
 export * from "./person";
 export * from "./view";

@@ -5,6 +5,7 @@ import type {
   FoldersProvider,
 } from "../types/content";
 import type { EventsProvider } from "../types/events";
+import type { PageBranchesProvider } from "../types/pages";
 import type { PeopleProvider } from "../types/people";
 import type { SermonsProvider, YoutubeProvider } from "../types/sermons";
 import type {
@@ -40,6 +41,10 @@ export const DocumentsContract =
 
 /** The contract of the folders of the content, each by its id. */
 export const FoldersContract = apiary.contract<FoldersProvider>("bbf.folders");
+
+/** The contract of the site's pages as the admin lists them, a branch at a time. */
+export const PageBranchesContract =
+  apiary.contract<PageBranchesProvider>("bbf.pages");
 
 /** The contract of the site's home page. */
 export const HomeContract = apiary.contract<HomeProvider>("bbf.home");

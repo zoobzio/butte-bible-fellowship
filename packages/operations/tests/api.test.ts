@@ -525,6 +525,151 @@ describe("the saved views", () => {
   });
 });
 
+describe("the pages", () => {
+  interface Entry {
+    id: string;
+    slug: string;
+    count: number;
+  }
+
+  interface Branch {
+    page: Entry;
+    pages: Entry[];
+    since: string;
+  }
+
+  const ids: Record<string, string> = {};
+
+  /** The slugs a search of a branch lists, in the order it lists them. */
+  const search = async (body: Record<string, unknown> = {}) => {
+    const answer = await call("postPagesSearch", { body });
+    expect(answer.status).toBe(200);
+    return answer.body as Branch;
+  };
+
+  const slugs = async (body?: Record<string, unknown>) =>
+    (await search(body)).pages.map((page) => page.slug);
+
+  // Home holds About, which holds Staff and Beliefs, and Events: About and
+  // Staff are published, the rest are drafts.
+  beforeAll(async () => {
+    const tree = await call("getPages");
+    ids.home = (tree.body as { id: string }).id;
+    const make = async (parent: string, slug: string, title: string) => {
+      const made = await call("postPages", {
+        body: { parentId: ids[parent], slug, title, kind: "stack" },
+      });
+      expect(made.status).toBe(201);
+      ids[slug] = (made.body as { id: string }).id;
+    };
+    await make("home", "about", "About Us");
+    await make("home", "events", "Events");
+    await make("about", "staff", "Our Staff");
+    await make("about", "beliefs", "What We Believe");
+    for (const slug of ["about", "staff"]) {
+      await call("putPagesByIdPublished", { path: { id: ids[slug]! } });
+    }
+  });
+
+  it("lists a branch as the site has it: the page, and those under it, each with how many it holds", async () => {
+    const home = await search();
+    expect(home.page).toMatchObject({ id: ids.home, path: "/", count: 2 });
+    expect(home.pages).toEqual([
+      expect.objectContaining({
+        id: ids.about,
+        parentId: ids.home,
+        slug: "about",
+        path: "/about",
+        title: "About Us",
+        status: "published",
+        kind: "stack",
+        nav: true,
+        position: 0,
+        count: 2,
+      }),
+      expect.objectContaining({ slug: "events", status: "draft", count: 0 }),
+    ]);
+
+    const about = await search({ path: "/about/" });
+    expect(about.page.id).toBe(ids.about);
+    expect(about.pages.map((page) => page.slug)).toEqual(["staff", "beliefs"]);
+  });
+
+  it("finds a page anywhere, and lists what leads to it", async () => {
+    const home = await search({ q: "staff" });
+    expect(home.page.count).toBe(1);
+    expect(home.pages).toEqual([
+      expect.objectContaining({ slug: "about", count: 1 }),
+    ]);
+    expect(await slugs({ path: "/about", q: "staff" })).toEqual(["staff"]);
+    expect(await slugs({ q: "stafff" })).toEqual(["about"]);
+    expect(await slugs({ q: "nothing of the kind" })).toEqual([]);
+  });
+
+  it("filters by a clause on a column, and sorts by one", async () => {
+    const published = [{ field: "status", operator: "is", value: "published" }];
+    expect(await slugs({ filters: published })).toEqual(["about"]);
+    expect(await slugs({ path: "/about", filters: published })).toEqual([
+      "staff",
+    ]);
+    expect(
+      await slugs({
+        path: "/about",
+        filters: [{ field: "title", operator: "starts with", value: "what" }],
+      }),
+    ).toEqual(["beliefs"]);
+    expect(
+      await slugs({
+        filters: [{ field: "nav", operator: "not", value: true }],
+      }),
+    ).toEqual([]);
+    expect(
+      await slugs({
+        filters: [
+          { field: "updatedAt", operator: "after", value: "2999-01-01" },
+        ],
+      }),
+    ).toEqual([]);
+    expect(
+      await slugs({ sort: { field: "title", direction: "desc" } }),
+    ).toEqual(["events", "about"]);
+    expect(await slugs({ path: "/about", sort: { field: "slug" } })).toEqual([
+      "beliefs",
+      "staff",
+    ]);
+  });
+
+  it("answers a search asked since the mark the pages stand at with nothing, until a page is written", async () => {
+    const { since } = await search();
+    const still = await call("postPagesSearch", { body: { since } });
+    expect(still.status).toBe(200);
+    expect(still.body).toBeNull();
+
+    await call("deletePagesByIdPublished", { path: { id: ids.staff! } });
+    const moved = await search({ since });
+    expect(moved.since).not.toBe(since);
+  });
+
+  it("refuses a path no page is at, a column filtered twice by one operator, and a caller without the scope", async () => {
+    const nowhere = await call("postPagesSearch", { body: { path: "/nope" } });
+    expect(nowhere.status).toBe(404);
+
+    const clause = { field: "title", operator: "contains", value: "a" };
+    const twice = await call("postPagesSearch", {
+      body: { filters: [clause, { ...clause, value: "b" }] },
+    });
+    expect(twice.status).toBe(400);
+    const unknown = await call("postPagesSearch", {
+      body: { filters: [{ field: "title", operator: "before", value: "a" }] },
+    });
+    expect(unknown.status).toBe(400);
+
+    const writer = { scopes: ["pages:write"], user: admin.user };
+    expect((await call("postPagesSearch", {}, writer)).status).toBe(403);
+    expect((await call("postPagesSearch", {}, null)).status).toBe(401);
+  });
+});
+
 describe("the preset", () => {
   it("reads the users of the admin through the database of the API", async () => {
     const users = await call("getUsers");

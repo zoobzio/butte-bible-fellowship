@@ -1,4 +1,9 @@
-import type { DATE_OPERATORS, TEXT_OPERATORS, listing } from "@bbf/schema";
+import type {
+  DATE_OPERATORS,
+  MATCH_OPERATORS,
+  TEXT_OPERATORS,
+  listing,
+} from "@bbf/schema";
 import type { DateOperator, TextOperator } from "@bbf/schema/types";
 import type { z } from "zod";
 
@@ -53,3 +58,24 @@ export interface Window {
   size: number;
   offset: number;
 }
+
+/** Every operator's suffix, whatever the kind of column it filters. */
+export type Suffixes = typeof TEXT_OPERATORS &
+  typeof DATE_OPERATORS &
+  typeof MATCH_OPERATORS;
+
+/** A filter of a search, as its body carries one: a clause on a column. */
+export interface Clause {
+  field: string;
+  operator: keyof Suffixes;
+  value: unknown;
+}
+
+/**
+ * The filters of a search by key: each clause under its column's key and
+ * its operator's suffix, as the schema spells them, `nameContains`, with
+ * the value it carries. What a query string named one by one.
+ */
+export type Filters<C extends Clause> = {
+  [F in C as `${F["field"]}${Suffixes[F["operator"]]}`]?: F["value"];
+};

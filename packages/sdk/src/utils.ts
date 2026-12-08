@@ -8,6 +8,17 @@ import { TIMEOUTS } from "./constants";
 export const read = [withDedupe(), withRetry(), withTimeout(TIMEOUTS.read)];
 
 /**
+ * The search of a list, a `POST …/search`: a read with a body. It writes
+ * nothing, so it is treated as a `GET` is, and sent again where a `POST`
+ * that writes would not be.
+ */
+export const search = [
+  withDedupe(),
+  withRetry({ methods: ["POST"] }),
+  withTimeout(TIMEOUTS.read),
+];
+
+/**
  * A write: sent once. A request that failed may still have been applied,
  * and the SDK does not guess: the caller decides whether to send it again.
  */

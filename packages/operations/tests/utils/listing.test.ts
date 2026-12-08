@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   param,
   toDaySearch,
+  toFilters,
   toListing,
   toTextSearch,
 } from "../../src/utils/listing";
@@ -12,6 +13,25 @@ describe("param", () => {
     expect(param("is")).toBe("is");
     expect(param("not contains")).toBe("not_contains");
     expect(param("on or before")).toBe("on_or_before");
+  });
+});
+
+describe("toFilters", () => {
+  it("keys each clause by its column and its operator's suffix, as a query string named it", () => {
+    expect(
+      toFilters([
+        { field: "name", operator: "not contains", value: "smith" },
+        { field: "status", operator: "is", value: "draft" },
+        { field: "nav", operator: "not", value: true },
+        { field: "updatedAt", operator: "on or before", value: "2026-10-17" },
+      ]),
+    ).toEqual({
+      nameNotContains: "smith",
+      statusIs: "draft",
+      navNot: true,
+      updatedAtOnOrBefore: "2026-10-17",
+    });
+    expect(toFilters([])).toEqual({});
   });
 });
 

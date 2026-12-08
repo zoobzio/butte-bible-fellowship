@@ -1,8 +1,10 @@
 import type { ListingQuery } from "@bbf/schema/types";
 
 import type {
+  Clause,
   DayFilters,
   DaySearch,
+  Filters,
   Listing,
   Param,
   TextFilters,
@@ -10,7 +12,7 @@ import type {
   Window,
 } from "./types";
 
-import { DATE_OPERATORS, TEXT_OPERATORS } from "@bbf/schema";
+import { DATE_OPERATORS, MATCH_OPERATORS, TEXT_OPERATORS } from "@bbf/schema";
 import { collect, entries, keys } from "objectively";
 
 /**
@@ -20,6 +22,24 @@ import { collect, entries, keys } from "objectively";
  */
 export const param = <S extends string>(operator: S): Param<S> =>
   operator.replaceAll(" ", "_") as Param<S>;
+
+/** Every operator's suffix, whatever the kind of column it filters. */
+const SUFFIXES = { ...TEXT_OPERATORS, ...DATE_OPERATORS, ...MATCH_OPERATORS };
+
+/**
+ * The filters of a search by key, each clause of its body under its
+ * column's key and its operator's suffix: `nameContains` from a `contains`
+ * on `name`. What the helpers below read, as they read a query string's.
+ * The schema of a search holds a column to each operator once, so no
+ * clause is lost under another's key.
+ */
+export const toFilters = <C extends Clause>(clauses: readonly C[]) =>
+  Object.fromEntries(
+    clauses.map(({ field, operator, value }) => [
+      `${field}${SUFFIXES[operator]}`,
+      value,
+    ]),
+  ) as Filters<C>;
 
 /**
  * The filters on each text column as a list query's SQL takes them,

@@ -17,6 +17,7 @@ describe("viewSurface", () => {
     expect(viewSurface.parse("content")).toBe("content");
     expect(viewSurface.parse("events")).toBe("events");
     expect(viewSurface.parse("sermons")).toBe("sermons");
+    expect(viewSurface.parse("pages")).toBe("pages");
     expect(viewSurface.safeParse("hymns").success).toBe(false);
   });
 });

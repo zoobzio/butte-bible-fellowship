@@ -10,6 +10,7 @@ export const VIEW_SURFACES = [
   "content",
   "events",
   "sermons",
+  "pages",
 ] as const;
 
 export const viewSurface = z.enum(VIEW_SURFACES).meta({

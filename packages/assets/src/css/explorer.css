@@ -1,0 +1,334 @@
+/*
+ * Foundation's explorer, as the admin shows the pages of the site: the
+ * toolbar the data browser has, its search styled with the others', over
+ * one tree on a card. Each row is a line of the same widths, the label
+ * taking the room there is and the cells after it standing at fixed
+ * ones, so the cells of one row stand under the cells of the next
+ * whatever its depth.
+ */
+
+.f-explorer {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.f-explorer svg {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+/* The toolbar: the search, which takes the room, then the sort and the refresh. */
+.f-explorer-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/*
+ * The controls: the sort, the refresh, a row's actions and what is done to
+ * the selection, outlined as the browser's are.
+ */
+.f-explorer-toolbar > .f-button,
+.f-explorer-bulk-actions > .f-button,
+.f-explorer-node-actions .f-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-sm);
+  background: transparent;
+  color: var(--on-surface);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.f-explorer-toolbar > .f-button {
+  min-height: calc(var(--space-6) + 2 * var(--space-1) + 2px);
+  min-width: calc(var(--space-6) + 2 * var(--space-1) + 2px);
+}
+
+.f-explorer-toolbar > .f-button:hover,
+.f-explorer-bulk-actions > .f-button:hover,
+.f-explorer-node-actions .f-button:hover {
+  color: var(--on-surface-high-contrast);
+  border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+  background: color-mix(in oklab, var(--primary-container) 30%, transparent);
+}
+
+.f-explorer-toolbar > .f-button:focus-visible,
+.f-explorer-node-actions .f-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* What is done to the selection, on a bar over the tree. */
+.f-explorer-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-md);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+  font-size: var(--label-size);
+}
+
+.f-explorer-bulk-actions-count {
+  margin-right: auto;
+}
+
+.f-explorer-bulk-actions > .f-button {
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font: var(--type-label);
+}
+
+/* The tree, a card. It dims while the whole of it is asked for again. */
+.f-explorer-tree {
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-md);
+  background: var(--surface);
+  font-size: var(--body-size);
+  transition: opacity var(--transition-fast);
+}
+
+.f-explorer-loading .f-explorer-tree {
+  opacity: 0.6;
+  transition-delay: 300ms;
+}
+
+/*
+ * A row: the toggle, the label, which takes the room there is, then the
+ * cells and the actions.
+ */
+.f-explorer-tree .f-tree-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--space-7) + var(--space-1));
+  padding: 0 var(--space-3);
+  border-radius: var(--shape-sm);
+  color: var(--on-surface);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast);
+}
+
+/*
+ * A row's depth is its indent, a step to a level, for the levels a site's
+ * pages reach and a few to spare. A page that holds none has no toggle,
+ * so it is indented by one more: its label starts where the others' do.
+ */
+.f-explorer-tree .f-tree-item[data-kind="file"] {
+  padding-left: calc(var(--space-3) + var(--space-4) + var(--space-2));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="2"] {
+  padding-left: calc(var(--space-3) + 1 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="2"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 1 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+.f-explorer-tree .f-tree-item[data-indent="3"] {
+  padding-left: calc(var(--space-3) + 2 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="3"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 2 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+.f-explorer-tree .f-tree-item[data-indent="4"] {
+  padding-left: calc(var(--space-3) + 3 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="4"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 3 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+.f-explorer-tree .f-tree-item[data-indent="5"] {
+  padding-left: calc(var(--space-3) + 4 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="5"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 4 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+.f-explorer-tree .f-tree-item[data-indent="6"] {
+  padding-left: calc(var(--space-3) + 5 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="6"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 5 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+.f-explorer-tree .f-tree-item[data-indent="7"] {
+  padding-left: calc(var(--space-3) + 6 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="7"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 6 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+.f-explorer-tree .f-tree-item[data-indent="8"] {
+  padding-left: calc(var(--space-3) + 7 * var(--space-5));
+}
+
+.f-explorer-tree .f-tree-item[data-indent="8"][data-kind="file"] {
+  padding-left: calc(
+    var(--space-3) + 7 * var(--space-5) + var(--space-4) + var(--space-2)
+  );
+}
+
+/* A row lights as the pointer comes over it, and one selected stays lit. */
+.f-explorer-tree .f-tree-item:hover {
+  background: color-mix(in oklab, var(--primary-container) 25%, transparent);
+}
+
+.f-explorer-tree .f-tree-item[data-checked] {
+  background: color-mix(in oklab, var(--primary-container) 40%, transparent);
+}
+
+.f-explorer-tree .f-tree-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.f-explorer-tree .f-tree-item > svg {
+  color: var(--on-surface-muted);
+}
+
+/*
+ * The toggle, a row's first mark: a chevron that points down once the
+ * page stands open onto those under it.
+ */
+.f-explorer-tree .f-tree-item[data-kind="folder"] > svg:first-child {
+  transform: rotate(-90deg);
+  transition: transform var(--transition-fast);
+}
+
+.f-explorer-tree
+  .f-tree-item[data-kind="folder"][data-expanded]
+  > svg:first-child {
+  transform: none;
+}
+
+/* A page whose branch is out: its marks breathe until it lands. */
+.f-explorer-tree .f-tree-item[data-pending] > svg {
+  animation: f-explorer-pending 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes f-explorer-pending {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f-explorer-tree .f-tree-item[data-pending] > svg {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+.f-explorer-node-select {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The label: all the room the cells leave. */
+.f-explorer-tree .f-tree-item > .f-span,
+.f-explorer-tree .f-tree-item > .f-anchor {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--on-surface-high-contrast);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* How many pages a page opens onto, after its name. */
+.f-explorer-node-count {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--shape-full);
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+  font: var(--type-label);
+}
+
+/* A cell: a column of the row, at the width its column keeps down the tree. */
+.f-explorer-cell {
+  flex: none;
+  width: 8rem;
+  overflow: hidden;
+  color: var(--on-surface-muted);
+  font: var(--type-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.f-explorer-cell[data-column="status"],
+.f-explorer-cell[data-column="kind"] {
+  width: 6rem;
+}
+
+.f-explorer-cell[data-column="nav"] {
+  width: 4rem;
+}
+
+.f-explorer-cell[data-column="updatedAt"] {
+  width: 11rem;
+}
+
+/* A narrow page keeps the tree and each page's status, and lets the rest go. */
+@media (max-width: 60rem) {
+  .f-explorer-cell:not([data-column="status"]) {
+    display: none;
+  }
+}
+
+.f-explorer-node-actions {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Nothing found, or no page yet: a line where the tree would be. */
+.f-explorer-empty {
+  padding: var(--space-7) var(--space-4);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-md);
+  background: var(--surface);
+  color: var(--on-surface-muted);
+  font: var(--type-body);
+  text-align: center;
+}

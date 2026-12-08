@@ -69,3 +69,5 @@ export type EventArguments = Arguments<Contract, "admin.events.create">;
 export type PersonArguments = Arguments<Contract, "admin.people.create">;
 
 export type SermonArguments = Arguments<Contract, "admin.sermons.create">;
+
+export type PageEntryRow = Omit<Row<Contract, "admin.pages.branch">, "own">;

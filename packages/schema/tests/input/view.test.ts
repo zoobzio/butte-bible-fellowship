@@ -4,9 +4,11 @@ import {
   CONTENT_VIEW_COLUMNS,
   EVENT_CALENDAR_VIEWS,
   EVENT_VIEW_COLUMNS,
+  PAGE_VIEW_COLUMNS,
   PEOPLE_VIEW_COLUMNS,
   VIEW_BODIES,
   VIEW_CLAUSES_SIZE,
+  VIEW_FOLDERS_SIZE,
   VIEW_NAME_LENGTH,
   VIEW_PAYLOADS,
   browserView,
@@ -15,6 +17,9 @@ import {
   contentViewBody,
   eventView,
   eventViewBody,
+  explorerView,
+  pageView,
+  pageViewBody,
   SERMON_VIEW_COLUMNS,
   sermonView,
   sermonViewBody,
@@ -361,6 +366,108 @@ describe("contentView", () => {
   });
 });
 
+describe("explorerView", () => {
+  const view = explorerView({ sorts: ["title"], columns: ["title", "slug"] });
+
+  it("fills in whatever a view leaves out, so one saved before a member existed reads", () => {
+    expect(view.parse({})).toEqual({
+      sortField: null,
+      sortDirection: "asc",
+      clauses: [],
+      interval: 0,
+      expanded: [],
+    });
+  });
+
+  it("sorts by the columns named to sort by, and filters by the ones named to filter by", () => {
+    expect(view.safeParse({ sortField: "title" }).success).toBe(true);
+    expect(view.safeParse({ sortField: "slug" }).success).toBe(false);
+    expect(
+      view.safeParse({
+        clauses: [{ kind: "filter", key: "slug", value: "welcome" }],
+      }).success,
+    ).toBe(true);
+    expect(
+      view.safeParse({
+        clauses: [{ kind: "filter", key: "body", value: "welcome" }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("holds open the folders it names, as the tree names them, and only so many", () => {
+    expect(view.parse({ expanded: ["%2F", "%2F/about"] }).expanded).toEqual([
+      "%2F",
+      "%2F/about",
+    ]);
+    expect(
+      view.safeParse({
+        expanded: Array.from({ length: VIEW_FOLDERS_SIZE + 1 }, () => "%2F"),
+      }).success,
+    ).toBe(false);
+    expect(view.safeParse({ expanded: [3] }).success).toBe(false);
+  });
+});
+
+describe("pageView", () => {
+  const DRAFTS = {
+    sortField: "updatedAt",
+    sortDirection: "desc",
+    clauses: [
+      { kind: "literal", key: "text", value: "staff" },
+      { kind: "filter", key: "status", op: "is", value: "draft" },
+      { kind: "filter", key: "nav", op: "not", value: "true" },
+    ],
+    interval: 30_000,
+    expanded: ["%2F", "%2F/about"],
+  };
+
+  it("accepts the pages tree's arrangement, and hands it back as it came", () => {
+    expect(pageView.parse(DRAFTS)).toEqual(DRAFTS);
+    expect(pageView.parse({})).toEqual({
+      sortField: null,
+      sortDirection: "asc",
+      clauses: [],
+      interval: 0,
+      expanded: [],
+    });
+  });
+
+  it("drops what is no part of an arrangement, what is selected with it", () => {
+    expect(pageView.parse({ ...DRAFTS, selected: ["3"] })).toEqual(DRAFTS);
+  });
+
+  it("sorts by a column the API sorts the pages by, and no other", () => {
+    const sorted = (sortField: string) =>
+      pageView.safeParse({ sortField }).success;
+    expect(sorted("position")).toBe(true);
+    expect(sorted("title")).toBe(true);
+    expect(sorted("nav")).toBe(false);
+    expect(sorted("description")).toBe(false);
+  });
+
+  it("filters by a column the API filters the pages by, and by no other", () => {
+    const filtered = (filter: Record<string, string>) =>
+      pageView.safeParse({ clauses: [{ kind: "filter", ...filter }] }).success;
+    for (const key of PAGE_VIEW_COLUMNS) {
+      expect(filtered({ key, value: "x" }), key).toBe(true);
+    }
+    expect(filtered({ key: "description", value: "x" })).toBe(false);
+    expect(filtered({ key: "title", op: "sounds like", value: "x" })).toBe(
+      false,
+    );
+  });
+
+  it("is saved under a name", () => {
+    expect(pageViewBody.parse({ name: " Drafts ", payload: DRAFTS })).toEqual({
+      name: "Drafts",
+      payload: DRAFTS,
+    });
+    expect(pageViewBody.safeParse({ name: "", payload: {} }).success).toBe(
+      false,
+    );
+  });
+});
+
 describe("VIEW_PAYLOADS and VIEW_BODIES", () => {
   it("have a schema for every list that has views", () => {
     expect(Object.keys(VIEW_PAYLOADS)).toEqual([...VIEW_SURFACES]);
@@ -369,6 +476,8 @@ describe("VIEW_PAYLOADS and VIEW_BODIES", () => {
     expect(VIEW_BODIES.people).toBe(peopleViewBody);
     expect(VIEW_PAYLOADS.content).toBe(contentView);
     expect(VIEW_BODIES.content).toBe(contentViewBody);
+    expect(VIEW_PAYLOADS.pages).toBe(pageView);
+    expect(VIEW_BODIES.pages).toBe(pageViewBody);
   });
 });
 
