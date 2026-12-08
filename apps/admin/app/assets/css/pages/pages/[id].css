@@ -1,0 +1,20 @@
+/* Whether the page is on the site: a pill beside the button that changes it. */
+.page-status {
+  align-self: center;
+  padding: var(--space-1) var(--space-3);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-full);
+  color: var(--on-surface-muted);
+  font: var(--type-label);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.page-status[data-status="published"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.page-error {
+  margin: 0 0 var(--space-3);
+  color: var(--error);
+}

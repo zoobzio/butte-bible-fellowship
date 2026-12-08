@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useHead, useNuxtApp } from "#imports";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SermonCard from "~/components/SermonCard.vue";
 import SermonGrid from "~/components/SermonGrid.vue";
 import Page from "~/pages/sermons.vue";

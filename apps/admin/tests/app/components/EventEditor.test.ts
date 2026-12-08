@@ -225,7 +225,7 @@ describe("EventEditor", () => {
       "End time must be after the start time",
     );
     expect(wrapper.find("#event-end").attributes("aria-invalid")).toBe("true");
-    expect(wrapper.find(".event-editor-error").exists()).toBe(false);
+    expect(wrapper.find(".record-form-error").exists()).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -239,13 +239,13 @@ describe("EventEditor", () => {
     const wrapper = mount(EventEditor, { props: { record: WORSHIP } });
     await wrapper.find("form").trigger("submit");
     await vi.waitFor(() =>
-      expect(wrapper.find(".event-editor-error").exists()).toBe(true),
+      expect(wrapper.find(".record-form-error").exists()).toBe(true),
     );
-    const error = wrapper.find(".event-editor-error");
+    const error = wrapper.find(".record-form-error");
     expect(error.attributes("role")).toBe("alert");
     expect(error.text()).toBe("The server is away.");
     expect(useRouter().push).not.toHaveBeenCalled();
-    expect(wrapper.find(".event-editor-save").text()).toBe("Save");
+    expect(wrapper.find(".record-form-save").text()).toBe("Save");
   });
 
   it("leaves the save to the page that holds its record: no button of its own, the form handed in", async () => {
@@ -253,7 +253,7 @@ describe("EventEditor", () => {
     const fetch = vi.fn(async () => changed);
     vi.stubGlobal("$fetch", fetch);
     const { wrapper, drafts } = mountHeld(EventEditor, WORSHIP);
-    expect(wrapper.find("button.event-editor-save").exists()).toBe(false);
+    expect(wrapper.find("button.record-form-save").exists()).toBe(false);
     expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
@@ -294,12 +294,12 @@ describe("EventEditor", () => {
     await wrapper.vm.$nextTick();
     expect(drafts.errors.value).toEqual(["The server is away."]);
     expect(drafts.dirty.value).toBe(true);
-    expect(wrapper.find(".event-editor-error").exists()).toBe(false);
+    expect(wrapper.find(".record-form-error").exists()).toBe(false);
   });
 
   it("keeps its own save for a new event, whatever page it is drawn on", () => {
     const { wrapper, drafts } = mountHeld(EventEditor, null);
-    expect(wrapper.find("button.event-editor-save").text()).toBe("Save");
+    expect(wrapper.find("button.record-form-save").text()).toBe("Save");
     expect(drafts.open.value).toBe(false);
   });
 });

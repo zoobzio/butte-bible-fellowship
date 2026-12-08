@@ -29,7 +29,7 @@ const open = async (wrapper: ReturnType<typeof mount>) => {
 describe("ContentBody", () => {
   it("shows what is written as the page it is, under its heading, with nothing to save", () => {
     const wrapper = mount(ContentBody, { props: { record: HOME, address } });
-    const title = wrapper.find("h2.content-body-title");
+    const title = wrapper.find("h2.record-body-title");
     expect(title.text()).toBe("Content");
     expect(content(wrapper).html()).toContain("<p>Has served since 2010.</p>");
     expect(content(wrapper).attributes("aria-labelledby")).toBe(
@@ -37,12 +37,12 @@ describe("ContentBody", () => {
     );
     expect(content(wrapper).attributes("tabindex")).toBe("0");
     expect(
-      wrapper.find(".content-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
     expect(
       wrapper.find(".f-data-editor").attributes("data-mounted"),
     ).toBeUndefined();
-    expect(wrapper.find(".content-body-actions").exists()).toBe(false);
+    expect(wrapper.find(".record-body-actions").exists()).toBe(false);
   });
 
   it("tells the page's outline, its headings given the ids it links to, and again as it is written", async () => {
@@ -91,7 +91,7 @@ describe("ContentBody", () => {
     const { wrapper, drafts } = mountHeld(ContentBody, HOME, { address });
     expect(drafts.open.value).toBe(false);
     await open(wrapper);
-    expect(wrapper.find(".content-body").attributes("data-editing")).toBe(
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
       "true",
     );
     expect(wrapper.find(".f-data-editor").attributes("data-mounted")).toBe(
@@ -99,7 +99,7 @@ describe("ContentBody", () => {
     );
     expect(content(wrapper).attributes("contenteditable")).toBe("true");
     expect(wrapper.find('[data-tool="bold"]').exists()).toBe(true);
-    expect(wrapper.find(".content-body-actions").exists()).toBe(false);
+    expect(wrapper.find(".record-body-actions").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("Save");
     expect(wrapper.text()).not.toContain("Cancel");
     // Nothing is written yet, but the editor is open: there to put back.
@@ -114,7 +114,7 @@ describe("ContentBody", () => {
     });
     await content(wrapper).trigger("focus");
     await wrapper.vm.$nextTick();
-    expect(wrapper.find(".content-body").attributes("data-editing")).toBe(
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
       "true",
     );
   });
@@ -155,7 +155,7 @@ describe("ContentBody", () => {
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
     expect(
-      wrapper.find(".content-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
     expect(content(wrapper).attributes("contenteditable")).toBeUndefined();
     expect(content(wrapper).html()).toContain(
@@ -178,14 +178,14 @@ describe("ContentBody", () => {
     expect(fetch).not.toHaveBeenCalled();
     expect(drafts.open.value).toBe(false);
     expect(
-      wrapper.find(".content-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
     expect(content(wrapper).attributes("contenteditable")).toBeUndefined();
     expect(content(wrapper).html()).toContain("<p>Has served since 2010.</p>");
 
     // The page can be clicked into again.
     await open(wrapper);
-    expect(wrapper.find(".content-body").attributes("data-editing")).toBe(
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
       "true",
     );
   });
@@ -197,7 +197,7 @@ describe("ContentBody", () => {
     await wrapper.vm.$nextTick();
     expect(drafts.open.value).toBe(false);
     expect(
-      wrapper.find(".content-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
   });
 
@@ -219,7 +219,7 @@ describe("ContentBody", () => {
     expect(drafts.errors.value).toEqual(["The server is away."]);
     expect(drafts.dirty.value).toBe(true);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    expect(wrapper.find(".content-body").attributes("data-editing")).toBe(
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
       "true",
     );
     expect(content(wrapper).text()).toBe("Since 2010.");

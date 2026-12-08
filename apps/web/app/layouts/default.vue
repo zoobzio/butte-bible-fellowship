@@ -30,9 +30,5 @@ useHead(() => ({
 </template>
 
 <style>
-.site-main {
-  display: block;
-  min-height: 60vh;
-  padding-bottom: var(--space-9);
-}
+@import "~/assets/css/layouts/default.css";
 </style>

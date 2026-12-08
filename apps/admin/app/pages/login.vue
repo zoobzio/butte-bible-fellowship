@@ -39,47 +39,5 @@ const href = `/api/auth/login?${new URLSearchParams({ redirect })}`;
 </template>
 
 <style>
-.admin-login {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-3);
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: var(--space-6) var(--space-4);
-  text-align: center;
-}
-
-.admin-login-logo {
-  display: block;
-  width: var(--space-9);
-  height: var(--space-9);
-  color: var(--primary);
-}
-
-.admin-login-title {
-  margin: 0;
-  font: var(--type-headline);
-  font-family: var(--font-display);
-  letter-spacing: var(--type-headline-letter-spacing);
-  color: var(--on-surface-high-contrast);
-}
-
-.admin-login-tag {
-  margin: 0 0 var(--space-4);
-  font: var(--type-label);
-  font-variant-caps: all-small-caps;
-  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
-  color: var(--primary);
-}
-
-.admin-login-action {
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--shape-sm);
-  background: var(--primary);
-  color: var(--on-primary);
-  font: var(--type-body);
-  font-weight: var(--weight-medium);
-  text-decoration: none;
-}
+@import "~/assets/css/pages/login.css";
 </style>

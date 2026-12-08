@@ -28,38 +28,5 @@ const listed = useEventListing(() => events);
 </template>
 
 <style>
-.event-schedule {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--space-4) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.event-schedule li {
-  display: grid;
-  line-height: 1.6;
-}
-
-.event-schedule a {
-  color: var(--on-surface-high-contrast);
-  text-decoration-color: transparent;
-}
-
-.event-schedule a:hover {
-  color: var(--primary-high-contrast);
-  text-decoration-color: currentColor;
-}
-
-.event-schedule-time {
-  font-size: var(--label-size);
-  font-variant-numeric: tabular-nums;
-  color: var(--on-surface);
-}
-
-.event-schedule-none {
-  margin: 0;
-  color: var(--on-surface-muted);
-}
+@import "~/assets/css/components/event-schedule.css";
 </style>

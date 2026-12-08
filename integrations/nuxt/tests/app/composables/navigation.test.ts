@@ -3,10 +3,19 @@ import { ref } from "vue";
 
 import type { NavigationLink } from "#layers/bbf/app/types/navigation";
 
-import { setAppConfig, setLocale, setRoutePath, useNuxtApp } from "#imports";
+import {
+  setAppConfig,
+  setLocale,
+  setRouteBack,
+  setRoutePath,
+  useNuxtApp,
+  useRouter,
+} from "#imports";
 import {
   useHeaderHeight,
   useNavigation,
+  usePageBack,
+  usePageTabs,
 } from "#layers/bbf/app/composables/navigation";
 import { withSetup } from "@bbf/nuxt/testing/mount";
 
@@ -124,5 +133,66 @@ describe("useHeaderHeight", () => {
 
     wrapper.unmount();
     expect(observers[0]!.disconnected).toBe(true);
+  });
+});
+
+describe("usePageBack", () => {
+  it("leads up to the page this one is under", () => {
+    setRoutePath("/events/potluck");
+    expect(usePageBack().up.value).toBe("/events");
+    setRoutePath("/events");
+    expect(usePageBack().up.value).toBe("/");
+  });
+
+  it("steps back to the page that brought the reader here", () => {
+    setRoutePath("/events/potluck");
+    setRouteBack("/");
+    usePageBack().leave();
+    expect(useRouter().back).toHaveBeenCalledOnce();
+    expect(useRouter().push).not.toHaveBeenCalled();
+  });
+
+  it("goes up when no page of the site brought the reader here", () => {
+    setRoutePath("/events/potluck");
+    usePageBack().leave();
+    expect(useRouter().push).toHaveBeenCalledExactlyOnceWith("/events");
+    expect(useRouter().back).not.toHaveBeenCalled();
+  });
+});
+
+describe("usePageTabs", () => {
+  const PAGES = [
+    { label: "Profile", to: "/people/1/profile", icon: "user" as const },
+    { label: "Sermons", to: "/people/1/sermons" },
+  ];
+
+  it("offers each page as a tab that is a link, the one being read marked", () => {
+    setRoutePath("/people/1/sermons", { id: "1" });
+    const tabs = usePageTabs(() => PAGES);
+    expect(tabs.value.tabs).toEqual([
+      {
+        value: "/people/1/profile",
+        label: "Profile",
+        icon: "user",
+        link: { to: "/people/1/profile" },
+      },
+      {
+        value: "/people/1/sermons",
+        label: "Sermons",
+        icon: undefined,
+        link: { to: "/people/1/sermons" },
+      },
+    ]);
+    expect(tabs.value.modelValue).toBe("/people/1/sermons");
+    setRoutePath("/people/1/profile/photo", { id: "1" });
+    expect(tabs.value.modelValue).toBe("/people/1/profile");
+  });
+
+  it("marks none on a page of no tab, and offers none when given none", () => {
+    setRoutePath("/people/1", { id: "1" });
+    expect(usePageTabs(() => PAGES).value.modelValue).toBeUndefined();
+    const none = usePageTabs(() => undefined);
+    expect(none.value.tabs).toEqual([]);
+    expect(none.value.modelValue).toBeUndefined();
   });
 });

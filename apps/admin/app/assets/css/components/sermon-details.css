@@ -1,0 +1,21 @@
+/*
+ * The fields are read and not written: each keeps the box of an editor's
+ * field, on a darker ground, its text as plain to read as any other.
+ */
+.sermon-details .f-data-form-input,
+.sermon-details .f-data-form-textarea,
+.sermon-details .f-select-trigger {
+  background: color-mix(in oklab, var(--surface-container) 60%, transparent);
+  opacity: 1;
+  cursor: default;
+}
+
+/* The summary shows whole, and is no one's to resize. */
+.sermon-details .f-data-form-textarea {
+  resize: none;
+}
+
+/* A select that does not open has no use for the mark that says it does. */
+.sermon-details .f-select-trigger > svg {
+  display: none;
+}

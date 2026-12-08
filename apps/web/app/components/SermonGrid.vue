@@ -38,17 +38,5 @@ const { channel } = useRuntimeConfig().public.youtube;
 </template>
 
 <style>
-.sermon-grid {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-7);
-  margin: var(--space-7) 0;
-}
-
-.sermon-grid-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: var(--space-7) var(--space-6);
-  width: 100%;
-}
+@import "~/assets/css/components/sermon-grid.css";
 </style>

@@ -2,7 +2,7 @@
 import { Dialog, Icon, Table, Views } from "#components";
 import { definePageMeta, ref, useHead, useNuxtApp } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import PersonEditor from "~/components/PersonEditor.vue";
 import { useTableRequest } from "~/composables/listing";
 import { usePeopleTable } from "~/composables/people/table";
@@ -69,38 +69,10 @@ await useTableRequest(table);
   </Dialog>
 </template>
 
+<style src="@bbf/assets/css/search.css"></style>
+<style src="@bbf/assets/css/table.css"></style>
+<style src="@bbf/assets/css/views.css"></style>
+
 <style>
-.people-error {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--shape-sm);
-  background: var(--error-container);
-  color: var(--on-error-container);
-}
-
-/* The way out of the dialog, in its corner, level with its title. */
-.people-new-close {
-  position: absolute;
-  top: var(--space-5);
-  right: var(--space-5);
-  display: grid;
-  place-items: center;
-  padding: var(--space-2);
-  border: 0;
-  border-radius: var(--shape-full);
-  background: transparent;
-  color: var(--on-surface-muted);
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.people-new-close:hover {
-  color: var(--on-surface-high-contrast);
-}
-
-.people-new-close svg {
-  display: block;
-  width: var(--space-4);
-  height: var(--space-4);
-}
+@import "~/assets/css/pages/people/index.css";
 </style>

@@ -35,8 +35,8 @@ const pt = { form: { novalidate: true, "aria-labelledby": title } };
 </script>
 
 <template>
-  <div class="site-editor">
-    <h2 :id="title" class="site-editor-title">
+  <div class="record-form">
+    <h2 :id="title" class="record-form-title">
       {{ $t.admin.page.metadata() }}
     </h2>
     <Form :service="form" :pt="pt">
@@ -48,108 +48,5 @@ const pt = { form: { novalidate: true, "aria-labelledby": title } };
   </div>
 </template>
 
-<style>
-.site-editor {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-/* The heading reads as the labels of the form under it do. */
-.site-editor-title {
-  display: block;
-  margin: 0;
-  font: var(--type-label);
-  font-variant-caps: all-small-caps;
-  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
-  color: var(--on-surface-muted);
-}
-
-.site-editor-title::before {
-  content: none;
-}
-
-/* One column of a page's metadata, as narrow as the panel it stands in. */
-.site-editor .f-data-form {
-  display: grid;
-  gap: var(--space-6);
-  max-width: 24rem;
-}
-
-/* The heading over the form names it; the form's own title would repeat it. */
-.site-editor .f-data-form-toolbar {
-  display: none;
-}
-
-/* The fields stack: a column ignores the spans the form sets. */
-.site-editor .f-data-form-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.site-editor .f-data-form-field {
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.site-editor .f-data-form-field-label {
-  font: var(--type-label);
-  font-variant-caps: all-small-caps;
-  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
-  color: var(--on-surface-muted);
-}
-
-/* A field that must be filled in is marked at its label. */
-.site-editor
-  .f-data-form-field:has(:required, [aria-required="true"])
-  .f-data-form-field-label::after {
-  content: " *";
-  color: var(--error);
-}
-
-.site-editor .f-data-form-input,
-.site-editor .f-data-form-textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px var(--stroke-solid) var(--rule);
-  border-radius: var(--shape-sm);
-  background: var(--surface);
-  color: var(--on-surface-high-contrast);
-  font: var(--type-body);
-  transition: border-color var(--transition-fast);
-}
-
-.site-editor .f-data-form-input:focus-visible,
-.site-editor .f-data-form-textarea:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-  border-color: var(--primary);
-}
-
-.site-editor .f-data-form-input[aria-invalid="true"],
-.site-editor .f-data-form-textarea[aria-invalid="true"] {
-  border-color: var(--error);
-}
-
-/* A textarea grows downward only: the column sets its width. */
-.site-editor .f-data-form-textarea {
-  display: block;
-  resize: vertical;
-}
-
-.site-editor .f-data-form-field-hint,
-.site-editor .f-data-form-field-error {
-  font-size: var(--label-size);
-}
-
-.site-editor .f-data-form-field-hint {
-  color: var(--on-surface-muted);
-}
-
-.site-editor .f-data-form-field-error {
-  color: var(--error);
-}
-</style>
+<style src="@bbf/assets/css/form.css"></style>
+<style src="~/assets/css/patterns/record-form.css"></style>

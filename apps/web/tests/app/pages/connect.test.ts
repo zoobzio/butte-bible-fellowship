@@ -5,7 +5,7 @@ import ConnectCard from "~/components/ConnectCard.vue";
 import ConnectGrid from "~/components/ConnectGrid.vue";
 import MapEmbed from "~/components/MapEmbed.vue";
 import MarkdownBody from "~/components/MarkdownBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import StaffCard from "~/components/StaffCard.vue";
 import Page from "~/pages/connect.vue";
 import { mapSrc } from "~/utils/contact";

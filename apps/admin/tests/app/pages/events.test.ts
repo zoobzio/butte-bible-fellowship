@@ -9,7 +9,7 @@ import { setRoutePath, useRouter } from "#imports";
 import EventBody from "~/components/EventBody.vue";
 import EventEditor from "~/components/EventEditor.vue";
 import EventMenu from "~/components/EventMenu.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import Index from "~/pages/events/index.vue";
 import Event from "~/pages/events/[id].vue";
@@ -450,17 +450,17 @@ describe("event page", () => {
 describe("details page", () => {
   it("lays the event out in two panels: its details, its picture among them, then what is written about it", () => {
     const wrapper = mount(Details, { props: { record: WORSHIP } });
-    const panels = wrapper.find(".event-page").element.children;
+    const panels = wrapper.find(".record-page").element.children;
     expect([...panels].map((panel) => panel.className)).toEqual([
-      "event-page-side",
-      "event-body",
+      "record-page-side",
+      "record-body",
       "save-bar",
     ]);
-    const side = wrapper.find(".event-page-side");
+    const side = wrapper.find(".record-page-side");
     expect([...side.element.children].map((child) => child.className)).toEqual([
-      "event-editor",
+      "record-form",
     ]);
-    expect(side.find(".event-editor .image-field").exists()).toBe(true);
+    expect(side.find(".record-form .image-field").exists()).toBe(true);
     expect(side.findComponent(EventEditor).props("record")).toEqual(WORSHIP);
     expect(side.findComponent(EventBody).exists()).toBe(false);
     expect(wrapper.findComponent(EventBody).props("record")).toEqual(WORSHIP);
@@ -484,11 +484,11 @@ describe("details page", () => {
     });
     await wrapper.vm.$nextTick();
     const link = wrapper.find(
-      ".event-page-side > .event-editor + nav.toc a.toc-link",
+      ".record-page-side > .record-form + nav.toc a.toc-link",
     );
     expect(link.text()).toBe("Our Vision");
     expect(link.attributes("href")).toBe("#our-vision");
-    expect(wrapper.find(".event-body h2#our-vision").exists()).toBe(true);
+    expect(wrapper.find(".record-body h2#our-vision").exists()).toBe(true);
   });
 
   it("lists nothing under the details of an event with no headings", async () => {
@@ -514,7 +514,7 @@ describe("details page", () => {
       wrapper,
       save: wrapper.find("button.save-bar-save"),
       reset: wrapper.find("button.save-bar-reset"),
-      content: () => wrapper.find(".event-body .f-data-editor-content"),
+      content: () => wrapper.find(".record-body .f-data-editor-content"),
     };
   };
 

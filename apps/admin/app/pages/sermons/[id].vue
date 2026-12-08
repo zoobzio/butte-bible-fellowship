@@ -8,7 +8,7 @@ import {
   useNuxtApp,
 } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { useSermonRecord } from "~/composables/sermons/record";
 import { BACK } from "~/composables/sermons/routes";
 import { link } from "~/constants/sermons";

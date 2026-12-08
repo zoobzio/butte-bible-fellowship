@@ -8,7 +8,7 @@ import { NuxtPage } from "#components";
 import { routeGuards, setRoutePath } from "#imports";
 import AppearanceEditor from "~/components/AppearanceEditor.vue";
 import LeaveDialog from "~/components/LeaveDialog.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import SectionMenu from "~/components/SectionMenu.vue";
 import Settings from "~/pages/settings.vue";

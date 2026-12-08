@@ -80,6 +80,41 @@ home, the tagline, and each link, marked while its page or a page under it
 is read (`isWithin`). `useHeaderHeight` publishes the bar's height to the
 root as `--header-height`, which what sticks under it reads.
 
+### The page header
+
+The head of a page, which is one component in both apps: its title, with
+what the page hands it around that.
+
+```vue
+<PageHeader
+  title="Jane Doe"
+  :back="{ label: 'Staff', to: '/people' }"
+  :tabs="tabs"
+>
+  <template #actions><PersonMenu :record="record" /></template>
+</PageHeader>
+```
+
+| prop or slot   | what it is                                                                 |
+| -------------- | -------------------------------------------------------------------------- |
+| `title`        | the page's one top-level heading                                           |
+| `description`  | what the page says of itself, under the title                              |
+| `back`         | a `PageLink`, a link to the page it names; or a label alone, the step back |
+| `action`, `to` | the one thing to do: a link to `to`, or a button that emits `action`       |
+| `tabs`         | the pages of a record, as `PageLink`s, the one being read marked           |
+| `#actions`     | what else can be done, beside the title                                    |
+| default slot   | what stands under everything else of the header                            |
+
+A label alone as `back` leads up to the page this one is under
+(`parentPath`), or steps back to the page that brought the reader here when
+one did (`usePageBack`). `usePageTabs` marks the tab of the page being read.
+
+The layer ships no CSS for it. Each app dresses its classes
+(`page-header-*`) in `app/assets/css/components/page-header.css`, loaded
+from the app's `nuxt.config.ts`, so the two apps share the component and
+each keeps its own look: the site rules its title off in the signature
+stripe, the admin hides that rule and sets what can be done beside the title.
+
 ### Language and appearance
 
 The controls over the reader's language and the church's theme, which the
@@ -168,12 +203,13 @@ virtual modules to its mocks and `#layers/bbf` to the layer, as Nuxt would.
 ```
 nuxt.config.ts                  the layer
 app/app.config.ts               the header's default, which an app's config merges over
-app/components/                 AppHeader and AppMobileNav; LanguagePicker, ColorMode, ThemePicker and ThemeSettings; PageStack
-app/composables/                useNavigation and useHeaderHeight; useLanguages, useColorMode, useThemes and useModifiers; useSiteAdapters
-app/types/navigation.ts         HeaderConfig and its links, as an app configures them and as they render
+app/components/                 AppHeader and AppMobileNav; PageHeader; LanguagePicker, ColorMode, ThemePicker and ThemeSettings; PageStack
+app/assets/css/components/      the stylesheet of each component here that has one, which its `<style>` block imports
+app/composables/                useNavigation and useHeaderHeight; usePageBack and usePageTabs; useLanguages, useColorMode, useThemes and useModifiers; useSiteAdapters
+app/types/navigation.ts         HeaderConfig and its links, as an app configures them and as they render; PageLink, a link of a page's header
 app/types/theme.ts              the themes and settings, as types
 app/utils/locale.ts             languageName: a language's name in that language
-app/utils/navigation.ts         isWithin: whether a path is a section's page or under it
+app/utils/navigation.ts         isWithin: whether a path is a section's page or under it; parentPath: the page a page is under
 app/utils/theme.ts              transition: a change as a view-transition cross-fade
 shared/constants/pages.ts       SITE_KINDS and SITE_KIND: the kinds of page the site has
 testing/                        the test support the apps share

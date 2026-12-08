@@ -7,7 +7,7 @@ import { defineComponent, h } from "vue";
 import { Editor } from "#components";
 import { ABOUT_PAGE } from "#test/support/records";
 import ContentBody from "~/components/ContentBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import SiteEditor from "~/components/SiteEditor.vue";
 import SitePage from "~/components/SitePage.vue";
@@ -31,7 +31,7 @@ const mountPage = (record = ABOUT_PAGE) => {
     wrapper,
     save: wrapper.find("button.save-bar-save"),
     reset: wrapper.find("button.save-bar-reset"),
-    content: () => wrapper.find(".content-body .f-data-editor-content"),
+    content: () => wrapper.find(".record-body .f-data-editor-content"),
   };
 };
 
@@ -54,15 +54,17 @@ const write = async (page: ReturnType<typeof mountPage>, text: string) => {
 describe("SitePage", () => {
   it("lays the page out as a page of the content is: its metadata, then what is written on it, then the bar", () => {
     const { wrapper } = mountPage();
-    const panels = wrapper.find(".site-page").element.children;
+    const panels = wrapper.find(".record-page").element.children;
     expect([...panels].map((panel) => panel.className)).toEqual([
-      "site-page-side",
-      "content-body",
+      "record-page-side",
+      "record-body",
       "save-bar",
     ]);
-    expect(wrapper.find(".site-page-side > .site-editor").exists()).toBe(true);
-    expect(wrapper.find(".site-editor-title").text()).toBe("Metadata");
-    expect(wrapper.find(".content-body-title").text()).toBe("Content");
+    expect(wrapper.find(".record-page-side > .record-form").exists()).toBe(
+      true,
+    );
+    expect(wrapper.find(".record-form-title").text()).toBe("Metadata");
+    expect(wrapper.find(".record-body-title").text()).toBe("Content");
     expect(wrapper.findComponent(SiteEditor).props("editor").form.id).toBe(
       "about",
     );
@@ -92,11 +94,11 @@ describe("SitePage", () => {
     const { wrapper } = mountPage({ ...ABOUT_PAGE, body });
     await wrapper.vm.$nextTick();
     const link = wrapper.find(
-      ".site-page-side > .site-editor + nav.toc a.toc-link",
+      ".record-page-side > .record-form + nav.toc a.toc-link",
     );
     expect(link.text()).toBe("Welcome");
     expect(link.attributes("href")).toBe("#welcome");
-    expect(wrapper.find(".content-body h2#welcome").exists()).toBe(true);
+    expect(wrapper.find(".record-body h2#welcome").exists()).toBe(true);
   });
 
   it("lists nothing under the metadata of a page with no headings", async () => {

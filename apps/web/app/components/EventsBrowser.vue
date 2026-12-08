@@ -5,7 +5,7 @@ import { useNuxtApp } from "#imports";
 
 import EventCalendar from "~/components/EventCalendar.vue";
 import EventList from "~/components/EventList.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { useSelectedDay } from "~/composables/events";
 </script>
 
@@ -36,62 +36,5 @@ const { selected, held, date } = useSelectedDay(() => events);
 </template>
 
 <style>
-.events {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 16rem;
-  align-items: start;
-  gap: clamp(var(--space-5), 3vw, var(--space-7));
-  width: min(100% - var(--site-gutter), var(--site-width));
-  margin-inline: auto;
-}
-
-.events .page-header {
-  grid-column: 1 / -1;
-}
-
-.events .event-calendar {
-  padding-block: var(--space-7) clamp(var(--space-7), 7vw, var(--space-9));
-}
-
-.events-day {
-  position: sticky;
-  top: var(--header-height);
-  max-height: calc(100dvh - var(--header-height));
-  overflow-y: auto;
-  padding-block: var(--space-7) clamp(var(--space-7), 7vw, var(--space-9));
-}
-
-.events-day h2 {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0 0 var(--space-5);
-  font: var(--type-title);
-  font-family: var(--font-display);
-  letter-spacing: var(--type-title-letter-spacing);
-}
-
-.events-day h2::before {
-  content: none;
-}
-
-.events-day h2 span {
-  font-size: var(--label-size);
-  font-variant-caps: all-small-caps;
-  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
-  color: var(--primary);
-}
-
-@media (max-width: 60rem) {
-  .events {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .events .event-calendar {
-    padding-bottom: 0;
-  }
-  .events-day {
-    position: static;
-    max-height: none;
-  }
-}
+@import "~/assets/css/components/events-browser.css";
 </style>

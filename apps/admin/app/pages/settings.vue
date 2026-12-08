@@ -2,7 +2,7 @@
 import { NuxtPage } from "#components";
 import { computed, definePageMeta, useHead, useNuxtApp } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { TABS } from "~/constants/settings";
 </script>
 

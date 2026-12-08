@@ -1,0 +1,46 @@
+/*
+ * A record's page in two panels: its details, over the table of contents
+ * of what is written of it, in a narrow column, and what is written in
+ * what is left. Narrow, one follows the other.
+ */
+.record-page {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6) var(--space-8);
+}
+
+.record-page-side {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/*
+ * The narrow column keeps to the screen as the wide one scrolls. It is at
+ * least as tall as the screen under the header and holds to the screen's
+ * foot from the row's end: short, that is its head held under the header;
+ * taller than the screen, it scrolls until its foot shows and stays there.
+ * The screen's foot is the bar that saves the record, which it clears.
+ */
+.record-page-side {
+  position: sticky;
+  bottom: calc(var(--action-bar-height) + var(--space-5));
+  align-self: end;
+  align-content: start;
+  min-height: calc(
+    100dvh - var(--header-height) - var(--action-bar-height) - 2 *
+      var(--space-5)
+  );
+}
+
+@media (max-width: 60rem) {
+  .record-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .record-page-side {
+    position: static;
+    min-height: 0;
+  }
+}

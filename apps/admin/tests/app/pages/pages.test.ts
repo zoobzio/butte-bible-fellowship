@@ -7,7 +7,7 @@ import { pageViewBody } from "@bbf/schema";
 import { Explorer, NuxtPage, Views } from "#components";
 import { navigateTo, setRoutePath } from "#imports";
 import ContentBody from "~/components/ContentBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SiteEditor from "~/components/SiteEditor.vue";
 import SitePage from "~/components/SitePage.vue";
 import SiteHeader from "~/components/SiteHeader.vue";
@@ -315,9 +315,11 @@ describe("About Us's content tab", () => {
     expect(
       (wrapper.find("#about-title").element as HTMLInputElement).value,
     ).toBe("About Us");
-    expect(wrapper.find(".site-page-side > .site-editor").exists()).toBe(true);
+    expect(wrapper.find(".record-page-side > .record-form").exists()).toBe(
+      true,
+    );
     expect(wrapper.find(".image-field").exists()).toBe(false);
-    expect(wrapper.find(".content-body").text()).toContain(
+    expect(wrapper.find(".record-body").text()).toContain(
       "Has served since 2010.",
     );
     // The page around the tab heads it: the tab draws no header of its own.

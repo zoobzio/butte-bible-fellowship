@@ -15,7 +15,7 @@ import ContentEditor from "~/components/ContentEditor.vue";
 import ContentFolder from "~/components/ContentFolder.vue";
 import ContentMenu from "~/components/ContentMenu.vue";
 import FolderEditor from "~/components/FolderEditor.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import Page from "~/pages/content/[...path].vue";
 import { browse } from "~/constants/content";
@@ -1052,9 +1052,9 @@ describe("folders", () => {
     await editor.find("#folder-name").setValue("Sermon notes");
     await editor.find("form").trigger("submit");
     await vi.waitFor(() =>
-      expect(editor.find(".content-editor-error").exists()).toBe(true),
+      expect(editor.find(".record-form-error").exists()).toBe(true),
     );
-    expect(editor.find(".content-editor-error").text()).toBe(
+    expect(editor.find(".record-form-error").text()).toBe(
       "That name is already in use",
     );
   });
@@ -1530,19 +1530,19 @@ describe("a document's page", () => {
 
   it("lays the document out in two panels: its metadata, then what is written on it", async () => {
     const { wrapper } = await mountDocument(["index"]);
-    const panels = wrapper.find(".content-page").element.children;
+    const panels = wrapper.find(".record-page").element.children;
     expect([...panels].map((panel) => panel.className)).toEqual([
-      "content-page-side",
-      "content-body",
+      "record-page-side",
+      "record-body",
       "save-bar",
     ]);
-    expect(wrapper.find(".content-page-side > .content-editor").exists()).toBe(
+    expect(wrapper.find(".record-page-side > .record-form").exists()).toBe(
       true,
     );
     expect(wrapper.findComponent(ContentEditor).props("record")).toEqual(HOME);
     expect(wrapper.findComponent(ContentBody).props("record")).toEqual(HOME);
-    expect(wrapper.find(".content-editor-title").text()).toBe("Metadata");
-    expect(wrapper.find(".content-body-title").text()).toBe("Content");
+    expect(wrapper.find(".record-form-title").text()).toBe("Metadata");
+    expect(wrapper.find(".record-body-title").text()).toBe("Content");
   });
 
   it("lists the document's headings under its metadata, each linked to its own", async () => {
@@ -1569,11 +1569,11 @@ describe("a document's page", () => {
     });
     await wrapper.vm.$nextTick();
     const link = wrapper.find(
-      ".content-page-side > .content-editor + nav.toc a.toc-link",
+      ".record-page-side > .record-form + nav.toc a.toc-link",
     );
     expect(link.text()).toBe("Our Vision");
     expect(link.attributes("href")).toBe("#our-vision");
-    expect(wrapper.find(".content-body h2#our-vision").exists()).toBe(true);
+    expect(wrapper.find(".record-body h2#our-vision").exists()).toBe(true);
   });
 
   it("lists nothing under the metadata of a document with no headings", async () => {
@@ -1590,7 +1590,7 @@ describe("a document's page", () => {
       fetch,
       save: wrapper.find("button.save-bar-save"),
       reset: wrapper.find("button.save-bar-reset"),
-      content: () => wrapper.find(".content-body .f-data-editor-content"),
+      content: () => wrapper.find(".record-body .f-data-editor-content"),
     };
   };
 

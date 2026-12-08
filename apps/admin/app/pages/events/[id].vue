@@ -9,7 +9,7 @@ import {
 } from "#imports";
 
 import EventMenu from "~/components/EventMenu.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { useEventRecord } from "~/composables/events/record";
 import { BACK } from "~/composables/events/routes";
 import { link } from "~/constants/events";
@@ -48,7 +48,9 @@ const tabs = computed(() =>
       :back="back"
       :tabs="tabs"
     >
-      <EventMenu :record="record" />
+      <template #actions>
+        <EventMenu :record="record" />
+      </template>
     </PageHeader>
     <NuxtPage :record="record" @saved="record = $event" />
   </template>

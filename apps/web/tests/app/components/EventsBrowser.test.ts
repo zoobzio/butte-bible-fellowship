@@ -7,7 +7,7 @@ import { useNuxtApp } from "#imports";
 import EventCalendar from "~/components/EventCalendar.vue";
 import EventList from "~/components/EventList.vue";
 import EventsBrowser from "~/components/EventsBrowser.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 
 const EVENTS: ChurchEvent[] = [
   { title: "Worship Service", day: "sunday", start: "10:00", end: "11:30" },

@@ -3,7 +3,7 @@ import type { SitePageLink } from "~/types/navigation";
 
 import { computed, useHead, useNuxtApp } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { BACK } from "~/composables/site/routes";
 import { tabs as tabsOf } from "~/constants/site";
 </script>

@@ -6,7 +6,7 @@ import { clearNuxtStateRegistry, setRoutePath } from "#imports";
 import { mountSuspended, withSetup } from "@bbf/nuxt/testing/mount";
 import { HOME_PAGE, serve } from "#test/support/builder";
 import { head } from "#test/support/head";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import Page from "~/pages/pages/[id].vue";
 import Tab from "~/pages/pages/[id]/page.vue";

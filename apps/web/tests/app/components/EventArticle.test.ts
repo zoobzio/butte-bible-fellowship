@@ -11,7 +11,7 @@ import { setAppConfig, setRoutePath, useNuxtApp } from "#imports";
 import EventArticle from "~/components/EventArticle.vue";
 import EventDetails from "~/components/EventDetails.vue";
 import MarkdownBody from "~/components/MarkdownBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { document, element } from "#test/support/content";
 
 const WORSHIP: ChurchEvent = {
@@ -97,7 +97,7 @@ describe("EventArticle", () => {
   it("offers the way back in its header", () => {
     setRoutePath("/events/prayer-meeting");
     const back = mountArticle(PRAYER).find(
-      ".event > .page-header > a.page-header-back",
+      ".event > .page-header a.page-header-back",
     );
     expect(back.text()).toBe($t.page.back());
     expect(back.attributes("href")).toBe("/events");

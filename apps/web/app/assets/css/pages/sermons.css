@@ -1,0 +1,8 @@
+.sermons {
+  width: min(100% - var(--site-gutter), var(--site-width));
+  margin-inline: auto;
+}
+
+.sermons .sermon-grid {
+  margin-top: clamp(var(--space-7), 7vw, var(--space-9));
+}

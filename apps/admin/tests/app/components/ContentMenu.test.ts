@@ -76,7 +76,7 @@ describe("ContentMenu", () => {
       .findComponent(Menu)
       .vm.$emit("select", { key: "delete", label: "Delete" });
     await flushPromises();
-    const error = wrapper.find(".content-menu-error");
+    const error = wrapper.find(".record-menu-error");
     expect(error.attributes("role")).toBe("alert");
     expect(error.text()).toBe("The server is away.");
   });

@@ -1,0 +1,4 @@
+/* The tree of the pages, clear of the foot of the page. */
+.site-tree {
+  padding-bottom: var(--space-8);
+}

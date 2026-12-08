@@ -227,10 +227,16 @@ into the app and mirrors the color scheme onto `<html>` as `data-color`.
 The design system's stylesheet is in [`@bbf/assets`](packages/assets), loaded
 from `nuxt.config.ts` as `@bbf/assets/css/index.css`: the semantic elements,
 the classes Markdown content wears, the shared controls and Foundation's
-unstyled parts. What only one page or component wears is in a `<style>` block
-of that component. The blocks are not scoped — Markdown is slotted in and
-Foundation's popovers and menus portal to `<body>` — so a class is named for
-its component (`site-footer-*`, `theme-picker-*`).
+unstyled parts. What only some pages wear, as a data table's or a form's
+styles, is in `@bbf/assets` too, but outside that entry: the components that
+need it load it, as `<style src="@bbf/assets/css/table.css">`, so a page
+loads it only when one of them is on it. What only one page or component
+wears is in the `app/assets/css` directory of its app, or of the Nuxt layer,
+in a file the component's `<style>` block imports. No component holds CSS of
+its own, which a test of each app checks. The styles are not scoped —
+Markdown is slotted in and Foundation's popovers and menus portal to
+`<body>` — so a class is named for its component (`site-footer-*`,
+`theme-picker-*`) or for the pattern several share (`record-form-*`).
 
 ### Themes
 

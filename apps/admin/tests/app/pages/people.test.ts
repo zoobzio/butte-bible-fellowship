@@ -7,7 +7,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { Dialog, Editor, NuxtPage, Table, Views } from "#components";
 import { setRoutePath, useRouter } from "#imports";
 import Select from "@zoobzio/vue/components/select.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import PersonBio from "~/components/PersonBio.vue";
 import PersonEditor from "~/components/PersonEditor.vue";
@@ -750,17 +750,17 @@ describe("person page", () => {
 describe("profile page", () => {
   it("lays the person out in two panels: their details, their photo among them, then their bio", () => {
     const wrapper = mount(Profile, { props: { record: PERSON } });
-    const panels = wrapper.find(".person-page").element.children;
+    const panels = wrapper.find(".record-page").element.children;
     expect([...panels].map((panel) => panel.className)).toEqual([
-      "person-page-side",
-      "person-bio",
+      "record-page-side",
+      "record-body",
       "save-bar",
     ]);
-    const side = wrapper.find(".person-page-side");
+    const side = wrapper.find(".record-page-side");
     expect([...side.element.children].map((child) => child.className)).toEqual([
-      "person-editor",
+      "record-form",
     ]);
-    expect(side.find(".person-editor .image-field").exists()).toBe(true);
+    expect(side.find(".record-form .image-field").exists()).toBe(true);
     expect(side.findComponent(PersonEditor).props("record")).toEqual(PERSON);
     expect(side.findComponent(PersonBio).exists()).toBe(false);
     expect(wrapper.findComponent(PersonBio).props("record")).toEqual(PERSON);
@@ -784,11 +784,11 @@ describe("profile page", () => {
     });
     await wrapper.vm.$nextTick();
     const link = wrapper.find(
-      ".person-page-side > .person-editor + nav.toc a.toc-link",
+      ".record-page-side > .record-form + nav.toc a.toc-link",
     );
     expect(link.text()).toBe("Our Vision");
     expect(link.attributes("href")).toBe("#our-vision");
-    expect(wrapper.find(".person-bio h2#our-vision").exists()).toBe(true);
+    expect(wrapper.find(".record-body h2#our-vision").exists()).toBe(true);
   });
 
   it("lists nothing under the details of a person whose bio has no headings", async () => {
@@ -814,7 +814,7 @@ describe("profile page", () => {
       wrapper,
       save: wrapper.find("button.save-bar-save"),
       reset: wrapper.find("button.save-bar-reset"),
-      content: () => wrapper.find(".person-bio .f-data-editor-content"),
+      content: () => wrapper.find(".record-body .f-data-editor-content"),
     };
   };
 

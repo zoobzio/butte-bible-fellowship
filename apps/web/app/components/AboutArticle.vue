@@ -2,7 +2,7 @@
 import type { PageItem } from "~/types/page";
 
 import MarkdownBody from "~/components/MarkdownBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import TableOfContents from "#layers/bbf/app/components/TableOfContents.vue";
 import { useOutline } from "#layers/bbf/app/composables/outline";
 </script>
@@ -28,42 +28,5 @@ const entries = useOutline(() => page.body);
 </template>
 
 <style>
-.about {
-  display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(var(--space-5), 3vw, var(--space-7));
-  width: min(100% - var(--site-gutter), var(--site-width));
-  margin-inline: auto;
-}
-
-.about .page-header {
-  grid-column: 1 / -1;
-}
-
-.about .prose {
-  width: auto;
-  margin-inline: 0;
-  padding-top: var(--space-7);
-}
-
-.about-contents {
-  position: sticky;
-  top: var(--header-height);
-  max-height: calc(100dvh - var(--header-height));
-  overflow-y: auto;
-  padding-block: var(--space-7) clamp(var(--space-7), 7vw, var(--space-9));
-}
-
-@media (max-width: 60rem) {
-  .about {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .about-contents {
-    position: static;
-    max-height: none;
-    padding-bottom: 0;
-  }
-}
+@import "~/assets/css/components/about-article.css";
 </style>

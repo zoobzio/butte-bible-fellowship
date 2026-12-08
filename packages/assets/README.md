@@ -10,18 +10,21 @@ src/                   the assets, served from the site's root
 src/favicon.ico        the mark, white on the brand blue, at 16 to 64px
 src/images/            the images the pages show
 src/css/               the design system's stylesheet
-src/css/index.css      the entry: imports the rest, in order
+src/css/index.css      the entry: imports what every page wears (base, prose, components, blocks, fonts), in order
 src/css/base.css       site properties, reset, page shell, links
 src/css/prose.css      the measure, headings, body copy, quotes, images, tables
 src/css/components.css the call to action, toggle button and Foundation's parts
 src/css/blocks.css     the blocks of a page, as Foundation's renderers draw them: a stack, a hero, rich text, a list and cards
-src/css/search.css     the search of Foundation's data table, data browser, calendar and timeline
+src/css/fonts.css      the font stacks, where @nuxt/fonts can see them
+                       — the rest is outside the entry, loaded by the components that need it —
+src/css/search.css     the search of Foundation's data table, data browser, calendar, timeline and explorer
 src/css/table.css      Foundation's data table: toolbar, card, pagination
 src/css/browser.css    Foundation's data browser: toolbar, trail, card of folders and files
 src/css/calendar.css   Foundation's calendar: controls, toolbar, the grid of days and the agenda
 src/css/timeline.css   Foundation's timeline: controls, the rail, each group's card of records
 src/css/views.css      Foundation's saved views: the tabs over a table, the menu of a view's actions, the dialogs' forms
-src/css/fonts.css      the font stacks, where @nuxt/fonts can see them
+src/css/explorer.css   Foundation's explorer: toolbar and the tree of what it lists
+src/css/form.css       Foundation's data form: the column of fields, their labels, inputs, selects, hints and errors
 ```
 
 A file's path under `src/` is its URL: `src/images/tulips.jpg` is served at
@@ -70,5 +73,12 @@ things aurora has no token for — the rule (`--rule`), the signature stripe
 (`--lift`) — each bound per axis context there so that every setting the
 footer offers shows.
 
-What only one page or component wears is not here: it is in a `<style>`
-block of that component, in the app.
+What only one page or component wears is not here: it is in the `assets/css`
+directory of the app that holds the component, or of the Nuxt layer for the
+components the layer ships, in a file the component's `<style>` block
+imports. No component holds CSS of its own.
+
+A stylesheet here that only some pages need is left out of the entry and
+loaded by the components that need it, as `<style src="@bbf/assets/css/form.css">`:
+the bundler then emits it once, however many components name it, and a page
+loads it only when one of them is on it.

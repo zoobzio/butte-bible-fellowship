@@ -7,7 +7,7 @@ import { computed, ref, useHead, useNuxtApp } from "#imports";
 
 import ContentEditor from "~/components/ContentEditor.vue";
 import FolderEditor from "~/components/FolderEditor.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { useContentTasks } from "~/composables/content/tasks";
 import { browse } from "~/constants/content";
 </script>
@@ -95,9 +95,15 @@ const named = async () => {
     :action="$t.admin.content.new()"
     @action="adding = 'document'"
   >
-    <button type="button" class="content-new-folder" @click="adding = 'folder'">
-      {{ $t.admin.content.newFolder() }}
-    </button>
+    <template #actions>
+      <button
+        type="button"
+        class="content-new-folder"
+        @click="adding = 'folder'"
+      >
+        {{ $t.admin.content.newFolder() }}
+      </button>
+    </template>
   </PageHeader>
   <div v-if="held" class="content-move" role="status">
     <p class="content-move-text">
@@ -171,105 +177,10 @@ const named = async () => {
   </Dialog>
 </template>
 
+<style src="@bbf/assets/css/search.css"></style>
+<style src="@bbf/assets/css/browser.css"></style>
+<style src="@bbf/assets/css/views.css"></style>
+
 <style>
-/* The way out of a dialog, in its corner, level with its title. */
-.content-new-close {
-  position: absolute;
-  top: var(--space-5);
-  right: var(--space-5);
-  display: grid;
-  place-items: center;
-  padding: var(--space-2);
-  border: 0;
-  border-radius: var(--shape-full);
-  background: transparent;
-  color: var(--on-surface-muted);
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.content-new-close:hover {
-  color: var(--on-surface-high-contrast);
-}
-
-.content-new-close svg {
-  display: block;
-  width: var(--space-4);
-  height: var(--space-4);
-}
-
-/*
- * The way to a new folder, beside the way to a new document and second to it:
- * outlined where that one is filled. What a move puts down or lets go of
- * is dressed the same.
- */
-.content-new-folder,
-.content-move-drop,
-.content-move-release {
-  padding: var(--space-2) var(--space-4);
-  border: 1px var(--stroke-solid) var(--rule);
-  border-radius: var(--shape-full);
-  background: transparent;
-  color: var(--on-surface);
-  font: var(--type-label);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--type-label-letter-spacing);
-  cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.content-new-folder:hover,
-.content-move-drop:hover:not(:disabled),
-.content-move-release:hover {
-  color: var(--on-surface-high-contrast);
-  border-color: color-mix(in oklab, var(--primary) 65%, transparent);
-}
-
-/*
- * What is being moved, over the browser, for as long as it is held: what
- * it is and what to do with it, then the way to put it down here and the
- * way to let it go.
- */
-.content-move {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--shape-md);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.content-move-text {
-  flex: 1;
-  min-width: 12rem;
-  margin: 0;
-}
-
-.content-move-drop {
-  border-color: transparent;
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.content-move-drop:hover:not(:disabled) {
-  color: var(--on-primary);
-}
-
-.content-move-drop:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.content-error {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--shape-sm);
-  background: var(--error-container);
-  color: var(--on-error-container);
-}
+@import "~/assets/css/components/content-folder.css";
 </style>

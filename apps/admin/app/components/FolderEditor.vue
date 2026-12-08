@@ -31,13 +31,13 @@ const pt = { form: { novalidate: true } };
 
 <template>
   <!-- A folder's form is dressed as a document's is: the one column of fields. -->
-  <div class="content-editor folder-editor">
+  <div class="record-form folder-editor">
     <Form :service="form" :pt="pt">
       <template #footer="{ settings }">
-        <p v-if="error" class="content-editor-error" role="alert">
+        <p v-if="error" class="record-form-error" role="alert">
           {{ error }}
         </p>
-        <button class="content-editor-save" v-bind="settings.submit">
+        <button class="record-form-save" v-bind="settings.submit">
           {{
             form.submitting ? $t.admin.editor.saving() : $t.admin.editor.save()
           }}
@@ -46,3 +46,6 @@ const pt = { form: { novalidate: true } };
     </Form>
   </div>
 </template>
+
+<style src="@bbf/assets/css/form.css"></style>
+<style src="~/assets/css/patterns/record-form.css"></style>

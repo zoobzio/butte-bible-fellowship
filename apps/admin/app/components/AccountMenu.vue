@@ -55,28 +55,5 @@ const menu = defineMenu(() => ({
 </template>
 
 <style>
-/* A rule between the bar's appearance controls and the account they sit by. */
-.account-separator {
-  align-self: stretch;
-  width: 1px;
-  margin-block: var(--space-1);
-  background: var(--rule);
-}
-
-.theme-toggle.account-toggle {
-  padding-inline: var(--space-3);
-}
-
-.account-toggle-name {
-  max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (max-width: 44rem) {
-  .account-toggle-name {
-    max-width: 8rem;
-  }
-}
+@import "~/assets/css/components/account-menu.css";
 </style>

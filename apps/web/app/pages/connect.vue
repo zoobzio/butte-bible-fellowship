@@ -11,7 +11,7 @@ import ConnectCard from "~/components/ConnectCard.vue";
 import ConnectGrid from "~/components/ConnectGrid.vue";
 import MapEmbed from "~/components/MapEmbed.vue";
 import MarkdownBody from "~/components/MarkdownBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import StaffCard from "~/components/StaffCard.vue";
 import { useConnect } from "~/composables/contact";
 import { useConnectPage } from "~/composables/page";
@@ -90,25 +90,5 @@ const staff = computed(() => data.value ?? []);
 </template>
 
 <style>
-.connect {
-  width: min(100% - var(--site-gutter), var(--site-width));
-  margin-inline: auto;
-}
-
-.connect-staff {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
-  gap: var(--space-7) var(--space-6);
-  padding-top: var(--space-7);
-}
-
-.connect .prose {
-  width: auto;
-  margin-inline: 0;
-  padding-block: 0 clamp(var(--space-7), 7vw, var(--space-9));
-}
-
-.connect .prose > .connect-grid {
-  margin-top: var(--space-6);
-}
+@import "~/assets/css/pages/connect.css";
 </style>

@@ -1,70 +1,8 @@
-<script lang="ts">
-import type { PageLink } from "~/types/navigation";
-
-import { Icon, NuxtLink, Tabs } from "#components";
-import { usePageTabs } from "~/composables/navigation";
-</script>
-
-<script setup lang="ts">
-defineOptions({ name: "PageHeader" });
-
-const { title, description, back, to, action, tabs } = defineProps<{
-  title: string;
-  description?: string;
-  back?: PageLink;
-  to?: string;
-  action?: string;
-  tabs?: PageLink[];
-}>();
-
-const emit = defineEmits<{ action: [] }>();
-
-defineSlots<{ default?: () => unknown }>();
-
-const pages = usePageTabs(() => tabs);
-</script>
-
-<template>
-  <header class="page-header">
-    <div class="page-header-row">
-      <div class="page-header-heading">
-        <NuxtLink v-if="back" :to="back.to" class="page-header-back">
-          <Icon
-            v-if="back.icon"
-            :name="back.icon"
-            class="page-header-back-icon"
-            aria-hidden="true"
-          />
-          {{ back.label }}
-        </NuxtLink>
-        <h1 class="page-header-title">{{ title }}</h1>
-        <p v-if="description" class="page-header-description">
-          {{ description }}
-        </p>
-      </div>
-      <div v-if="action || $slots.default" class="page-header-actions">
-        <NuxtLink v-if="action && to" :to="to" class="page-header-action">
-          {{ action }}
-        </NuxtLink>
-        <button
-          v-else-if="action"
-          type="button"
-          class="page-header-action"
-          @click="emit('action')"
-        >
-          {{ action }}
-        </button>
-        <slot />
-      </div>
-    </div>
-    <div v-if="tabs?.length" class="page-header-tabs">
-      <Tabs v-bind="pages" />
-    </div>
-  </header>
-</template>
-
-<style>
-/* The header leaves its own room above and below: the page around it has none. */
+/*
+ * The admin's look for the layer's page header: the title beside what can
+ * be done from the page, over the tabs of a record's pages. The header
+ * leaves its own room above and below: the page around it has none.
+ */
 .page-header {
   display: grid;
   gap: var(--space-5);
@@ -122,6 +60,11 @@ const pages = usePageTabs(() => tabs);
   font-family: var(--font-display);
   letter-spacing: var(--type-headline-letter-spacing);
   color: var(--on-surface-high-contrast);
+}
+
+/* The admin's title stands bare: no rule is drawn under it. */
+.page-header-rule {
+  display: none;
 }
 
 .page-header-description {
@@ -205,4 +148,3 @@ const pages = usePageTabs(() => tabs);
 .page-header-tabs .f-tabs-content {
   display: none;
 }
-</style>

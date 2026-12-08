@@ -5,7 +5,7 @@ import type { PageItem } from "~/types/page";
 
 import AboutArticle from "~/components/AboutArticle.vue";
 import MarkdownBody from "~/components/MarkdownBody.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import TableOfContents from "#layers/bbf/app/components/TableOfContents.vue";
 import { document, element } from "#test/support/content";
 
@@ -40,7 +40,7 @@ describe("AboutArticle", () => {
       title: "About Us",
       description: "A clean canvas.",
     });
-    expect(header.find(".page-header-slot").exists()).toBe(false);
+    expect(header.find(".page-header-body").exists()).toBe(false);
   });
 
   it("heads a page with no description with its title alone", () => {

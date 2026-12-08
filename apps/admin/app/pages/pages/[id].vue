@@ -9,7 +9,7 @@ import {
   useRoute,
 } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import {
   usePagePublishing,
   usePageRequest,
@@ -65,17 +65,21 @@ const tabs = computed(() => [
       :back="back"
       :tabs="tabs"
     >
-      <span class="page-status" :data-status="page.status">
-        {{ published ? $t.admin.pages.published() : $t.admin.pages.draft() }}
-      </span>
-      <button
-        type="button"
-        class="page-header-action page-publish"
-        :disabled="busy"
-        @click="toggle()"
-      >
-        {{ published ? $t.admin.pages.unpublish() : $t.admin.pages.publish() }}
-      </button>
+      <template #actions>
+        <span class="page-status" :data-status="page.status">
+          {{ published ? $t.admin.pages.published() : $t.admin.pages.draft() }}
+        </span>
+        <button
+          type="button"
+          class="page-header-action page-publish"
+          :disabled="busy"
+          @click="toggle()"
+        >
+          {{
+            published ? $t.admin.pages.unpublish() : $t.admin.pages.publish()
+          }}
+        </button>
+      </template>
     </PageHeader>
     <p v-if="error" class="page-error" role="alert">{{ error }}</p>
     <NuxtPage />
@@ -83,24 +87,5 @@ const tabs = computed(() => [
 </template>
 
 <style>
-/* Whether the page is on the site: a pill beside the button that changes it. */
-.page-status {
-  align-self: center;
-  padding: var(--space-1) var(--space-3);
-  border: 1px var(--stroke-solid) var(--rule);
-  border-radius: var(--shape-full);
-  color: var(--on-surface-muted);
-  font: var(--type-label);
-  letter-spacing: var(--type-label-letter-spacing);
-}
-
-.page-status[data-status="published"] {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.page-error {
-  margin: 0 0 var(--space-3);
-  color: var(--error);
-}
+@import "~/assets/css/pages/pages/[id].css";
 </style>

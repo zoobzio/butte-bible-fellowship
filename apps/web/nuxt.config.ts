@@ -9,6 +9,9 @@ export default defineNuxtConfig({
 
   extends: ["@bbf/nuxt"],
 
+  // The layer's page header ships bare: this is the look it has here.
+  css: ["~/assets/css/components/page-header.css"],
+
   routeRules: {
     "/calendar": { redirect: { to: "/events", statusCode: 301 } },
     ...Object.fromEntries(

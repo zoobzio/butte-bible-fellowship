@@ -20,15 +20,6 @@ h1 {
   text-wrap: balance;
 }
 
-h1.page-title {
-  font-size: clamp(
-    calc(var(--display-size) * 0.85),
-    7.5vw,
-    calc(var(--display-size) * 1.85)
-  );
-  line-height: 1.05;
-}
-
 :is(.prose, .f-block-prose) > h1 {
   padding-bottom: var(--space-5);
   position: relative;

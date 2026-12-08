@@ -1,4 +1,4 @@
-import type { PageLink } from "~/types/navigation";
+import type { PageLink } from "#layers/bbf/app/types/navigation";
 import type { AppearanceEditor, Section } from "~/types/settings";
 
 import { computed, useRoute } from "#imports";

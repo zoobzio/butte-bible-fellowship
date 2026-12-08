@@ -3,7 +3,7 @@ import { Calendar, Dialog, Icon, NuxtLink, Views } from "#components";
 import { definePageMeta, ref, useHead, useNuxtApp } from "#imports";
 
 import EventEditor from "~/components/EventEditor.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { useCalendarRequest } from "~/composables/calendar";
 import { useEventsCalendar } from "~/composables/events/calendar";
 import { useEventViews } from "~/composables/events/views";
@@ -79,30 +79,10 @@ await useCalendarRequest(calendar);
   </Dialog>
 </template>
 
+<style src="@bbf/assets/css/search.css"></style>
+<style src="@bbf/assets/css/calendar.css"></style>
+<style src="@bbf/assets/css/views.css"></style>
+
 <style>
-/* The way out of the dialog, in its corner, level with its title. */
-.events-new-close {
-  position: absolute;
-  top: var(--space-5);
-  right: var(--space-5);
-  display: grid;
-  place-items: center;
-  padding: var(--space-2);
-  border: 0;
-  border-radius: var(--shape-full);
-  background: transparent;
-  color: var(--on-surface-muted);
-  cursor: pointer;
-  transition: color var(--transition-fast);
-}
-
-.events-new-close:hover {
-  color: var(--on-surface-high-contrast);
-}
-
-.events-new-close svg {
-  display: block;
-  width: var(--space-4);
-  height: var(--space-4);
-}
+@import "~/assets/css/pages/events/index.css";
 </style>

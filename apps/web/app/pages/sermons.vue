@@ -1,7 +1,7 @@
 <script lang="ts">
 import { computed, definePageMeta, useHead, useNuxtApp } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SermonCard from "~/components/SermonCard.vue";
 import SermonGrid from "~/components/SermonGrid.vue";
 import { useSermons } from "~/composables/sermons";
@@ -37,12 +37,5 @@ const rest = computed(() => sermons.value?.slice(1) ?? []);
 </template>
 
 <style>
-.sermons {
-  width: min(100% - var(--site-gutter), var(--site-width));
-  margin-inline: auto;
-}
-
-.sermons .sermon-grid {
-  margin-top: clamp(var(--space-7), 7vw, var(--space-9));
-}
+@import "~/assets/css/pages/sermons.css";
 </style>

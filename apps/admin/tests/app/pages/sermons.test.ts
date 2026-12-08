@@ -6,7 +6,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { sermonViewBody } from "@bbf/schema";
 import { NuxtPage, Timeline, Views } from "#components";
 import { setRoutePath } from "#imports";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SermonDetails from "~/components/SermonDetails.vue";
 import Index from "~/pages/sermons/index.vue";
 import Sermon from "~/pages/sermons/[id].vue";

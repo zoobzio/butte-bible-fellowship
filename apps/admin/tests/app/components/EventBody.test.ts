@@ -26,7 +26,7 @@ const open = async (wrapper: ReturnType<typeof mount>) => {
 describe("EventBody", () => {
   it("shows what is written as the page it is, under its heading, with nothing to save", () => {
     const wrapper = mount(EventBody, { props: { record: WORSHIP } });
-    const title = wrapper.find("h2.event-body-title");
+    const title = wrapper.find("h2.record-body-title");
     expect(title.text()).toBe("About");
     expect(content(wrapper).html()).toContain("<p>Has served since 2010.</p>");
     expect(content(wrapper).attributes("aria-labelledby")).toBe(
@@ -34,12 +34,12 @@ describe("EventBody", () => {
     );
     expect(content(wrapper).attributes("tabindex")).toBe("0");
     expect(
-      wrapper.find(".event-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
     expect(
       wrapper.find(".f-data-editor").attributes("data-mounted"),
     ).toBeUndefined();
-    expect(wrapper.find(".event-body-actions").exists()).toBe(false);
+    expect(wrapper.find(".record-body-actions").exists()).toBe(false);
   });
 
   it("tells the event's outline, its headings given the ids it links to, and again as it is written", async () => {
@@ -88,13 +88,15 @@ describe("EventBody", () => {
     const { wrapper, drafts } = mountHeld(EventBody, WORSHIP);
     expect(drafts.open.value).toBe(false);
     await open(wrapper);
-    expect(wrapper.find(".event-body").attributes("data-editing")).toBe("true");
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
+      "true",
+    );
     expect(wrapper.find(".f-data-editor").attributes("data-mounted")).toBe(
       "true",
     );
     expect(content(wrapper).attributes("contenteditable")).toBe("true");
     expect(wrapper.find('[data-tool="bold"]').exists()).toBe(true);
-    expect(wrapper.find(".event-body-actions").exists()).toBe(false);
+    expect(wrapper.find(".record-body-actions").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("Save");
     expect(wrapper.text()).not.toContain("Cancel");
     // Nothing is written yet, but the editor is open: there to put back.
@@ -109,7 +111,9 @@ describe("EventBody", () => {
     });
     await content(wrapper).trigger("focus");
     await wrapper.vm.$nextTick();
-    expect(wrapper.find(".event-body").attributes("data-editing")).toBe("true");
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
+      "true",
+    );
   });
 
   it("is saved by the page's bar, on its own request, and reads as a page again", async () => {
@@ -147,7 +151,7 @@ describe("EventBody", () => {
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
     expect(
-      wrapper.find(".event-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
     expect(content(wrapper).attributes("contenteditable")).toBeUndefined();
     expect(content(wrapper).html()).toContain(
@@ -170,14 +174,16 @@ describe("EventBody", () => {
     expect(fetch).not.toHaveBeenCalled();
     expect(drafts.open.value).toBe(false);
     expect(
-      wrapper.find(".event-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
     expect(content(wrapper).attributes("contenteditable")).toBeUndefined();
     expect(content(wrapper).html()).toContain("<p>Has served since 2010.</p>");
 
     // The page can be clicked into again.
     await open(wrapper);
-    expect(wrapper.find(".event-body").attributes("data-editing")).toBe("true");
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
+      "true",
+    );
   });
 
   it("leaves an editor that was only opened on a reset", async () => {
@@ -187,7 +193,7 @@ describe("EventBody", () => {
     await wrapper.vm.$nextTick();
     expect(drafts.open.value).toBe(false);
     expect(
-      wrapper.find(".event-body").attributes("data-editing"),
+      wrapper.find(".record-body").attributes("data-editing"),
     ).toBeUndefined();
   });
 
@@ -209,7 +215,9 @@ describe("EventBody", () => {
     expect(drafts.errors.value).toEqual(["The server is away."]);
     expect(drafts.dirty.value).toBe(true);
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
-    expect(wrapper.find(".event-body").attributes("data-editing")).toBe("true");
+    expect(wrapper.find(".record-body").attributes("data-editing")).toBe(
+      "true",
+    );
     expect(content(wrapper).text()).toBe("Since 2010.");
   });
 });

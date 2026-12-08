@@ -3,7 +3,7 @@ import type { Ramp } from "@bbf/theme/seeds";
 import type { Ref } from "#imports";
 
 import type { Metadata } from "~/types/editor";
-import type { PageLink } from "~/types/navigation";
+import type { PageLink } from "#layers/bbf/app/types/navigation";
 
 /**
  * One of the theme's own colors, as a color field offers it: the ramp it

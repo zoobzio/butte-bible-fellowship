@@ -1,0 +1,96 @@
+/*
+ * The form of a record: a heading, where the page does not name it, over
+ * one column of fields, then what went wrong and the button that saves.
+ */
+.record-form {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* The heading reads as the labels of the form under it do. */
+.record-form-title {
+  display: block;
+  margin: 0;
+  font: var(--type-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
+  color: var(--on-surface-muted);
+}
+
+.record-form-title::before {
+  content: none;
+}
+
+/* One column of a record's details, as narrow as the panel it stands in. */
+.record-form .f-data-form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 24rem;
+}
+
+/* The checkbox is a small box of its own, ticked in the theme's color. */
+.record-form .f-checkbox-root {
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  padding: 0;
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-sm);
+  background: var(--surface);
+  color: var(--on-primary);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.record-form .f-checkbox-root[data-state="checked"] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.record-form .f-checkbox-root:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.record-form .f-checkbox-root svg {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.record-form-error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--shape-sm);
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.record-form-save {
+  justify-self: start;
+  padding: var(--space-3) var(--space-5);
+  border: 1px var(--stroke-solid) transparent;
+  border-radius: var(--shape-full);
+  font: var(--type-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--type-label-letter-spacing);
+  cursor: pointer;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+.record-form-save {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--elevation-low);
+}
+
+.record-form-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

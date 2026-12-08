@@ -8,7 +8,7 @@ import {
   useNuxtApp,
 } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import PersonMenu from "~/components/PersonMenu.vue";
 import { usePersonRecord } from "~/composables/people/record";
 import { BACK } from "~/composables/people/routes";
@@ -48,7 +48,9 @@ const tabs = computed(() =>
       :back="back"
       :tabs="tabs"
     >
-      <PersonMenu :record="record" />
+      <template #actions>
+        <PersonMenu :record="record" />
+      </template>
     </PageHeader>
     <NuxtPage :record="record" @saved="record = $event" />
   </template>

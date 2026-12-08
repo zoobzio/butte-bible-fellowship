@@ -15,13 +15,13 @@ describe("ContentEditor", () => {
     expect(value(wrapper, "content-title")).toBe("");
     expect(value(wrapper, "content-slug")).toBe("");
     expect(value(wrapper, "content-description")).toBe("");
-    expect(wrapper.find(".content-editor-title").exists()).toBe(false);
+    expect(wrapper.find(".record-form-title").exists()).toBe(false);
     expect(wrapper.find("form").attributes("aria-labelledby")).toBeUndefined();
   });
 
   it("opens on a page's record under its heading, every field filled, with a save alone: the page's menu deletes", () => {
     const wrapper = mount(ContentEditor, { props: { record: HOME } });
-    const title = wrapper.find("h2.content-editor-title");
+    const title = wrapper.find("h2.record-form-title");
     expect(title.text()).toBe("Metadata");
     expect(wrapper.find("form").attributes("aria-labelledby")).toBe(
       title.attributes("id"),
@@ -151,7 +151,7 @@ describe("ContentEditor", () => {
     expect(wrapper.find("#content-slug").attributes("aria-invalid")).toBe(
       "true",
     );
-    expect(wrapper.find(".content-editor-error").exists()).toBe(false);
+    expect(wrapper.find(".record-form-error").exists()).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -165,13 +165,13 @@ describe("ContentEditor", () => {
     const wrapper = mount(ContentEditor, { props: { record: HOME } });
     await wrapper.find("form").trigger("submit");
     await vi.waitFor(() =>
-      expect(wrapper.find(".content-editor-error").exists()).toBe(true),
+      expect(wrapper.find(".record-form-error").exists()).toBe(true),
     );
-    const error = wrapper.find(".content-editor-error");
+    const error = wrapper.find(".record-form-error");
     expect(error.attributes("role")).toBe("alert");
     expect(error.text()).toBe("The server is away.");
     expect(useRouter().push).not.toHaveBeenCalled();
-    expect(wrapper.find(".content-editor-save").text()).toBe("Save");
+    expect(wrapper.find(".record-form-save").text()).toBe("Save");
   });
 
   it("leaves the save to the page that holds its record: no button of its own, the form handed in", async () => {
@@ -181,7 +181,7 @@ describe("ContentEditor", () => {
     const { wrapper, drafts } = mountHeld(ContentEditor, HOME, {
       folder: ["Sermon notes"],
     });
-    expect(wrapper.find("button.content-editor-save").exists()).toBe(false);
+    expect(wrapper.find("button.record-form-save").exists()).toBe(false);
     expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
@@ -223,12 +223,12 @@ describe("ContentEditor", () => {
     await wrapper.vm.$nextTick();
     expect(drafts.errors.value).toEqual(["The server is away."]);
     expect(drafts.dirty.value).toBe(true);
-    expect(wrapper.find(".content-editor-error").exists()).toBe(false);
+    expect(wrapper.find(".record-form-error").exists()).toBe(false);
   });
 
   it("keeps its own save for a new page, whatever page it is drawn on", () => {
     const { wrapper, drafts } = mountHeld(ContentEditor, null);
-    expect(wrapper.find("button.content-editor-save").text()).toBe("Save");
+    expect(wrapper.find("button.record-form-save").text()).toBe("Save");
     expect(drafts.open.value).toBe(false);
   });
 });

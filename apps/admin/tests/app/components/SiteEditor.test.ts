@@ -39,7 +39,7 @@ const value = (wrapper: ReturnType<typeof mount>, id: string) =>
 describe("SiteEditor", () => {
   it("draws the form it is given under its heading, every field filled", () => {
     const { wrapper } = mountAbout();
-    const title = wrapper.find("h2.site-editor-title");
+    const title = wrapper.find("h2.record-form-title");
     expect(title.text()).toBe("Metadata");
     expect(wrapper.find("form").attributes("aria-labelledby")).toBe(
       title.attributes("id"),

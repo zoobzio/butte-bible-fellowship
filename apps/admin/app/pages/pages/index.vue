@@ -4,7 +4,7 @@ import type { PageEntry } from "@bbf/schema/types";
 
 import { definePageMeta, navigateTo, useHead, useNuxtApp } from "#imports";
 
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import {
   usePagesExplorer,
   usePagesRequest,
@@ -56,9 +56,10 @@ await usePagesRequest(explorer);
   </section>
 </template>
 
+<style src="@bbf/assets/css/search.css"></style>
+<style src="@bbf/assets/css/explorer.css"></style>
+<style src="@bbf/assets/css/views.css"></style>
+
 <style>
-/* The tree of the pages, clear of the foot of the page. */
-.site-tree {
-  padding-bottom: var(--space-8);
-}
+@import "~/assets/css/pages/pages/index.css";
 </style>

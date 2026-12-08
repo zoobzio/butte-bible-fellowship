@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isWithin } from "#layers/bbf/app/utils/navigation";
+import { isWithin, parentPath } from "#layers/bbf/app/utils/navigation";
 
 describe("isWithin", () => {
   it("holds a section's own page and the pages under it", () => {
@@ -19,5 +19,17 @@ describe("isWithin", () => {
     expect(isWithin("/", "/")).toBe(true);
     expect(isWithin("/events", "/")).toBe(false);
     expect(isWithin("/", "/staff")).toBe(false);
+  });
+});
+
+describe("parentPath", () => {
+  it("drops the page's last segment", () => {
+    expect(parentPath("/events/potluck")).toBe("/events");
+    expect(parentPath("/a/b/c")).toBe("/a/b");
+  });
+
+  it("puts a top-level page, and the home page, under the home page", () => {
+    expect(parentPath("/events")).toBe("/");
+    expect(parentPath("/")).toBe("/");
   });
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 
-import { setRoutePath } from "#imports";
-import PageHeader from "~/components/PageHeader.vue";
+import { setRouteBack, setRoutePath, useRouter } from "#imports";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 
 const TABS = [
   { label: "Profile", to: "/people/1/profile" },
@@ -53,7 +53,7 @@ describe("PageHeader", () => {
   it("takes what else a page offers beside the title, after the link", () => {
     const wrapper = mount(PageHeader, {
       props: { title: "Jane Doe", to: "/people/new", action: "New person" },
-      slots: { default: '<button class="menu">Actions</button>' },
+      slots: { actions: '<button class="menu">Actions</button>' },
     });
     const actions = wrapper.find(".page-header-actions");
     expect(
@@ -68,7 +68,7 @@ describe("PageHeader", () => {
     const heading = wrapper.find(".page-header-heading");
     expect(
       [...heading.element.children].map((child) => child.className),
-    ).toEqual(["page-header-back", "page-header-title"]);
+    ).toEqual(["page-header-back", "page-header-title", "page-header-rule"]);
     const back = heading.find("a.page-header-back");
     expect(back.attributes("href")).toBe("/people");
     expect(back.text()).toBe("Staff");
@@ -125,10 +125,87 @@ describe("PageHeader", () => {
     expect(wrapper.find("a").exists()).toBe(false);
     expect(wrapper.find(".page-header-actions").exists()).toBe(false);
     expect(wrapper.find(".page-header-tabs").exists()).toBe(false);
+    expect(wrapper.find(".page-header-body").exists()).toBe(false);
     expect(
       mount(PageHeader, { props: { title: "New person", tabs: [] } })
         .find(".page-header-tabs")
         .exists(),
     ).toBe(false);
+  });
+
+  it("rules the title off beneath, for an app that draws the rule", () => {
+    const wrapper = mount(PageHeader, {
+      props: { title: "Sermons", description: "The latest messages." },
+    });
+    expect(wrapper.find("h1 + hr.page-header-rule").exists()).toBe(true);
+    expect(wrapper.find("hr + p.page-header-description").text()).toBe(
+      "The latest messages.",
+    );
+  });
+
+  it("renders what it is handed under everything else of the header", () => {
+    const wrapper = mount(PageHeader, {
+      props: { title: "Sermons", description: "The latest messages." },
+      slots: { default: '<div class="highlight" />' },
+    });
+    expect(
+      wrapper
+        .find(".page-header-row + .page-header-body > .highlight")
+        .exists(),
+    ).toBe(true);
+    expect(wrapper.find(".page-header-actions").exists()).toBe(false);
+  });
+
+  it("leads the title with the step back, under a label given alone", () => {
+    setRoutePath("/events/potluck");
+    const wrapper = mount(PageHeader, {
+      props: { title: "Potluck", back: "Back" },
+    });
+    const back = wrapper.find(".page-header-heading > a.page-header-back");
+    expect(back.text()).toBe("Back");
+    expect(back.attributes("href")).toBe("/events");
+    expect(back.find("use").attributes("href")).toBe("#chevron-left");
+    expect(back.find("svg").attributes("aria-hidden")).toBe("true");
+    expect(back.element.nextElementSibling).toBe(wrapper.find("h1").element);
+  });
+
+  it("steps back to the page that brought the reader here", () => {
+    setRoutePath("/events/potluck");
+    setRouteBack("/");
+    const wrapper = mount(PageHeader, {
+      props: { title: "Potluck", back: "Back" },
+    });
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    wrapper.find(".page-header-back").element.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(useRouter().back).toHaveBeenCalledOnce();
+    expect(useRouter().push).not.toHaveBeenCalled();
+  });
+
+  it("goes to the page this one is under when no page brought the reader here", async () => {
+    setRoutePath("/events/potluck");
+    const wrapper = mount(PageHeader, {
+      props: { title: "Potluck", back: "Back" },
+    });
+    await wrapper.find(".page-header-back").trigger("click");
+    expect(useRouter().push).toHaveBeenCalledExactlyOnceWith("/events");
+    expect(useRouter().back).not.toHaveBeenCalled();
+  });
+
+  it("leaves a click that opens the step back elsewhere to the browser", () => {
+    setRoutePath("/events/potluck");
+    setRouteBack("/");
+    const wrapper = mount(PageHeader, {
+      props: { title: "Potluck", back: "Back" },
+    });
+    const click = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+    });
+    wrapper.find(".page-header-back").element.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+    expect(useRouter().back).not.toHaveBeenCalled();
+    expect(useRouter().push).not.toHaveBeenCalled();
   });
 });

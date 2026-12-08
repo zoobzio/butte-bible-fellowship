@@ -1,0 +1,89 @@
+/* One column of fields under the section's heading, no wider than reads well. */
+.appearance-editor {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  max-width: 32rem;
+}
+
+.appearance-editor .f-data-form-grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/*
+ * The mark of a field that must be filled in is not drawn here, as it was
+ * not before the admin's forms shared one skin.
+ */
+.appearance-editor .f-data-form-field-label::after {
+  content: none;
+}
+
+.appearance-editor-group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.appearance-editor-title {
+  margin: 0;
+  font: var(--type-title);
+  color: var(--on-surface-high-contrast);
+}
+
+.appearance-editor-title::before {
+  content: none;
+}
+
+.appearance-editor-hint {
+  margin: 0;
+  color: var(--on-surface-muted);
+  font-size: var(--label-size);
+}
+
+.appearance-editor-pick:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+/* A hex code reads in the face of code, each digit its own width. */
+.appearance-editor .f-data-form-input {
+  font-family: var(--font-mono);
+}
+
+/* The color a field holds stands before its code. */
+.appearance-editor-color {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.appearance-editor-shown {
+  flex: none;
+  width: 2.5rem;
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-sm);
+}
+
+/* The theme's own colors, in a row under the field: any may be picked. */
+.appearance-editor-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+}
+
+.appearance-editor-pick {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-full);
+  cursor: pointer;
+}
+
+/* The one a field is set to is ringed. */
+.appearance-editor-pick[aria-pressed="true"] {
+  outline: 2px solid var(--on-surface-high-contrast);
+  outline-offset: 2px;
+}

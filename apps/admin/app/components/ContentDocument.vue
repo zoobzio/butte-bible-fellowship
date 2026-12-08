@@ -10,7 +10,7 @@ import TableOfContents from "#layers/bbf/app/components/TableOfContents.vue";
 import ContentBody from "~/components/ContentBody.vue";
 import ContentEditor from "~/components/ContentEditor.vue";
 import ContentMenu from "~/components/ContentMenu.vue";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import { useDrafts } from "~/composables/drafts";
 import { browse } from "~/constants/content";
@@ -78,10 +78,12 @@ const contents = ref<OutlineEntry[]>([]);
     :back="back"
     :tabs="tabs"
   >
-    <ContentMenu :record="record" :folder="folder" />
+    <template #actions>
+      <ContentMenu :record="record" :folder="folder" />
+    </template>
   </PageHeader>
-  <div class="content-page">
-    <div class="content-page-side">
+  <div class="record-page">
+    <div class="record-page-side">
       <ContentEditor
         :record="record"
         :folder="folder"
@@ -105,51 +107,4 @@ const contents = ref<OutlineEntry[]>([]);
   </div>
 </template>
 
-<style>
-/*
- * Two panels: the page's metadata, what its front matter was, over its
- * table of contents in a narrow column, and what is written on it in what
- * is left. Narrow, one follows the other.
- */
-.content-page {
-  display: grid;
-  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-6) var(--space-8);
-}
-
-.content-page-side {
-  display: grid;
-  gap: var(--space-7);
-  min-width: 0;
-}
-
-/*
- * The narrow column keeps to the screen as the wide one scrolls. It is at
- * least as tall as the screen under the header and holds to the screen's
- * foot from the row's end: short, that is its head held under the header;
- * taller than the screen, it scrolls until its foot shows and stays there.
- * The screen's foot is the bar that saves the record, which it clears.
- */
-.content-page-side {
-  position: sticky;
-  bottom: calc(var(--action-bar-height) + var(--space-5));
-  align-self: end;
-  align-content: start;
-  min-height: calc(
-    100dvh - var(--header-height) - var(--action-bar-height) - 2 *
-      var(--space-5)
-  );
-}
-
-@media (max-width: 60rem) {
-  .content-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .content-page-side {
-    position: static;
-    min-height: 0;
-  }
-}
-</style>
+<style src="~/assets/css/patterns/record-page.css"></style>

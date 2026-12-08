@@ -146,6 +146,27 @@ export const setRoutePath = (
 
 export const useRoute = () => route;
 
+const router = {
+  back: vi.fn(),
+  push: vi.fn(),
+  options: { history: { state: { back: null as string | null } } },
+};
+
+/** The page that brought the reader here, as the router's history holds it. */
+export const setRouteBack = (path: string | null) => {
+  router.options.history.state.back = path;
+};
+
+export const clearRouter = () => {
+  router.back.mockClear();
+  router.push.mockClear();
+  setRouteBack(null);
+};
+
+export const useRouter = () => router;
+
+export { defineTabs } from "@zoobzio/vue/definitions/tabs";
+
 export const createError = (input: { statusCode: number; message: string }) =>
   Object.assign(new Error(input.message), input);
 

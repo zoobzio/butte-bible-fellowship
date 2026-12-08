@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 
 import { setRoutePath } from "#imports";
-import PageHeader from "~/components/PageHeader.vue";
+import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SiteHeader from "~/components/SiteHeader.vue";
 import { SITE_PAGES } from "~/constants/site";
 import { head } from "#test/support/head";

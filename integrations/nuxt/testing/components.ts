@@ -4,6 +4,7 @@ export { default as Command } from "@zoobzio/vue/components/command.vue";
 export { default as Menu } from "@zoobzio/vue/components/menu.vue";
 export { default as Popover } from "@zoobzio/vue/components/popover.vue";
 export { default as SegmentedControl } from "@zoobzio/vue/components/segmented-control.vue";
+export { default as Tabs } from "@zoobzio/vue/components/tabs.vue";
 
 export const NuxtLink = defineComponent({
   name: "NuxtLink",

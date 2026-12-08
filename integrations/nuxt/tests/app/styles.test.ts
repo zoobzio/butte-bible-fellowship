@@ -18,11 +18,12 @@ const files = (directory: string, extension: string) =>
     .map((file) => readFileSync(root(join(directory, file)), "utf8"));
 
 const system = files("node_modules/@bbf/assets/src/css", ".css").join("\n");
+// The app's own stylesheets: no component holds CSS, each imports its file.
+const sheets = files("app/assets/css", ".css").join("\n");
 const blocks = files("app", ".vue")
-  .flatMap((file) => [...file.matchAll(/<style[^>]*>\n([\s\S]*?)<\/style>/g)])
-  .map((match) => match[1]!)
-  .join("\n");
-const app = `${system}\n${blocks}`;
+  .flatMap((file) => [...file.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)])
+  .map((match) => match[1]!.trim());
+const app = `${system}\n${sheets}`;
 
 const declared = (css: string) => {
   const roots = [...css.matchAll(/^:root \{\n([\s\S]*?)\n\}/gm)]
@@ -48,7 +49,14 @@ describe("styles", () => {
 
   it("declares custom properties in the design system alone", () => {
     expect(system).not.toBe("");
-    expect(blocks).not.toBe("");
-    expect(blocks).not.toMatch(/^\s*--[\w-]+:/m);
+    expect(sheets).not.toBe("");
+    expect(sheets).not.toMatch(/^\s*--[\w-]+:/m);
+  });
+
+  it("writes no CSS in a component: a style block imports its stylesheet", () => {
+    const written = blocks.filter(
+      (block) => !/^(@import "[^"]+";\s*)*$/.test(block),
+    );
+    expect(written).toEqual([]);
   });
 });

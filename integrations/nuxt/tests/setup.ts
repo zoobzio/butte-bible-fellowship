@@ -4,6 +4,7 @@ import {
   clearAppConfig,
   clearLocale,
   clearNuxtStateRegistry,
+  clearRouter,
   clearUntheme,
   setRoutePath,
   useHead,
@@ -14,6 +15,7 @@ beforeEach(() => {
   clearAppConfig();
   clearLocale();
   clearUntheme();
+  clearRouter();
   setRoutePath("/");
   useHead.mockClear();
 });

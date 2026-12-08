@@ -39,7 +39,7 @@ describe("PersonEditor", () => {
     expect(
       wrapper.findAll('button[type="submit"]').map((b) => b.text()),
     ).toEqual(["Save"]);
-    expect(wrapper.find(".person-editor-delete").exists()).toBe(false);
+    expect(wrapper.find(".record-form-delete").exists()).toBe(false);
     expect(wrapper.text()).not.toContain("Delete");
   });
 
@@ -179,7 +179,7 @@ describe("PersonEditor", () => {
     expect(wrapper.find("#person-email").attributes("aria-describedby")).toBe(
       "person-email-error",
     );
-    expect(wrapper.find(".person-editor-error").exists()).toBe(false);
+    expect(wrapper.find(".record-form-error").exists()).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -193,13 +193,13 @@ describe("PersonEditor", () => {
     const wrapper = mount(PersonEditor, { props: { record: PERSON } });
     await wrapper.find("form").trigger("submit");
     await vi.waitFor(() =>
-      expect(wrapper.find(".person-editor-error").exists()).toBe(true),
+      expect(wrapper.find(".record-form-error").exists()).toBe(true),
     );
-    const error = wrapper.find(".person-editor-error");
+    const error = wrapper.find(".record-form-error");
     expect(error.attributes("role")).toBe("alert");
     expect(error.text()).toBe("The server is away.");
     expect(useRouter().push).not.toHaveBeenCalled();
-    expect(wrapper.find(".person-editor-save").text()).toBe("Save");
+    expect(wrapper.find(".record-form-save").text()).toBe("Save");
   });
 
   it("leaves the save to the page that holds its record: no button of its own, the form handed in", async () => {
@@ -207,7 +207,7 @@ describe("PersonEditor", () => {
     const fetch = vi.fn(async () => changed);
     vi.stubGlobal("$fetch", fetch);
     const { wrapper, drafts } = mountHeld(PersonEditor, PERSON);
-    expect(wrapper.find("button.person-editor-save").exists()).toBe(false);
+    expect(wrapper.find("button.record-form-save").exists()).toBe(false);
     expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
@@ -248,12 +248,12 @@ describe("PersonEditor", () => {
     await wrapper.vm.$nextTick();
     expect(drafts.errors.value).toEqual(["The server is away."]);
     expect(drafts.dirty.value).toBe(true);
-    expect(wrapper.find(".person-editor-error").exists()).toBe(false);
+    expect(wrapper.find(".record-form-error").exists()).toBe(false);
   });
 
   it("keeps its own save for a new person, whatever page it is drawn on", () => {
     const { wrapper, drafts } = mountHeld(PersonEditor, null);
-    expect(wrapper.find("button.person-editor-save").text()).toBe("Save");
+    expect(wrapper.find("button.record-form-save").text()).toBe("Save");
     expect(drafts.open.value).toBe(false);
   });
 });

@@ -5,6 +5,9 @@ export default defineNuxtConfig({
 
   extends: ["@bbf/nuxt"],
 
+  // The layer's page header ships bare: this is the look it has here.
+  css: ["~/assets/css/components/page-header.css"],
+
   modules: ["@letters-patent/nuxt"],
 
   // The sign-in is the API's: the module sends `/api/auth` on to it, so the
