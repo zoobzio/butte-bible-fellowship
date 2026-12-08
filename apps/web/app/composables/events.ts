@@ -1,11 +1,6 @@
 import type { ComputedRef, MaybeRefOrGetter, Ref } from "vue";
 
-import type {
-  CalendarCell,
-  CalendarDay,
-  DayListing,
-  EventListing,
-} from "~/types/events";
+import type { CalendarCell, EventListing } from "~/types/events";
 import type { PageItem } from "~/types/page";
 
 import type { ChurchEvent, EventDay } from "@bbf/schema/types";
@@ -38,7 +33,6 @@ import {
   slugOf,
   toDate,
   toTime,
-  week,
 } from "~/utils/events";
 
 export const useToday = (): Ref<string> => {
@@ -73,14 +67,6 @@ export const useEventsHeldOn = (
   day: MaybeRefOrGetter<EventDay>,
 ): ComputedRef<ChurchEvent[]> =>
   computed(() => heldOn(toValue(events), toValue(day)));
-
-export const useEventsThisWeek = (
-  events: MaybeRefOrGetter<ChurchEvent[]>,
-): ComputedRef<CalendarDay[]> => {
-  const today = useToday();
-
-  return computed(() => week(toValue(events), today.value));
-};
 
 export const useEvent = async (): Promise<
   ComputedRef<ChurchEvent | undefined>
@@ -193,27 +179,6 @@ export const useEventListing = (
   const listing = useListing();
 
   return computed(() => toValue(events).map(listing));
-};
-
-export const useEventWeek = (
-  days: MaybeRefOrGetter<CalendarDay[]>,
-): ComputedRef<DayListing[]> => {
-  const date = useEventDate({
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-  const listing = useListing();
-
-  return computed(() =>
-    toValue(days)
-      .filter((day) => day.events.length)
-      .map((day) => ({
-        date: day.date,
-        label: date(day.date),
-        events: day.events.map(listing),
-      })),
-  );
 };
 
 export const useEventDetails = (event: MaybeRefOrGetter<ChurchEvent>) => {

@@ -31,14 +31,6 @@
     "defaultMessage": "Events on",
     "description": "The label over the selected day's date, above the list of the events held on that day. The date follows on its own line."
   },
-  "thisWeek": {
-    "defaultMessage": "Happening this week",
-    "description": "The heading over the home page's list of the current week's events, day by day."
-  },
-  "all": {
-    "defaultMessage": "All events",
-    "description": "The button under the home page's list of the week's events, leading to the events page and its calendar."
-  },
   "weekly": {
     "defaultMessage": "Every {day}",
     "description": "When an event that repeats every week is held, said under its name on its own page. `day` is the day of the week in words, already in the reader's language: “Every Sunday”."

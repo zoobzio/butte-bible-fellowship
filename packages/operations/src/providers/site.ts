@@ -8,7 +8,6 @@ import {
   toChurchEvent,
   toConnectDocument,
   toContentDocument,
-  toHomeDocument,
   toSermon,
   toStaffMember,
 } from "@bbf/utils";
@@ -63,12 +62,6 @@ export default class PublishedSite implements SiteProvider {
   async staff() {
     const rows = await this.db.staff.list();
     return rows.map(toStaffMember);
-  }
-
-  async home() {
-    const row = await this.db.home.fetch.first();
-    if (row === null) throw new NotFoundException("Page not found");
-    return toHomeDocument(row);
   }
 
   async about() {

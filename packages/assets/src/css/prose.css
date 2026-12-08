@@ -29,12 +29,12 @@ h1.page-title {
   line-height: 1.05;
 }
 
-.prose > h1 {
+:is(.prose, .f-block-prose) > h1 {
   padding-bottom: var(--space-5);
   position: relative;
 }
 
-.prose > h1::after {
+:is(.prose, .f-block-prose) > h1::after {
   content: "";
   position: absolute;
   inset: auto auto 0 0;
@@ -107,13 +107,13 @@ ul {
  * prose, and the editor it is written in. A list anywhere else is a
  * component's own, and draws what it likes.
  */
-:where(.prose, .f-data-editor-content) li {
+:where(.prose, .f-block-prose, .f-data-editor-content) li {
   position: relative;
   line-height: 1.75;
   padding-left: var(--space-4);
 }
 
-:where(.prose, .f-data-editor-content) li::before {
+:where(.prose, .f-block-prose, .f-data-editor-content) li::before {
   content: "";
   position: absolute;
   left: 0;
@@ -212,7 +212,7 @@ blockquote li::before {
 }
 
 .events-table,
-.prose table {
+:is(.prose, .f-block-prose) table {
   width: 100%;
   margin: var(--space-7) 0;
   border-collapse: collapse;
@@ -220,7 +220,7 @@ blockquote li::before {
 }
 
 .events-table thead th,
-.prose table thead th {
+:is(.prose, .f-block-prose) table thead th {
   font: var(--type-title);
   font-family: var(--font-display);
   font-size: var(--label-size);
@@ -235,7 +235,7 @@ blockquote li::before {
 }
 
 .events-table tbody th,
-.prose table tbody th {
+:is(.prose, .f-block-prose) table tbody th {
   vertical-align: top;
   text-align: left;
   padding: var(--space-5) var(--space-5) var(--space-5) 0;
@@ -250,7 +250,7 @@ blockquote li::before {
 }
 
 .events-table td,
-.prose table td {
+:is(.prose, .f-block-prose) table td {
   padding: var(--space-4) var(--space-5) var(--space-4) 0;
   color: var(--on-surface);
   border-top: 1px var(--stroke-solid) var(--rule);
@@ -258,12 +258,12 @@ blockquote li::before {
 }
 
 .events-table td:last-child,
-.prose table td:last-child {
+:is(.prose, .f-block-prose) table td:last-child {
   color: var(--on-surface-high-contrast);
 }
 
 .events-table tbody tr:hover td,
-.prose table tbody tr:hover td {
+:is(.prose, .f-block-prose) table tbody tr:hover td {
   background: color-mix(in oklab, var(--primary-container) 30%, transparent);
 }
 

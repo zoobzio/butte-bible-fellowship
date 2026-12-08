@@ -13,7 +13,6 @@ import {
   toPageFolder,
   toPagePath,
   toPageSearch,
-  toTop,
 } from "~/utils/pages";
 
 /** Nothing sorted, nothing searched for. */
@@ -25,32 +24,24 @@ const PLAIN = {
 };
 
 describe("toPagePath", () => {
-  it("is the home page's address for its key, and the slugs after it for a page under it", () => {
-    expect(toPagePath(["/"])).toBe("/");
-    expect(toPagePath(["/", "about"])).toBe("/about");
-    expect(toPagePath(["/", "about", "staff"])).toBe("/about/staff");
-  });
-
-  it("is nothing for the top of the tree, or a path that starts elsewhere", () => {
-    expect(toPagePath([])).toBeUndefined();
-    expect(toPagePath(["about"])).toBeUndefined();
+  it("is the home page's address for the top of the tree, and the slugs of a path, each a step, under it", () => {
+    expect(toPagePath([])).toBe("/");
+    expect(toPagePath(["about"])).toBe("/about");
+    expect(toPagePath(["about", "staff"])).toBe("/about/staff");
   });
 });
 
 describe("toPageSearch", () => {
   it("asks for a branch as the site has it when nothing is searched or sorted", () => {
-    expect(toPageSearch({ path: ["/", "about"], ...PLAIN })).toEqual({
+    expect(toPageSearch({ path: ["about"], ...PLAIN })).toEqual({
       path: "/about",
     });
-  });
-
-  it("is nothing for the top of the tree, which is no page", () => {
-    expect(toPageSearch({ path: [], ...PLAIN })).toBeUndefined();
+    expect(toPageSearch({ path: [], ...PLAIN })).toEqual({ path: "/" });
   });
 
   it("carries the free text, a clause for each filter, and the sort", () => {
     const search = toPageSearch({
-      path: ["/"],
+      path: [],
       sortField: "title",
       sortDirection: "desc",
       query: "staff",
@@ -78,7 +69,7 @@ describe("toPageSearch", () => {
   it("tells whether a menu lists a page as true or false, and leaves out a filter with no operator", () => {
     expect(
       toPageSearch({
-        path: ["/"],
+        path: [],
         ...PLAIN,
         filters: [
           { key: "nav", op: "is", value: "false" },
@@ -93,25 +84,21 @@ describe("toPageSearch", () => {
 });
 
 describe("toPageFolder", () => {
-  it("is a page that holds others as the tree shows it: by its slug, named by its title, with what its row shows", () => {
+  it("is a page that holds others as the tree shows it: by its slug, and named by it, with what its row shows", () => {
     expect(toPageFolder(ABOUT_ENTRY)).toEqual({
       key: "about",
-      label: "About Us",
+      label: "about",
       count: 1,
       values: ABOUT_ENTRY,
     });
   });
-
-  it("goes by the home page's own key for the home page, which has no slug", () => {
-    expect(toPageFolder(HOME_ENTRY)).toMatchObject({ key: "/", label: "Home" });
-  });
 });
 
 describe("toBranch", () => {
-  it("lists the pages that hold others as folders and the rest as files, with the mark the branch was read at", () => {
+  it("takes each page at the address as an item, the home page among the top's, and each that holds others as a folder too", () => {
     expect(toBranch(BRANCHES["/"]!)).toEqual({
       folders: [toPageFolder(ABOUT_ENTRY)],
-      files: [EVENTS_ENTRY],
+      files: [HOME_ENTRY, ABOUT_ENTRY, EVENTS_ENTRY],
       since: "4:1",
     });
     expect(toBranch(BRANCHES["/about"]!)).toEqual({
@@ -122,22 +109,9 @@ describe("toBranch", () => {
   });
 
   it("names no mark where the branch came with none", () => {
-    expect(toBranch({ page: ABOUT_ENTRY, pages: [] })).toEqual({
+    expect(toBranch({ folders: [], files: [] })).toEqual({
       folders: [],
       files: [],
     });
-  });
-});
-
-describe("toTop", () => {
-  it("is the home page alone, a folder whatever it holds", () => {
-    expect(toTop(BRANCHES["/"]!)).toEqual({
-      folders: [toPageFolder(HOME_ENTRY)],
-      files: [],
-      since: "4:1",
-    });
-    expect(
-      toTop({ page: { ...HOME_ENTRY, count: 0 }, pages: [] }).folders,
-    ).toHaveLength(1);
   });
 });

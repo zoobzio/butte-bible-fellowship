@@ -63,7 +63,7 @@ export const pageEntry = z
       .min(0)
       .meta({
         description:
-          "How many pages are under it that the search lists: those it holds itself, what those hold not counted. Without a search, every page it holds.",
+          "How many pages are under it that the search lists: those it holds itself, what those hold not counted. Without a search, every page it holds. A page with some is a folder of them.",
         examples: [3],
       }),
     createdAt: z.iso.datetime().meta({
@@ -84,17 +84,18 @@ export const pageEntry = z
 
 export const pageBranch = z
   .object({
-    page: pageEntry.meta({
-      description: "The page the branch is of: the one at the path asked for.",
-    }),
-    pages: z.array(pageEntry).meta({
+    folders: z.array(pageEntry).meta({
       description:
-        "The pages under it that the search lists, in the order asked for: those the search finds, and those that hold one it finds, however deep.",
+        "The pages at the path that hold pages the search lists, each a folder of the pages under it: opened, it is the branch at its own address. In the order asked for.",
+    }),
+    files: z.array(pageEntry).meta({
+      description:
+        "The pages at the path that the search finds, in the order asked for: those under the page there, and at the home page's address, the home page itself, first. A page that holds others is among the folders too.",
     }),
     since: mark,
   })
   .meta({
     id: "PageBranch",
     description:
-      "One branch of the tree of the site's pages: a page, and the pages under it, as the admin lists them.",
+      "One branch of the tree of the site's pages, as an address reads: every page is an item at the address it is under, and a page that holds others is a folder there too, of the pages under it. The home page is an item at the top, where the pages under it are.",
   });

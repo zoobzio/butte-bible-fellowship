@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  connectDocument,
-  homeDocument,
-  pageDocument,
-} from "../../src/models/document";
+import { connectDocument, pageDocument } from "../../src/models/document";
 
 const CHILDREN = [
   {
@@ -52,19 +48,6 @@ describe("pageDocument", () => {
   it("carries no more front matter than a page's own", () => {
     expect(pageDocument.parse(document({ title: "Home", hero: HERO }))).toEqual(
       document({ title: "Home" }),
-    );
-  });
-});
-
-describe("homeDocument", () => {
-  it("carries the hero the home page opens with", () => {
-    const home = document({ title: "Home", hero: HERO }, CHILDREN);
-    expect(homeDocument.parse(home)).toEqual(home);
-  });
-
-  it("is not the home page's without a hero", () => {
-    expect(homeDocument.safeParse(document({ title: "Home" })).success).toBe(
-      false,
     );
   });
 });

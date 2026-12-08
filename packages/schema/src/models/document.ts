@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { connectPage } from "./connect";
 import { hast } from "./hast";
-import { homePage } from "./home";
 import { page } from "./page";
 
 /**
@@ -41,12 +40,6 @@ export const pageDocument = documentOf(
       ],
     },
   ],
-});
-
-export const homeDocument = documentOf(homePage).meta({
-  id: "HomeDocument",
-  description:
-    "The home page as the site renders it: the tree of what is written under its hero, with the hero in its front matter.",
 });
 
 export const connectDocument = documentOf(connectPage).meta({

@@ -4,12 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 
-import { ABOUT_PAGE, CONNECT_PAGE, HOME_PAGE } from "#test/support/records";
+import { ABOUT_PAGE, CONNECT_PAGE } from "#test/support/records";
 import SiteEditor from "~/components/SiteEditor.vue";
 import { useDrafts } from "~/composables/drafts";
 import { useAboutEditor } from "~/composables/site/about";
 import { useConnectEditor } from "~/composables/site/connect";
-import { useHomeEditor } from "~/composables/site/home";
 
 /**
  * The panel as the editor of one of the site's pages draws it: over the
@@ -30,71 +29,38 @@ const mountPanel = <T>(build: () => T) => {
   return { wrapper, drafts };
 };
 
-const mountHome = () => mountPanel(() => useHomeEditor(HOME_PAGE));
+const mountAbout = () => mountPanel(() => useAboutEditor(ABOUT_PAGE));
+
+const mountConnect = () => mountPanel(() => useConnectEditor(CONNECT_PAGE));
 
 const value = (wrapper: ReturnType<typeof mount>, id: string) =>
   (wrapper.find(`#${id}`).element as HTMLInputElement).value;
 
 describe("SiteEditor", () => {
   it("draws the form it is given under its heading, every field filled", () => {
-    const { wrapper } = mountHome();
+    const { wrapper } = mountAbout();
     const title = wrapper.find("h2.site-editor-title");
     expect(title.text()).toBe("Metadata");
     expect(wrapper.find("form").attributes("aria-labelledby")).toBe(
       title.attributes("id"),
     );
-    expect(value(wrapper, "home-title")).toBe("Butte Bible Fellowship");
-    expect(value(wrapper, "home-heroLink")).toBe("/about-us");
-    expect(wrapper.find("textarea#home-heroDescription").exists()).toBe(true);
+    expect(value(wrapper, "about-title")).toBe("About Us");
+    expect(value(wrapper, "about-description")).toBe("A clean canvas.");
+    expect(wrapper.find("textarea#about-description").exists()).toBe(true);
   });
 
-  it("is one column of the home page's metadata: what is shown for it, then its hero", () => {
-    const { wrapper } = mountHome();
-    expect(
-      wrapper.findAll(".f-data-form-field-label").map((label) => label.text()),
-    ).toEqual([
-      "Title",
-      "Description",
-      "Hero image",
-      "Hero heading",
-      "Hero text",
-      "Button label",
-      "Button link",
-    ]);
-    expect(wrapper.find("#home-slug").exists()).toBe(false);
-  });
-
-  it("draws the hero's picture among the fields: a frame with its badges, saying what the page's editor has them say", () => {
-    const { wrapper } = mountHome();
-    const input = wrapper.find("input#home-heroImage");
-    expect(input.attributes()).toMatchObject({
-      type: "file",
-      accept: "image/jpeg,image/png,image/webp",
-    });
-    const field = wrapper.find(".image-field");
-    expect(
-      field.find(".f-image-input-placeholder").attributes("aria-label"),
-    ).toBe("No hero image");
-    expect(field.find("label.image-field-pick").attributes()).toMatchObject({
-      for: "home-heroImage",
-      title: "Upload hero image",
-    });
-    expect(field.find(".image-field-remove").exists()).toBe(false);
-  });
-
-  it("writes the heading in a plain text field, its highlight between asterisks", () => {
-    const { wrapper } = mountHome();
-    const field = wrapper.find("input#home-heroHeading");
-    expect(field.attributes("type")).toBe("text");
-    expect((field.element as HTMLInputElement).value).toBe(
-      "Discover God’s **Love, Grace & Truth**",
-    );
+  it("is one column of plain fields: no picture among them, and none written as rich text", () => {
+    const { wrapper } = mountConnect();
+    expect(wrapper.find("input#connect-title").attributes("type")).toBe("text");
+    expect(wrapper.find(".image-field").exists()).toBe(false);
+    expect(wrapper.find('input[type="file"]').exists()).toBe(false);
     expect(wrapper.find(".f-data-form-rich-text").exists()).toBe(false);
     expect(wrapper.find(".f-data-editor").exists()).toBe(false);
+    expect(wrapper.find("#connect-slug").exists()).toBe(false);
   });
 
   it("draws whichever page's form it is given: About Us is a title and a description", () => {
-    const { wrapper } = mountPanel(() => useAboutEditor(ABOUT_PAGE));
+    const { wrapper } = mountAbout();
     expect(
       wrapper.findAll(".f-data-form-field label").map((label) => label.text()),
     ).toEqual(["Title", "Description"]);
@@ -104,7 +70,7 @@ describe("SiteEditor", () => {
   });
 
   it("draws the connect page's form: its header, then how to reach the church, a hint under the address and the hours", () => {
-    const { wrapper } = mountPanel(() => useConnectEditor(CONNECT_PAGE));
+    const { wrapper } = mountConnect();
     expect(
       wrapper.findAll(".f-data-form-field label").map((label) => label.text()),
     ).toEqual([
@@ -127,11 +93,10 @@ describe("SiteEditor", () => {
     ]);
   });
 
-  it("labels every control, with no hint under any", () => {
-    const { wrapper } = mountHome();
-    // The picture has two: its field's, and the badge that picks one.
+  it("labels every control, with no hint under any of About Us's", () => {
+    const { wrapper } = mountAbout();
     const labels = wrapper.findAll("label");
-    expect(labels.length).toBe(8);
+    expect(labels.length).toBe(2);
     for (const label of labels) {
       const id = label.attributes("for");
       expect(id).toBeDefined();
@@ -141,7 +106,7 @@ describe("SiteEditor", () => {
   });
 
   it("saves without the browser's own checks, and keeps neither a title nor a button of its own", () => {
-    const { wrapper } = mountHome();
+    const { wrapper } = mountAbout();
     expect(wrapper.find("form").attributes("novalidate")).toBeDefined();
     expect(wrapper.find(".f-data-form-title").exists()).toBe(false);
     expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
@@ -150,30 +115,30 @@ describe("SiteEditor", () => {
   });
 
   it("hands the form in to the page that saves the whole of it", async () => {
-    const changed = { ...HOME_PAGE, title: "Welcome" };
+    const changed = { ...ABOUT_PAGE, title: "Who We Are" };
     const fetch = vi.fn(async () => changed);
     vi.stubGlobal("$fetch", fetch);
-    const { wrapper, drafts } = mountHome();
+    const { wrapper, drafts } = mountAbout();
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
-    await wrapper.find("#home-title").setValue("Welcome");
+    await wrapper.find("#about-title").setValue("Who We Are");
     expect(drafts.dirty.value).toBe(true);
     expect(drafts.open.value).toBe(true);
     await drafts.save();
-    expect(fetch).toHaveBeenCalledWith("/api/site/home", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/about", {
       method: "PUT",
-      body: expect.objectContaining({ title: "Welcome" }),
+      body: expect.objectContaining({ title: "Who We Are" }),
     });
     expect(drafts.dirty.value).toBe(false);
-    expect(value(wrapper, "home-title")).toBe("Welcome");
+    expect(value(wrapper, "about-title")).toBe("Who We Are");
   });
 
   it("is put back as it was last saved when the page resets", async () => {
-    const { wrapper, drafts } = mountHome();
-    await wrapper.find("#home-title").setValue("Welcome");
+    const { wrapper, drafts } = mountAbout();
+    await wrapper.find("#about-title").setValue("Who We Are");
     drafts.reset();
     await wrapper.vm.$nextTick();
-    expect(value(wrapper, "home-title")).toBe(HOME_PAGE.title);
+    expect(value(wrapper, "about-title")).toBe(ABOUT_PAGE.title);
     expect(drafts.dirty.value).toBe(false);
   });
 
@@ -184,17 +149,17 @@ describe("SiteEditor", () => {
         throw new Error("The server is away.");
       }),
     );
-    const { wrapper, drafts } = mountHome();
-    await wrapper.find("#home-heroLink").setValue("about-us");
+    const { wrapper, drafts } = mountConnect();
+    await wrapper.find("#connect-address").setValue(" ");
     await drafts.save();
     await wrapper.vm.$nextTick();
-    expect(wrapper.find("#home-heroLink-error").exists()).toBe(true);
-    expect(wrapper.find("#home-heroLink").attributes("aria-invalid")).toBe(
+    expect(wrapper.find("#connect-address-error").exists()).toBe(true);
+    expect(wrapper.find("#connect-address").attributes("aria-invalid")).toBe(
       "true",
     );
     expect(drafts.errors.value).toEqual([]);
 
-    await wrapper.find("#home-heroLink").setValue("/about-us");
+    await wrapper.find("#connect-address").setValue(CONNECT_PAGE.address);
     await drafts.save();
     await wrapper.vm.$nextTick();
     expect(drafts.errors.value).toEqual(["The server is away."]);

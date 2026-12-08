@@ -1,18 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ABOUT_PAGE, CONNECT_PAGE, HOME_PAGE } from "#test/support/records";
-import {
-  useAboutRecord,
-  useConnectRecord,
-  useHomeRecord,
-} from "~/composables/site/record";
+import { ABOUT_PAGE, CONNECT_PAGE } from "#test/support/records";
+import { useAboutRecord, useConnectRecord } from "~/composables/site/record";
 
-describe("useHomeRecord", () => {
-  it("reads the home page from the admin's API, which has one", async () => {
-    const fetch = vi.fn(async () => HOME_PAGE);
+describe("useAboutRecord", () => {
+  it("reads About Us from the admin's API, which has one", async () => {
+    const fetch = vi.fn(async () => ABOUT_PAGE);
     vi.stubGlobal("$fetch", fetch);
-    expect((await useHomeRecord()).data.value).toEqual(HOME_PAGE);
-    expect(fetch).toHaveBeenCalledWith("/api/site/home", {});
+    expect((await useAboutRecord()).data.value).toEqual(ABOUT_PAGE);
+    expect(fetch).toHaveBeenCalledWith("/api/site/about", {});
   });
 
   it("reads nothing when the page's row is missing", async () => {
@@ -22,7 +18,7 @@ describe("useHomeRecord", () => {
         throw Object.assign(new Error("404"), { status: 404 });
       }),
     );
-    expect((await useHomeRecord()).data.value).toBeNull();
+    expect((await useAboutRecord()).data.value).toBeNull();
   });
 
   it("passes on what else goes wrong, and refuses what is not the page", async () => {
@@ -32,21 +28,12 @@ describe("useHomeRecord", () => {
         throw new Error("The server is away.");
       }),
     );
-    await expect(useHomeRecord()).rejects.toThrow("The server is away.");
+    await expect(useAboutRecord()).rejects.toThrow("The server is away.");
     vi.stubGlobal(
       "$fetch",
-      vi.fn(async () => ABOUT_PAGE),
+      vi.fn(async () => ({ updatedAt: ABOUT_PAGE.updatedAt })),
     );
-    await expect(useHomeRecord()).rejects.toThrow();
-  });
-});
-
-describe("useAboutRecord", () => {
-  it("reads About Us from the admin's API", async () => {
-    const fetch = vi.fn(async () => ABOUT_PAGE);
-    vi.stubGlobal("$fetch", fetch);
-    expect((await useAboutRecord()).data.value).toEqual(ABOUT_PAGE);
-    expect(fetch).toHaveBeenCalledWith("/api/site/about", {});
+    await expect(useAboutRecord()).rejects.toThrow();
   });
 });
 

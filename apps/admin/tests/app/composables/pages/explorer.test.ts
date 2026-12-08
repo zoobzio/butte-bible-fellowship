@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { navigateTo } from "#imports";
 import { withSetup } from "@bbf/nuxt/testing/mount";
 import {
+  ABOUT_ENTRY,
   BRANCHES,
   EVENTS_ENTRY,
   HOME_ENTRY,
@@ -13,7 +15,6 @@ import {
   usePagesRefresh,
   usePagesRequest,
 } from "~/composables/pages/explorer";
-import { HOME_ID } from "~/constants/pages";
 
 type Request = { method?: string; body?: { path?: string } };
 
@@ -43,7 +44,7 @@ describe("usePagesFetch", () => {
   it("asks for a branch by the address of its page, as a search, and lists the pages under it", async () => {
     const fetch = serve();
     const branch = await usePagesFetch()(
-      { path: ["/", "about"], ...PLAIN, sortField: "title" },
+      { path: ["about"], ...PLAIN, sortField: "title" },
       undefined as never,
     );
     expect(asked(fetch)).toEqual([
@@ -56,7 +57,7 @@ describe("usePagesFetch", () => {
     expect(branch).toEqual({ folders: [], files: [STAFF_ENTRY], since: "4:1" });
   });
 
-  it("reads the top of the tree from the home page's own branch, as the home page alone", async () => {
+  it("reads the top of the tree at the home page's address: the home page an item beside the pages under it, and a folder for each that holds others", async () => {
     const fetch = serve();
     const top = await usePagesFetch()(
       { path: [], ...PLAIN, query: "staff" },
@@ -65,27 +66,16 @@ describe("usePagesFetch", () => {
     expect(asked(fetch)).toEqual([
       ["/api/pages/search", "POST", { path: "/", q: "staff" }],
     ]);
-    expect(top.files).toEqual([]);
+    expect(top.files).toEqual([HOME_ENTRY, ABOUT_ENTRY, EVENTS_ENTRY]);
     expect(top.folders).toEqual([
-      { key: "/", label: "Home", count: 2, values: HOME_ENTRY },
+      { key: "about", label: "about", count: 1, values: ABOUT_ENTRY },
     ]);
-  });
-
-  it("holds nothing at a path that names no page, and asks for nothing", async () => {
-    const fetch = serve();
-    expect(
-      await usePagesFetch()({ path: ["about"], ...PLAIN }, undefined as never),
-    ).toEqual({ folders: [], files: [] });
-    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
 describe("usePagesRefresh", () => {
   const poll = () =>
-    usePagesRefresh()(
-      { path: ["/"], ...PLAIN, since: "4:1" },
-      undefined as never,
-    );
+    usePagesRefresh()({ path: [], ...PLAIN, since: "4:1" }, undefined as never);
 
   it("asks for a branch with the mark it was last read at, and hands back nothing where the API answers null", async () => {
     const fetch = vi.fn(async () => null);
@@ -108,42 +98,39 @@ describe("usePagesRefresh", () => {
       vi.fn(async () => ({ ...BRANCHES["/"], since: "5:2" })),
     );
     expect(await poll()).toMatchObject({
-      files: [EVENTS_ENTRY],
+      files: [HOME_ENTRY, ABOUT_ENTRY, EVENTS_ENTRY],
       since: "5:2",
     });
   });
 });
 
 describe("usePagesExplorer", () => {
-  it("starts with the home page open, and loads it and the pages under it", async () => {
+  it("starts with no folder open, and loads the top: the home page and the pages under it as items, and a folder beside the one that holds others", async () => {
     const fetch = serve();
     const explorer = withSetup(usePagesExplorer).result;
-    expect(explorer.expanded).toEqual([HOME_ID]);
+    expect(explorer.expanded).toEqual([]);
 
     await withSetup(() => usePagesRequest(explorer)).result;
-    expect(asked(fetch).map(([, , body]) => body)).toEqual([
-      { path: "/" },
-      { path: "/" },
-    ]);
-    const [home] = explorer.nodes;
-    expect(home).toMatchObject({ kind: "folder", label: "Home" });
-    expect(home?.children?.map((node) => [node.kind, node.label])).toEqual([
-      ["folder", "About Us"],
+    expect(asked(fetch).map(([, , body]) => body)).toEqual([{ path: "/" }]);
+    expect(explorer.nodes.map((node) => [node.kind, node.label])).toEqual([
+      ["folder", "about"],
+      ["file", "Home"],
+      ["file", "About Us"],
       ["file", "Events"],
     ]);
   });
 
-  it("opens a page onto those under it, asked for by its address", async () => {
+  it("opens a folder onto the pages under its page, asked for by its address", async () => {
     const fetch = serve();
     const explorer = withSetup(usePagesExplorer).result;
     await withSetup(() => usePagesRequest(explorer)).result;
     fetch.mockClear();
 
-    await explorer.expand(`${HOME_ID}/about`);
+    await explorer.expand("about");
     expect(asked(fetch).map(([, , body]) => body)).toEqual([
       { path: "/about" },
     ]);
-    expect(explorer.branch(`${HOME_ID}/about`)?.files).toEqual([STAFF_ENTRY]);
+    expect(explorer.branch("about")?.files).toEqual([STAFF_ENTRY]);
   });
 
   it("asks for every branch in view again as it is sorted, by the column and the way", async () => {
@@ -158,5 +145,15 @@ describe("usePagesExplorer", () => {
         { path: "/", sort: { field: "title", direction: "asc" } },
       ]),
     );
+  });
+
+  it("opens a page from its row, onto the editor of what it is made of", async () => {
+    serve();
+    const explorer = withSetup(usePagesExplorer).result;
+    await withSetup(() => usePagesRequest(explorer)).result;
+    const [edit] = explorer.actions;
+    expect(edit).toMatchObject({ key: "edit", label: "Edit" });
+    edit!.action(ABOUT_ENTRY);
+    expect(navigateTo).toHaveBeenCalledWith(`/pages/${ABOUT_ENTRY.id}`);
   });
 });

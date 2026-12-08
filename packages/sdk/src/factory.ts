@@ -61,15 +61,6 @@ export const createSdk = client({
     remove: op("delete", "/content").with(...write),
   },
   site: {
-    home: {
-      get: op("get", "/site/home").with(...read),
-      update: op("put", "/site/home").with(...write),
-      writeBody: op("patch", "/site/home/body").with(...write),
-      image: {
-        upload: op("patch", "/site/home/image", FORM).with(...upload),
-        remove: op("delete", "/site/home/image").with(...write),
-      },
-    },
     about: {
       get: op("get", "/site/about").with(...read),
       update: op("put", "/site/about").with(...write),
@@ -153,14 +144,22 @@ export const createSdk = client({
     },
     /** The pages with a table of their own, each as the document the site renders. */
     site: {
-      home: op("get", "/web/site/home").with(...read),
       about: op("get", "/web/site/about").with(...read),
       connect: op("get", "/web/site/connect").with(...read),
     },
-    /** The pages that are on the site: their tree, and the one at a path. */
+    /**
+     * The pages that are on the site: their tree, the one at a path, and
+     * the one at a path drawn, with what each of its blocks draws: all a
+     * page of the site asks for.
+     */
     pages: {
       tree: op("get", "/published/tree").with(...read),
       get: op("get", "/published/page").with(...read),
+      drawn: op("get", "/web/page").with(...read),
+    },
+    /** One block, answered with what its renderer draws. */
+    blocks: {
+      answer: op("post", "/web/blocks").with(...search),
     },
     /** A page written in the admin, by its slug, as the document the site renders. */
     content: {

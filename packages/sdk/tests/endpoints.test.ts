@@ -71,6 +71,17 @@ const documented = Object.entries(document.paths).flatMap(([path, item]) =>
 
 const keyOf = ({ method, path }: Endpoint) => `${method} ${path}`;
 
+/**
+ * The reads that are a `POST` for their body alone: each search of a
+ * list, and the answer of a block. Each writes nothing, and is tried
+ * again as a `GET` is.
+ */
+const READS = new Set(
+  documented
+    .map(({ key }) => key)
+    .filter((key) => key.endsWith("/search") || key === "post /web/blocks"),
+);
+
 describe("the client", () => {
   it("names every endpoint of the document, once", () => {
     const { declared } = make(() => new Response(null, { status: 204 }));
@@ -79,7 +90,7 @@ describe("the client", () => {
     );
   });
 
-  it("tries every read three times, a search among them, and sends anything else once", async () => {
+  it("tries every read three times, a search and the answer of a block among them, and sends anything else once", async () => {
     const { declared, requests } = make(
       () => new Response(null, { status: 503 }),
     );
@@ -88,7 +99,7 @@ describe("the client", () => {
     );
     for (const endpoint of declared) {
       expect(sent(requests, endpoint), endpoint.name).toBe(
-        endpoint.method === "get" || endpoint.path.endsWith("/search") ? 3 : 1,
+        endpoint.method === "get" || READS.has(keyOf(endpoint)) ? 3 : 1,
       );
     }
   });

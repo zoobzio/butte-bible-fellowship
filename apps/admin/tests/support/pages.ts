@@ -55,8 +55,15 @@ export const STAFF_ENTRY = entry({
   nav: false,
 });
 
-/** The branches of the site of the tests, each by the address of its page. */
+/**
+ * The branches of the site of the tests, each by its address: the top
+ * holds the home page and the pages under it, About Us a folder too.
+ */
 export const BRANCHES: Record<string, PageBranch> = {
-  "/": { page: HOME_ENTRY, pages: [ABOUT_ENTRY, EVENTS_ENTRY], since: "4:1" },
-  "/about": { page: ABOUT_ENTRY, pages: [STAFF_ENTRY], since: "4:1" },
+  "/": {
+    folders: [ABOUT_ENTRY],
+    files: [HOME_ENTRY, ABOUT_ENTRY, EVENTS_ENTRY],
+    since: "4:1",
+  },
+  "/about": { folders: [], files: [STAFF_ENTRY], since: "4:1" },
 };

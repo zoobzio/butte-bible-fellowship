@@ -26,7 +26,6 @@ import type {
   eventsQuery,
 } from "./input/event";
 import type { folderBody, folderSort } from "./input/folder";
-import type { homeArticle, homeBody, homeForm, homeImage } from "./input/home";
 import type { listingQuery, sortDirection } from "./input/listing";
 import type { pageSearch, pageSort } from "./input/pages";
 import type { pageBranch, pageEntry, pageStatus } from "./models/pages";
@@ -72,6 +71,24 @@ import type {
   appearanceRecord,
   appearanceSeeds,
 } from "./models/appearance";
+import type {
+  blockAnswer,
+  blockEntry,
+  blockQuery,
+  blockType,
+  cardsProps,
+  drawnPage,
+  eventsBlock,
+  heroBlock,
+  heroProps,
+  listProps,
+  pageKind,
+  proseBlock,
+  proseProps,
+  sermonsBlock,
+  siteBlock,
+  siteContent,
+} from "./models/blocks";
 import type { connectPage, connectRecord } from "./models/connect";
 import type { contentRecord, contentRecords, mime } from "./models/content";
 import type {
@@ -87,12 +104,7 @@ import type { folderRecord, folderRecords } from "./models/folder";
 import type { contentLocation } from "./models/path";
 import type { contentResource } from "./models/resource";
 import type { hast, hastElement, hastText } from "./models/hast";
-import type {
-  connectDocument,
-  homeDocument,
-  pageDocument,
-} from "./models/document";
-import type { homeHero, homePage, homeRecord } from "./models/home";
+import type { connectDocument, pageDocument } from "./models/document";
 import type { link } from "./models/link";
 import type { page } from "./models/page";
 import type {
@@ -166,25 +178,9 @@ export type Page = z.infer<typeof page>;
 
 export type PageDocument = z.infer<typeof pageDocument>;
 
-export type HomeDocument = z.infer<typeof homeDocument>;
-
 export type ConnectDocument = z.infer<typeof connectDocument>;
 
 export type Link = z.infer<typeof link>;
-
-export type HomeHero = z.infer<typeof homeHero>;
-
-export type HomePage = z.infer<typeof homePage>;
-
-export type HomeRecord = z.infer<typeof homeRecord>;
-
-export type HomeBody = z.infer<typeof homeBody>;
-
-export type HomeForm = z.infer<typeof homeForm>;
-
-export type HomeArticle = z.infer<typeof homeArticle>;
-
-export type HomeImage = z.infer<typeof homeImage>;
 
 export type AboutRecord = z.infer<typeof aboutRecord>;
 
@@ -347,3 +343,37 @@ export type SermonViewBody = z.infer<typeof sermonViewBody>;
 export type PageView = z.infer<typeof pageView>;
 
 export type PageViewBody = z.infer<typeof pageViewBody>;
+
+/* The blocks of a page, and a page drawn from them. */
+
+export type BlockType = z.infer<typeof blockType>;
+
+export type PageKind = z.infer<typeof pageKind>;
+
+export type HeroBlock = z.infer<typeof heroBlock>;
+
+export type ProseBlock = z.infer<typeof proseBlock>;
+
+export type EventsBlock = z.infer<typeof eventsBlock>;
+
+export type SermonsBlock = z.infer<typeof sermonsBlock>;
+
+export type HeroProps = z.infer<typeof heroProps>;
+
+export type ProseProps = z.infer<typeof proseProps>;
+
+export type ListProps = z.infer<typeof listProps>;
+
+export type CardsProps = z.infer<typeof cardsProps>;
+
+export type SiteBlock = z.infer<typeof siteBlock>;
+
+export type SiteContent = z.infer<typeof siteContent>;
+
+export type BlockQuery = z.infer<typeof blockQuery>;
+
+export type BlockAnswer = z.infer<typeof blockAnswer>;
+
+export type BlockEntry = z.infer<typeof blockEntry>;
+
+export type DrawnPage = z.infer<typeof drawnPage>;

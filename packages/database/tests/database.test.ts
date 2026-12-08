@@ -37,11 +37,8 @@ beforeAll(async () => {
 
 afterAll(() => db.close());
 
-/** The heading the home page opens with, as the migration writes it. */
-const HEADING = "Discover God’s **Love, Grace & Truth**";
-
 describe("the build", () => {
-  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes", () => {
+  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, and the home page's move into the pages", () => {
     expect(
       migrations.map((migration) => [
         "source" in migration ? migration.source : undefined,
@@ -59,6 +56,7 @@ describe("the build", () => {
       [undefined, "pages"],
       [undefined, "appearance"],
       [undefined, "changes"],
+      [undefined, "home_blocks"],
     ]);
   });
 
@@ -120,19 +118,18 @@ describe("the build", () => {
       "web.events.list",
       "web.events.upcoming",
       "web.events.weekly",
-      "web.home.fetch",
       "web.sermons.fetch",
       "web.sermons.list",
       "web.staff.list",
     ]);
-    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(51);
+    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(47);
     expect(
       names
         .filter((name) => !/^(admin|web)\./.test(name))
         .map((name) => name.split(".")[0])
         .filter((group, at, groups) => groups.indexOf(group) === at),
     ).toEqual(["identities", "pages", "users", "views"]);
-    expect(names).toHaveLength(101);
+    expect(names).toHaveLength(96);
   });
 });
 
@@ -228,24 +225,16 @@ describe("web", () => {
     }
   });
 
-  it("reads the home page: its front matter, its hero and what is written on it", async () => {
-    const home = await db.web.home.fetch.first();
-    expect(home).toMatchObject({
-      title: "Butte Bible Fellowship – The Church on Pillsbury Road",
-      description: "A non-denominational local church in Chico, California.",
-      // One line: what stands between asterisks is what the site highlights.
-      hero_heading: HEADING,
-      hero_description:
-        "Join us in connecting people to the life changing presence of Jesus Christ, and in the pursuit of His character.",
-      hero_action: "Learn More",
-      hero_link: "/about-us",
-      // No picture uploaded yet: the site's own stands in.
-      hero_image: null,
-    });
-    expect(home).not.toHaveProperty("id");
-    expect(home).not.toHaveProperty("updated_at");
-    expect(home?.body).toMatchObject({ type: "root" });
-    expect(await db.web.home.fetch()).toHaveLength(1);
+  it("reads the home page as the root of the pages, and no query of its own", async () => {
+    expect(Object.keys(contract.queries).join()).not.toMatch(/\.home\./);
+    expect(await db.pages.published.tree()).toMatchObject([
+      {
+        path: "/",
+        parent_id: null,
+        title: "Butte Bible Fellowship – The Church on Pillsbury Road",
+        description: "A non-denominational local church in Chico, California.",
+      },
+    ]);
   });
 
   it("reads About Us: the title and description it opens with, and what is written on it", async () => {
@@ -290,7 +279,7 @@ describe("web", () => {
     expect(await db.web.appearance.fetch()).toHaveLength(1);
   });
 
-  it("makes each page as rich text, the site's blocks among its elements", async () => {
+  it("makes a page with a table of its own as rich text, the site's blocks among its elements", async () => {
     const blocks = (body: unknown) => {
       const names: string[] = [];
       const walk = (node: {
@@ -305,12 +294,14 @@ describe("web", () => {
       walk(body as Parameters<typeof walk>[0]);
       return names;
     };
-    expect(blocks((await db.web.home.fetch.first())!.body)).toEqual([
-      "invite-grid",
-      "invite-card",
-      "invite-card",
-      "invite-card",
-    ]);
+    expect(
+      blocks({
+        type: "root",
+        children: [
+          { type: "element", properties: { dataDirective: "invite-card" } },
+        ],
+      }),
+    ).toEqual(["invite-card"]);
     expect(blocks((await db.web.about.fetch.first())!.body)).toEqual([]);
   });
 });
@@ -1349,112 +1340,117 @@ describe("admin.folders", () => {
   });
 });
 
-describe("admin.home", () => {
-  const article = {
-    type: "root",
-    children: [
-      {
-        type: "element",
-        tagName: "p",
-        properties: {},
-        children: [{ type: "text", value: "Come as you are." }],
-      },
-    ],
-  };
+describe("the home page", () => {
+  type Block = { id: string; type: string; payload: Record<string, unknown> };
 
-  it("reads the home page, when it was last changed with it", async () => {
-    const home = await db.admin.home.fetch.first();
-    expect(home).toMatchObject({
+  const home = async () =>
+    (await db.pages.published.resolve.first({ path: "/" }))!;
+
+  const blocks = async () =>
+    (await home()).regions as unknown as { main: Block[] };
+
+  const payload = async (id: string) =>
+    (await blocks()).main.find((block) => block.id === id)?.payload;
+
+  it("is the root of the pages: published, under the title and the description its table held", async () => {
+    expect(await home()).toMatchObject({
+      path: "/",
+      parent_id: null,
       title: "Butte Bible Fellowship – The Church on Pillsbury Road",
-      hero_heading: HEADING,
-      hero_link: "/about-us",
+      description: "A non-denominational local church in Chico, California.",
+      kind: "stack",
+      config: {},
     });
-    expect(home?.updated_at).toBeInstanceOf(Date);
-    expect(home).not.toHaveProperty("id");
-  });
-
-  it("writes its metadata, its picture and what is written on it each on its own, which the web reads", async () => {
-    const before = await db.admin.home.fetch.first();
-    const metadata = {
-      title: "Welcome – Butte Bible Fellowship",
-      description: null,
-      hero_heading: "Come and **see**",
-      hero_description: "All are welcome.",
-      hero_action: "Plan a visit",
-      hero_link: "/connect",
-    };
-
-    // An update replaces the metadata, and leaves the picture and the body.
-    const updated = await db.admin.home.update.first(metadata);
-    expect(updated?.updated_at).toBeInstanceOf(Date);
-    expect(await db.admin.home.fetch.first()).toMatchObject({
-      ...metadata,
-      hero_image: null,
-      body: before!.body,
-    });
-
-    // The picture is written on its own, and leaves the rest.
-    const pictured = await db.admin.home.image.first({
-      image: "https://cdn.example.com/home/1.jpg",
-    });
-    expect(pictured?.updated_at).toBeInstanceOf(Date);
-    expect(await db.web.home.fetch.first()).toEqual({
-      ...metadata,
-      hero_image: "https://cdn.example.com/home/1.jpg",
-      body: before!.body,
-    });
-    await db.admin.home.image({ image: null });
-
-    // The body is written on its own, and leaves the metadata.
-    const written = await db.admin.home.body.first({ body: article });
-    expect(written?.updated_at).toBeInstanceOf(Date);
-    expect(await db.web.home.fetch.first()).toEqual({
-      ...metadata,
-      hero_image: null,
-      body: article,
-    });
-    await db.admin.home.body({ body: null });
-    expect(await db.web.home.fetch.first()).toMatchObject({ body: null });
-
-    // Put back, for the tests after this one.
-    const { updated_at: _, body, hero_image: __, ...kept } = before!;
-    await db.admin.home.update(kept);
-    await db.admin.home.body({ body });
-    expect(await db.web.home.fetch.first()).toEqual({
-      ...kept,
-      hero_image: null,
-      body,
+    const [root, ...rest] = await db.pages.tree();
+    expect(rest).toEqual([]);
+    // Written once since the preset made it: by the migration.
+    expect(root).toMatchObject({
+      id: (await home()).id,
+      status: "published",
+      kind: "stack",
+      revision: 2,
     });
   });
 
-  it("is one row, and no more", async () => {
+  it("is a stack of four blocks, in the order the old layout drew them", async () => {
+    expect(Object.keys(await blocks())).toEqual(["main"]);
+    expect(
+      (await blocks()).main.map((block) => [block.id, block.type]),
+    ).toEqual([
+      ["hero", "hero"],
+      ["welcome", "prose"],
+      ["week", "events"],
+      ["sermons", "sermons"],
+    ]);
+    for (const block of (await blocks()).main) {
+      expect(Object.keys(block).sort(), block.id).toEqual([
+        "id",
+        "payload",
+        "type",
+      ]);
+    }
+  });
+
+  it("opens with the hero, its heading and its highlight apart, and the site's own picture named", async () => {
+    expect(await payload("hero")).toEqual({
+      // One line once, the highlight between asterisks: now the two.
+      tagline: "Discover God’s",
+      highlight: "Love, Grace & Truth",
+      description:
+        "Join us in connecting people to the life changing presence of Jesus Christ, and in the pursuit of His character.",
+      action: "Learn More",
+      link: "/about-us",
+      // No picture was uploaded: the one that stood in is the block's.
+      image: "/images/church.jpg",
+    });
+  });
+
+  it("holds what was written as a document of HTML, the site's blocks among its elements", async () => {
+    const { body, ...rest } = (await payload("welcome")) as { body: string };
+    expect(rest).toEqual({});
+    expect(body).toMatch(/^<h2>Welcome to Butte Bible Fellowship<\/h2><p>/);
+    expect(body.endsWith("</div>")).toBe(true);
+    // An attribute is named as HTML names it, not as the tree did.
+    expect(body).not.toContain("dataDirective");
+    expect(
+      [...body.matchAll(/<div data-directive="([^"]+)">/g)].map(
+        ([, name]) => name,
+      ),
+    ).toEqual(["invite-grid", "invite-card", "invite-card", "invite-card"]);
+    expect(body).toContain(
+      "<blockquote><p>“They devoted themselves to the apostles’ teaching and to fellowship … and to prayer.” <em>Acts 2:42</em></p></blockquote>",
+    );
+    expect(body).toContain("<h3>Curious about Christianity?</h3>");
+  });
+
+  it("lists the events of the week to come and the latest sermons, under words of its own", async () => {
+    expect(await payload("week")).toEqual({
+      heading: "Happening this week",
+      days: 7,
+      action: "All events",
+      link: "/events",
+    });
+    expect(await payload("sermons")).toEqual({
+      heading: "Recent sermons",
+      limit: 3,
+      action: "See more sermons",
+      link: "/sermons",
+    });
+  });
+
+  it("leaves no table of its own, and nothing of the migration's behind", async () => {
+    expect(Object.keys(contract.tables)).not.toContain("home");
     await expect(
       db.build
-        .insertInto("home")
-        .values({
-          title: "Another home",
-          hero_heading: HEADING,
-          hero_description: "c",
-          hero_action: "d",
-          hero_link: "/",
-        })
+        .selectFrom("home" as never)
+        .selectAll()
         .execute(),
-    ).rejects.toThrow(/home_pkey/);
+    ).rejects.toThrow(/relation "home" does not exist/);
     await expect(
-      db.build.updateTable("home").set({ id: false }).execute(),
-    ).rejects.toThrow(/home_id_check/);
-  });
-
-  it("refuses a hero left without its heading", async () => {
-    const {
-      updated_at: _,
-      body: __,
-      hero_image: ___,
-      ...kept
-    } = (await db.admin.home.fetch.first())!;
-    await expect(
-      db.admin.home.update({ ...kept, hero_heading: null as never }),
-    ).rejects.toThrow(/hero_heading/);
+      db.build
+        .selectNoFrom((eb) => eb.fn("hast_html", [eb.val("{}")]).as("written"))
+        .execute(),
+    ).rejects.toThrow(/function hast_html\(.*\) does not exist/);
   });
 });
 
@@ -3166,26 +3162,72 @@ describe("roles", () => {
     expect(contract.roles.web).toEqual(
       names.filter(
         (name) =>
-          // What the preset brings is the admin's: who may sign in, and
-          // what each of them has saved.
-          /^(admin|web)\./.test(name) &&
-          !name.startsWith("admin.folders.") &&
-          !name.startsWith("admin.changes.") &&
-          // The people's private columns are not web's to read.
-          !name.startsWith("admin.people.") &&
-          /\.(batch|fetch|list|locate|upcoming|weekly)$/.test(name),
+          // Of what the preset brings, web has the reads of the pages: who
+          // may sign in, and what each of them has saved, are the admin's.
+          /^(admin\.)?pages\.(branch|fetch|mark|tree|published\.\w+)$/.test(
+            name,
+          ) ||
+          (/^(admin|web)\./.test(name) &&
+            !name.startsWith("admin.folders.") &&
+            !name.startsWith("admin.changes.") &&
+            // The people's private columns are not web's to read.
+            !name.startsWith("admin.people.") &&
+            /\.(batch|fetch|list|locate|upcoming|weekly)$/.test(name)),
       ),
     );
+    expect(
+      contract.roles.web.filter((name) => name.includes("pages.")),
+    ).toEqual([
+      "admin.pages.branch",
+      "admin.pages.mark",
+      "pages.fetch",
+      "pages.published.resolve",
+      "pages.published.tree",
+      "pages.tree",
+    ]);
   });
 
   it("reads the site as web", async () => {
     expect(await web.web.staff.list()).toHaveLength(3);
     expect(await web.web.events.weekly()).toHaveLength(8);
     expect(await web.web.content.list()).toHaveLength(0);
-    expect(await web.web.home.fetch()).toHaveLength(1);
     expect(await web.web.about.fetch()).toHaveLength(1);
     expect(await web.web.connect.fetch()).toHaveLength(1);
     expect(await web.web.appearance.fetch()).toHaveLength(1);
+  });
+
+  it("reads the pages that are on the site as web, the home page and what it is made of among them", async () => {
+    const tree = await web.pages.published.tree();
+    expect(tree.map((page) => page.path)).toEqual(["/"]);
+    const home = await web.pages.published.resolve.first({ path: "/" });
+    expect(home).toMatchObject({
+      id: tree[0]!.id,
+      title: "Butte Bible Fellowship – The Church on Pillsbury Road",
+      kind: "stack",
+    });
+    expect(
+      (home!.regions as unknown as { main: { id: string }[] }).main.map(
+        (block) => block.id,
+      ),
+    ).toEqual(["hero", "welcome", "week", "sermons"]);
+    expect(
+      await web.pages.published.resolve.first({ path: "/nope" }),
+    ).toBeNull();
+  });
+
+  it("refuses a write of the pages as web, by name and in the database", async () => {
+    const home = await web.pages.published.resolve.first({ path: "/" });
+    await expect(
+      // @ts-expect-error: not a query of web.
+      web.query("pages.unpublish", { id: home!.id }),
+    ).rejects.toBeInstanceOf(ForbiddenQueryError);
+    await expect(
+      web.build.updateTable("pages").set({ title: "Gone" }).execute(),
+    ).rejects.toThrow(/permission denied for table pages/);
+    await expect(web.build.deleteFrom("pages").execute()).rejects.toThrow(
+      /permission denied for table pages/,
+    );
+    expect(await web.pages.published.tree()).toHaveLength(1);
   });
 
   it("keeps a folder's totals as admin writes under it", async () => {
@@ -3250,7 +3292,7 @@ describe("roles", () => {
     ).rejects.toThrow(/permission denied for table content/);
     await expect(
       // @ts-expect-error: not a query of web.
-      web.query("admin.home.body", { body: null }),
+      web.query("admin.about.body", { body: null }),
     ).rejects.toBeInstanceOf(ForbiddenQueryError);
     await expect(
       web.build.updateTable("about").set({ title: "Gone" }).execute(),
@@ -3270,9 +3312,6 @@ describe("roles", () => {
     });
     await expect(admin.build.deleteFrom("about").execute()).rejects.toThrow(
       /permission denied for table about/,
-    );
-    await expect(admin.build.deleteFrom("home").execute()).rejects.toThrow(
-      /permission denied for table home/,
     );
     await expect(admin.build.deleteFrom("connect").execute()).rejects.toThrow(
       /permission denied for table connect/,

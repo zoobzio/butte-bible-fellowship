@@ -1,7 +1,9 @@
 -- One branch of the tree of the site's pages, as the admin lists it: the
 -- page at `path`, and the pages under it that the search lists. The first
 -- row is the page itself, `own`, whatever the search makes of it, and no
--- row at all means no page is at the path.
+-- row at all means no page is at the path. `found` is whether the search
+-- finds the page itself: a page it does not find is listed for the pages
+-- it holds alone, as what leads to them.
 --
 -- A search finds pages anywhere in the tree, and a branch lists what
 -- leads to them: the pages under it the search finds, and those that
@@ -95,6 +97,7 @@ SELECT pages.id, pages.parent_id, pages.slug, pages.position, pages.path,
   pages.title, pages.description, pages.nav, pages.status, pages.kind,
   pages.created_at, pages.updated_at,
   (SELECT count(*) FROM shown WHERE shown.parent_id = pages.id)::int AS count,
+  pages.id IN (SELECT id FROM hits) AS found,
   pages.id = above.id AS own
 FROM pages, above
 WHERE pages.id = above.id

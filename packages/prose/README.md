@@ -39,24 +39,24 @@ through the `@bbf/nuxt` layer.
 | `connect.json`    | the connect page: its cards’ headings and labels, its map   |
 | `roles.json`      | a person's roles, as the site and the admin name them       |
 
-| File                    | Messages                                                      |
-| ----------------------- | ------------------------------------------------------------- |
-| `admin/site.json`       | what the admin is: the line under the church's name           |
-| `admin/navigation.json` | the header's links: the sections the admin edits              |
-| `admin/login.json`      | the login page                                                |
-| `admin/account.json`    | the account menu: its name and the way out                    |
-| `admin/editor.json`     | what every editor shares: its buttons, prompts and fields     |
-| `admin/events.json`     | the events section: its pages' titles and not found           |
-| `admin/event.json`      | an event's fields, its picture's controls, and the hints      |
-| `admin/weeks.json`      | the weeks of the month a repeating event is held in           |
-| `admin/people.json`     | the people section: its pages' titles and not found           |
-| `admin/person.json`     | a person's fields, their photo's controls, and the hints      |
-| `admin/content.json`    | the content section: its pages' titles and not found          |
-| `admin/page.json`       | a page's metadata fields, its body's editor, and the hints    |
-| `admin/pages.json`      | the site's own pages: their list, their names and not found   |
-| `admin/home.json`       | the home page's hero: its fields, its picture's controls      |
-| `admin/connect.json`    | the connect page's fields: how to reach the church, the hints |
-| `admin/settings.json`   | the settings page: its title and its tab                      |
+| File                    | Messages                                                        |
+| ----------------------- | --------------------------------------------------------------- |
+| `admin/site.json`       | what the admin is: the line under the church's name             |
+| `admin/navigation.json` | the header's links: the sections the admin edits                |
+| `admin/login.json`      | the login page                                                  |
+| `admin/account.json`    | the account menu: its name and the way out                      |
+| `admin/editor.json`     | what every editor shares: its buttons, prompts and fields       |
+| `admin/events.json`     | the events section: its pages' titles and not found             |
+| `admin/event.json`      | an event's fields, its picture's controls, and the hints        |
+| `admin/weeks.json`      | the weeks of the month a repeating event is held in             |
+| `admin/people.json`     | the people section: its pages' titles and not found             |
+| `admin/person.json`     | a person's fields, their photo's controls, and the hints        |
+| `admin/content.json`    | the content section: its pages' titles and not found            |
+| `admin/page.json`       | a page's metadata fields, its body's editor, and the hints      |
+| `admin/pages.json`      | the site's pages: their tree, their kinds and their publishing  |
+| `admin/blocks.json`     | the blocks a page is made of: each one's name and what it shows |
+| `admin/connect.json`    | the connect page's fields: how to reach the church, the hints   |
+| `admin/settings.json`   | the settings page: its title and its tab                        |
 
 Messages are ICU MessageFormat, where an ASCII apostrophe is the escape
 character — write a typographic one (`You’re`).
@@ -65,11 +65,14 @@ character — write a typographic one (`You’re`).
 
 The site's pages are not written here as Markdown any more. What three of
 them say, the home page, About Us and the connect page, is in the
-database, each in a table of its own in `@bbf/database`, `home`, `about`
-and `connect`, where the admin's Site pages write it — the home page's
-hero with it, and the connect page's title, description and office hours,
+database. About Us and the connect page are each in a table of its own in
+`@bbf/database`, `about` and `connect`, where the admin's Pages section writes
+it — the connect page's title, description and office hours with it,
 which were messages here. What is left of `connect.json` is the headings
-and labels of its cards, and its map's name. The other two, Events and
+and labels of its cards, and its map's name. The home page is the root of
+the site's tree of pages there, made of blocks, and the headings and the
+links of its lists of events and sermons, which were messages here too,
+are the page's own, each written in its block. The other two, Events and
 Sermons, had only a title to their name: those are messages here now
 (`events.head`, `sermons.head`), translated as every message is. The site answers for each at the
 address a built page had, `/i18n/content/<locale>/<page>.json`, from

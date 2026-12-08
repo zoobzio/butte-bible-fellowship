@@ -8,21 +8,10 @@ import { TIME_ZONE } from "#layers/bbf/shared/constants/time";
 import { dated, matching, textual } from "~/constants/listing";
 
 /**
- * The key the home page goes by in the tree: its address. Every other
- * page goes by its slug, which holds no slash, so the key is the home
- * page's alone.
- */
-export const HOME_KEY = "/";
-
-/**
- * The id the tree knows the home page by: its key, as a step of an
- * address. The tree starts with it open, onto the pages under it.
- */
-export const HOME_ID = encodeURIComponent(HOME_KEY);
-
-/**
- * The pages of the site as the admin explores them: one tree, the home
- * page at its top, each page that holds others opened in place onto them.
+ * The pages of the site as the admin explores them: one tree, read as an
+ * address is. Every page is an item where it stands, the home page at the
+ * top beside the pages under it, and a page that holds others is a folder
+ * there too, by its slug, opened in place onto the pages under it.
  * A page shows its title, its slug, whether it is published, the kind it
  * is made as, whether a menu of the site lists it, and when it was last
  * written, in the church's time zone. The API sorts a branch by each but
@@ -32,13 +21,13 @@ export const HOME_ID = encodeURIComponent(HOME_KEY);
  * and the kind filter on the text they hold, carry, start or end with,
  * the status and the menu on the value they have or have not, and the day
  * last written on before, after or on, or on or after or on or before. A
- * branch then lists the pages found and those that lead to one.
+ * branch then lists the pages found, and a folder for each that leads to
+ * one.
  */
 export const PAGES_EXPLORER: ExplorerConfig<PageEntry> = {
   fileKey: "id",
   fileLabel: "title",
   timeZone: TIME_ZONE,
-  initial: { expanded: [HOME_ID] },
   columns: [
     {
       key: "title",
@@ -91,11 +80,9 @@ export const PAGES_EXPLORER: ExplorerConfig<PageEntry> = {
 
 /**
  * The views of the pages the admin itself has, before any a user saves:
- * the tree as it starts, nothing sorted and nothing searched for, the home
- * page open onto the pages under it, which is what its tab goes back to.
- * Its payload is read from the explorer's own config, so the two never
- * part, and the view is not marked as edited until the tree is. Its name
- * is a message of the prose, which the tabs resolve.
+ * the tree as it starts, nothing sorted, nothing searched for and no
+ * folder open, which is what its tab goes back to. Its name is a message
+ * of the prose, which the tabs resolve.
  */
 export const PAGE_VIEWS: {
   id: string;
@@ -105,6 +92,6 @@ export const PAGE_VIEWS: {
   {
     id: "all",
     name: "admin.pages.allView",
-    payload: pageView.parse({ expanded: PAGES_EXPLORER.initial?.expanded }),
+    payload: pageView.parse({}),
   },
 ];

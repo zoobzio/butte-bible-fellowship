@@ -12,7 +12,6 @@ import type {
   AboutProvider,
   AppearanceProvider,
   ConnectProvider,
-  HomeProvider,
 } from "../types/site";
 
 import { apiary } from "open-apiary";
@@ -45,9 +44,6 @@ export const FoldersContract = apiary.contract<FoldersProvider>("bbf.folders");
 /** The contract of the site's pages as the admin lists them, a branch at a time. */
 export const PageBranchesContract =
   apiary.contract<PageBranchesProvider>("bbf.pages");
-
-/** The contract of the site's home page. */
-export const HomeContract = apiary.contract<HomeProvider>("bbf.home");
 
 /** The contract of the site's About Us page. */
 export const AboutContract = apiary.contract<AboutProvider>("bbf.about");

@@ -4,47 +4,28 @@ import type { ExplorerFetch, ExplorerRefresh } from "~/types/pages";
 import type { PageSearchBody } from "~/utils/pages";
 
 import { pageBranch } from "@bbf/schema";
-import { createExplorer, useRequest } from "#imports";
+import { createExplorer, navigateTo, useRequest } from "#imports";
 import { useApi } from "~/composables/api";
-import { HOME_KEY, PAGES_EXPLORER } from "~/constants/pages";
+import { PAGES_EXPLORER } from "~/constants/pages";
 import { answered } from "~/utils/listing";
-import { toBranch, toPageSearch, toTop } from "~/utils/pages";
+import { toBranch, toPageSearch } from "~/utils/pages";
 
 /** One branch of the pages, asked of the API: the search of it, as its body. */
 const read = (body: PageSearchBody) =>
   useApi().pages.search({ body: body as never });
 
-/**
- * A branch as the tree takes it, from what the API answered. The top of
- * the tree is the home page itself, read from its own branch; any other
- * is the pages under its page.
- */
-const placed = (data: unknown, top: boolean) => {
-  const branch = pageBranch.parse(data);
-  return top ? toTop(branch) : toBranch(branch);
-};
+/** A branch as the tree takes it, from what the API answered. */
+const placed = (data: unknown) => toBranch(pageBranch.parse(data));
 
 /**
- * The search of a branch, and whether it is the top's: the top of the
- * tree is over the home page, and is read as the home page's own branch.
+ * What a branch of the tree holds, over the API: the pages at an
+ * address, searched, filtered and sorted as the tree is, each an item and
+ * each that holds others a folder too. The top of the tree is the home
+ * page's address. The explorer is wired at module scope, so the client is
+ * asked for as each fetch is made.
  */
-const asked = (params: Parameters<ExplorerFetch<PageEntry>>[0]) => {
-  const top = params.path.length === 0;
-  const search = toPageSearch(top ? { ...params, path: [HOME_KEY] } : params);
-  return { top, search };
-};
-
-/**
- * What a branch of the tree holds, over the API: the pages under one
- * page, searched, filtered and sorted as the tree is. The explorer is
- * wired at module scope, so the client is asked for as each fetch is
- * made. A path that names no page holds nothing.
- */
-export const usePagesFetch = (): ExplorerFetch<PageEntry> => async (params) => {
-  const { top, search } = asked(params);
-  if (search === undefined) return { folders: [], files: [] };
-  return placed(await read(search), top);
-};
+export const usePagesFetch = (): ExplorerFetch<PageEntry> => async (params) =>
+  placed(await read(toPageSearch(params)));
 
 /**
  * The poll of the tree's sync, over the same request as its fetch: a
@@ -55,16 +36,16 @@ export const usePagesFetch = (): ExplorerFetch<PageEntry> => async (params) => {
 export const usePagesRefresh =
   (): ExplorerRefresh<PageEntry> =>
   async ({ since, ...params }) => {
-    const { top, search } = asked(params);
-    if (search === undefined) return null;
-    const data = await read({ ...search, since });
-    return answered(data) ? placed(data, top) : null;
+    const data = await read({ ...toPageSearch(params), since });
+    return answered(data) ? placed(data) : null;
   };
 
 /**
  * The explorer of the site's pages: the config of the constants over the
  * API. The layer's factory names the columns from the prose as the
  * explorer is built in setup, in the visitor's locale.
+ *
+ * A page is opened from its row, onto the editor of what it is made of.
  *
  * The explorer syncs: each poll asks for every branch in view with the
  * mark it was last read at, and the API answers only where the pages
@@ -74,6 +55,14 @@ export const usePagesExplorer = createExplorer<PageEntry>("pages", {
   ...PAGES_EXPLORER,
   fetch: usePagesFetch(),
   refresh: usePagesRefresh(),
+  actions: {
+    edit: {
+      label: "admin.editor.edit",
+      action: (record) => {
+        navigateTo(`/pages/${record.id}`);
+      },
+    },
+  },
 });
 
 /**

@@ -58,26 +58,40 @@ host, by the package's `prepare` script.
 
 ## Content
 
-The site's pages come in three kinds, by where their words are kept.
+The site's pages come in four kinds, by where their words are kept.
 
-The home page, About Us and the connect page each have a layout of their
+The home page is the root of the site's tree of pages, the `pages` table
+[`@bbf/database`](packages/database) takes from its preset: a row with a
+title and a description, of the kind `stack`, whose blocks stand one under
+another in its one part, `main`. A block is stored as its type and what is
+written of it, and the site has four types: a `hero` — a heading and what
+it ends on, drawn apart as its highlight, a paragraph, a button and where
+it leads, and a picture — `prose`, rich text, `events`, the events held in
+the days to come, and `sermons`, the latest published. The home page is
+one of each, in that order, which a migration made of the table of one row
+it had. A page is a draft until it is published, and only a published one
+is on the site. The admin's Pages section lists the tree, the home page and
+the pages under it at its top, searched, filtered and sorted as its other
+lists are, and a row opens the page at `/pages/[id]`, whose first
+tab, Page, is its builder: the blocks of each part of the page, on cards
+down the side, added, written, ordered and removed
+beside the page as the site draws it, each block answered by the API as
+it is for the site. An edit is kept in a draft until the bar at the foot
+saves it; a page written by someone else since it was opened is not
+written over without asking, and the header publishes the page or takes
+it off the site.
+
+About Us and the connect page each have a layout of their
 own, and a table of their own in [`@bbf/database`](packages/database),
-`home`, `about` and `connect`, of one row: whatever the layout shows is a
-column of it. All three carry a title, a description and what is written
+`about` and `connect`, of one row: whatever the layout shows is a
+column of it. Both carry a title, a description and what is written
 on the page, as rich text; the connect page carries how to find and reach
 the church too — its address, which its map is drawn from, its phone
 number, fax number and email, and the hours its office keeps, a line of
-text to a line of the page — and the
-home page carries its hero — a heading of one line of text, of which
-the site draws what stands between asterisks (`**like this**`) as the
-highlight, a paragraph, a
-button and where it leads, and the picture, uploaded as an event's is,
-with the site's own (`hero.image` in `app.config.ts`) standing in for
-none. The migration that makes each table makes its row, and nothing adds
+text to a line of the page. The migration that makes each table makes its row, and nothing adds
 or removes one after: the structure of a page stays as it is deployed, and
-every word of it is changed in the admin's Site section: a page of cards,
-one for each of the three, each leading to that page's own in the admin,
-at an address under `/site`, whose first tab, Content, and its only one
+every word of it is changed on that page's own in the admin,
+at an address under `/pages`, whose first tab, Content, and its only one
 yet, edits it. The admin's Settings are apart from them, a page of one
 tab, Appearance, still blank. The Content tab is the editor a page of the
 content has: the page's metadata
@@ -93,7 +107,7 @@ each opens on a page of its own. One with no layout of its own is served at `/<s
 `app/pages/[page].vue`, as it is written. The database holds none until
 one is written.
 
-Events and Sermons are neither: each is its own layout over the events
+Events and Sermons are none of these: each is its own layout over the events
 and the sermons the API serves, and its title is a message of
 [`@bbf/prose`](packages/prose), translated with the rest of the
 interface, as the headings and labels of the connect page's cards are. What is kept in the database
@@ -117,17 +131,27 @@ not yet changed, its recording played beside them, and what is written
 about it under that.
 
 The API serves each page as the document a build of Markdown wrote, the
-tree of what is written with its front matter in it: the home page, About
+tree of what is written with its front matter in it: About
 Us and the connect page from their own tables, at `/web/site/…`, and any
 other by its slug from the content, at `/web/content/{slug}`.
-`useHomePage`, `useAboutPage`, `useConnectPage` and `usePage` ask for one
-through the SDK and check its front matter against [`@bbf/schema`](packages/schema); the home page's
-carries its hero, and the connect page's how to reach the church. A
+`useAboutPage`, `useConnectPage` and `usePage` ask for one
+through the SDK and check its front matter against [`@bbf/schema`](packages/schema); the connect page's
+carries how to reach the church. A
 page's body renders through the module's `<Prose>`, with the components
 under `app/components/prose/` in place of the elements and blocks they are
 named for: `A.vue` renders every link as a NuxtLink in the reader's locale,
 `InviteCard.vue` every `invite-card` block. The images the pages show are
 in [`@bbf/assets`](packages/assets), served from the site's root.
+
+A page of the tree is served as what it is made of, at `/web/page?path=`:
+the published page at the path, and under `entries` what each of its
+blocks draws, the props of the block's renderer, so the site draws a page
+from one call. `app/pages/[...path].vue` takes every address no other
+route does, the home page's among them, `useDrawnPage` asks for the page
+there and checks it against `@bbf/schema`, and `DrawnPage.vue` draws it:
+the layout of its kind, the layer's `PageStack` for a stack, with
+Foundation's `<Blocks>` over the blocks of each part. A block that could
+not be answered is not drawn, and the rest of the page is.
 
 ## Language
 

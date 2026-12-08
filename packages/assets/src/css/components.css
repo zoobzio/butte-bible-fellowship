@@ -1,4 +1,9 @@
-.cta {
+:is(
+  .cta,
+  .f-block-hero .f-anchor,
+  .f-block-list-action,
+  .f-block-cards-action
+) {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
@@ -19,23 +24,43 @@
     box-shadow var(--transition-base);
 }
 
-.cta::after {
+:is(
+  .cta,
+  .f-block-hero .f-anchor,
+  .f-block-list-action,
+  .f-block-cards-action
+)::after {
   content: "\2192";
   transition: transform var(--transition-base);
 }
 
-.cta:hover {
+:is(
+  .cta,
+  .f-block-hero .f-anchor,
+  .f-block-list-action,
+  .f-block-cards-action
+):hover {
   background: var(--primary);
   color: var(--on-primary);
   transform: translateY(var(--lift));
   box-shadow: var(--elevation-mid);
 }
 
-.cta:hover::after {
+:is(
+    .cta,
+    .f-block-hero .f-anchor,
+    .f-block-list-action,
+    .f-block-cards-action
+  ):hover::after {
   transform: translateX(var(--space-1));
 }
 
-.cta:active {
+:is(
+  .cta,
+  .f-block-hero .f-anchor,
+  .f-block-list-action,
+  .f-block-cards-action
+):active {
   transform: translateY(0);
 }
 

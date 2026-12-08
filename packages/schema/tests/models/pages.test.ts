@@ -39,9 +39,10 @@ describe("pageEntry", () => {
 });
 
 describe("pageBranch", () => {
-  it("is a page, the pages under it, and the mark they were read at", () => {
-    const branch = { page: ENTRY, pages: [], since: "3:1" };
+  it("is the pages at an address as items, those that hold others as folders, and the mark they were read at", () => {
+    const branch = { folders: [ENTRY], files: [ENTRY], since: "3:1" };
     expect(pageBranch.parse(branch)).toEqual(branch);
-    expect(pageBranch.safeParse({ page: ENTRY }).success).toBe(false);
+    expect(pageBranch.safeParse({ files: [ENTRY] }).success).toBe(false);
+    expect(pageBranch.safeParse({ folders: [] }).success).toBe(false);
   });
 });

@@ -5,7 +5,7 @@ import { defineAppConfig } from "#imports";
 const header: HeaderConfig = {
   tagline: "admin.site.tag",
   links: [
-    { label: "admin.navigation.site", to: "/site" },
+    { label: "admin.navigation.pages", to: "/pages" },
     { label: "admin.navigation.content", to: "/content" },
     { label: "admin.navigation.people", to: "/people" },
     { label: "admin.navigation.events", to: "/events" },

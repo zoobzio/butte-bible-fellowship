@@ -35,7 +35,7 @@ export default defineNuxtConfig({
 ## What it holds
 
 The layer is named `bbf`, so an app reaches its code as `#layers/bbf/…`,
-under `app/`. Nothing is
+under `app/`, or under `shared/` for its constants. Nothing is
 scanned or auto-imported: an app names what it uses, as it does the design
 system's.
 
@@ -122,6 +122,27 @@ the page being written.
 Each entry links to its heading by id, so whoever hands the entries over
 sees that the headings on the page carry them.
 
+### Pages and blocks
+
+A page of the site's tree is a kind and the blocks it is made of, and the
+design system draws one from a service of each. What the site has of
+both is [`@bbf/schema`](../../packages/schema)'s to say, and here it is
+as those services take it:
+
+| file                        | what it is                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `shared/constants/pages.ts` | `SITE_KINDS`, the kinds of page, a `stack`; `SITE_KIND`, the kind a new page is   |
+| `composables/blocks.ts`     | `useSiteAdapters`: the blocks, each tied to its renderer, its schema and its name |
+| `components/PageStack.vue`  | the layout of a stack: the blocks of its one part, `main`, one under another      |
+
+An adapter holds none of the church's records: a block is answered by the
+API, `web.blocks.answer`, with the props of its renderer, which the
+adapter checks. The site never asks that way, since a page comes with
+every block of it answered; the adapters are for whoever draws a block as
+it is written. They are made in setup, as the API's client is. The blocks
+are named from `admin/blocks.json` of `@bbf/prose` and the kinds from
+`admin/pages.json`, and their styles are `blocks.css` of `@bbf/assets`.
+
 ### Testing
 
 The apps' tests share its support through the package, as `@bbf/nuxt/testing/…`:
@@ -147,13 +168,14 @@ virtual modules to its mocks and `#layers/bbf` to the layer, as Nuxt would.
 ```
 nuxt.config.ts                  the layer
 app/app.config.ts               the header's default, which an app's config merges over
-app/components/                 AppHeader and AppMobileNav; LanguagePicker, ColorMode, ThemePicker and ThemeSettings
-app/composables/                useNavigation and useHeaderHeight; useLanguages, useColorMode, useThemes and useModifiers
+app/components/                 AppHeader and AppMobileNav; LanguagePicker, ColorMode, ThemePicker and ThemeSettings; PageStack
+app/composables/                useNavigation and useHeaderHeight; useLanguages, useColorMode, useThemes and useModifiers; useSiteAdapters
 app/types/navigation.ts         HeaderConfig and its links, as an app configures them and as they render
 app/types/theme.ts              the themes and settings, as types
 app/utils/locale.ts             languageName: a language's name in that language
 app/utils/navigation.ts         isWithin: whether a path is a section's page or under it
 app/utils/theme.ts              transition: a change as a view-transition cross-fade
+shared/constants/pages.ts       SITE_KINDS and SITE_KIND: the kinds of page the site has
 testing/                        the test support the apps share
 tests/                          the layer's own tests
 ```

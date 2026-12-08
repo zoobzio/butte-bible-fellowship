@@ -14,7 +14,7 @@ export type BrowserConfig<T> = Omit<
  * site's own pages, by its name, or a document of the content, by its path.
  */
 export type BodyAddress =
-  | { site: "home" | "about" | "connect" }
+  | { site: "about" | "connect" }
   | { content: readonly string[] };
 
 export type BrowserFetch<T> = BrowserOptions<T>["fetch"];

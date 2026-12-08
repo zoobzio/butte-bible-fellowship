@@ -7,10 +7,11 @@ import type { PageBranch, PageSearch } from "@bbf/schema/types";
  */
 export interface PageBranchesProvider {
   /**
-   * The branch of the page at the search's `path`: the page, and the
-   * pages under it that the search lists. Null where the search carries
-   * the mark the pages still stand at. Throws where no page is at the
-   * path.
+   * The branch of the page at the search's `path`: the pages under it the
+   * search finds, as items, and those of them that hold pages the search
+   * lists, as folders. At the home page's path the home page is an item
+   * too. Null where the search carries the mark the pages still stand at.
+   * Throws where no page is at the path.
    */
   branch(search: PageSearch): Promise<PageBranch | null>;
 }

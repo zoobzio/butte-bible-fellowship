@@ -27,3 +27,5 @@ export const Body = defineComponent({
     return () => slots.default?.();
   },
 });
+
+export { default as Blocks } from "@zoobzio/vue/components/blocks.vue";

@@ -8,7 +8,7 @@ describe("page", () => {
     expect(page.safeParse({}).success).toBe(false);
   });
 
-  it("carries no hero: that is the home page's own front matter", () => {
+  it("carries no hero: that is a block of a page", () => {
     expect(page.parse({ title: "Home", hero: { tagline: "Welcome" } })).toEqual(
       { title: "Home" },
     );

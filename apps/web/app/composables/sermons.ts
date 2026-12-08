@@ -1,10 +1,8 @@
-import type { ComputedRef } from "vue";
-
 import type { Sermon } from "@bbf/schema/types";
 
 import { sermons } from "@bbf/schema";
 
-import { computed, useAsyncData } from "#imports";
+import { useAsyncData } from "#imports";
 import { useApi } from "~/composables/api";
 
 export const useSermons = () => {
@@ -15,14 +13,6 @@ export const useSermons = () => {
       .then((data) => sermons.parse(data))
       .catch((): Sermon[] => []),
   );
-};
-
-export const useRecentSermons = async (
-  count = 3,
-): Promise<ComputedRef<Sermon[]>> => {
-  const { data } = await useSermons();
-
-  return computed(() => data.value?.slice(0, count) ?? []);
 };
 
 export const useSermonImage = () => {

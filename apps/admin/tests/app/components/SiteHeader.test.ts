@@ -14,41 +14,42 @@ const mountHeader = (page: keyof typeof SITE_PAGES, path: string) => {
 
 describe("SiteHeader", () => {
   it("heads the page with its name and what of it is changed here", () => {
-    const wrapper = mountHeader("home", "/site/home/content");
+    const wrapper = mountHeader("about", "/pages/about-us/content");
     expect(wrapper.findComponent(PageHeader).props()).toMatchObject({
-      title: "Home",
-      description: "The hero heading, image and welcome text.",
+      title: "About Us",
+      description:
+        "The page title and description, and the church’s vision and beliefs.",
       action: undefined,
     });
     expect(wrapper.find(".page-header-actions").exists()).toBe(false);
-    expect(head()).toEqual({ title: "Home" });
+    expect(head()).toEqual({ title: "About Us" });
   });
 
   it("leads back to the list of the site's pages", () => {
-    const wrapper = mountHeader("connect", "/site/connect/content");
+    const wrapper = mountHeader("connect", "/pages/connect/content");
     const back = wrapper.find("a.page-header-back");
-    expect(back.text()).toBe("Site");
-    expect(back.attributes("href")).toBe("/site");
+    expect(back.text()).toBe("Pages");
+    expect(back.attributes("href")).toBe("/pages");
   });
 
   it("offers Content as the first tab, and the only one yet, under the page's own address", () => {
-    const wrapper = mountHeader("about", "/site/about-us/content");
+    const wrapper = mountHeader("about", "/pages/about-us/content");
     expect(wrapper.findComponent(PageHeader).props("tabs")).toEqual([
-      { label: "Content", to: "/site/about-us/content" },
+      { label: "Content", to: "/pages/about-us/content" },
     ]);
     const tabs = wrapper.findAll(".page-header-tabs .f-tabs-trigger");
     expect(tabs.map((tab) => [tab.text(), tab.attributes("href")])).toEqual([
-      ["Content", "/site/about-us/content"],
+      ["Content", "/pages/about-us/content"],
     ]);
   });
 
   it("lights the tab while it is read, and none at the page's bare address", () => {
     const lit = (path: string) =>
-      mountHeader("home", path)
+      mountHeader("connect", path)
         .findAll(".page-header-tabs .f-tabs-trigger")
         .filter((tab) => tab.attributes("data-state") === "active")
         .map((tab) => tab.text());
-    expect(lit("/site/home/content")).toEqual(["Content"]);
-    expect(lit("/site/home")).toEqual([]);
+    expect(lit("/pages/connect/content")).toEqual(["Content"]);
+    expect(lit("/pages/connect")).toEqual([]);
   });
 });

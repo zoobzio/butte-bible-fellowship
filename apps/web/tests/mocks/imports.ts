@@ -49,7 +49,6 @@ export const clearContentPages = () => {
 
 /** Where the API serves each page with a table of its own, by its path. */
 const OWN: Record<string, string> = {
-  "/api/web/site/home": "/",
   "/api/web/site/about": "/about-us",
   "/api/web/site/connect": "/connect",
 };

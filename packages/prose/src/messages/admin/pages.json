@@ -1,7 +1,7 @@
 {
   "title": {
-    "defaultMessage": "Site",
-    "description": "The title of the admin's page that lists the pages of the site with a layout of their own, each on a card, and the way back to it from the page of one."
+    "defaultMessage": "Pages",
+    "description": "The title of the admin's page that lists the pages of the site, as a tree, and the way back to it from the page of one."
   },
   "description": {
     "defaultMessage": "The pages of the site, as a tree. Search, filter and sort to find one.",
@@ -29,15 +29,7 @@
   },
   "allView": {
     "defaultMessage": "All pages",
-    "description": "The name of the view of the pages' tree that the admin starts with: every page, in the order of the site, the home page open onto those under it. Shown as the first tab over the tree, beside the views a user has saved."
-  },
-  "home": {
-    "defaultMessage": "Home",
-    "description": "The name of the site's home page: the heading of its card, and the title of its page in the admin."
-  },
-  "homeDescription": {
-    "defaultMessage": "The hero heading, image and welcome text.",
-    "description": "The line on the home page's card, and under the title of its page in the admin: what of the home page is changed there."
+    "description": "The name of the view of the pages' tree that the admin starts with: every page, in the order of the site, no folder open. Shown as the first tab over the tree, beside the views a user has saved."
   },
   "about": {
     "defaultMessage": "About Us",
@@ -58,5 +50,53 @@
   "notFound": {
     "defaultMessage": "Page not found",
     "description": "The error shown when the editor of one of the site's own pages finds no row for it."
+  },
+  "stack": {
+    "defaultMessage": "Stack",
+    "description": "The name of a kind of page of the site, as the admin's list of pages and its page builder show it: a page whose blocks stand one under another."
+  },
+  "stackDescription": {
+    "defaultMessage": "Blocks, one under another.",
+    "description": "The line under the name of the stack kind of page: how a page of the kind lays out its blocks."
+  },
+  "publish": {
+    "defaultMessage": "Publish",
+    "description": "The button on the admin's page for one page of the site that lets a draft onto the site."
+  },
+  "unpublish": {
+    "defaultMessage": "Unpublish",
+    "description": "The button on the admin's page for one page of the site that takes a published page, and every page under it, off the site."
+  },
+  "draft": {
+    "defaultMessage": "Draft",
+    "description": "The mark beside a page's title in the admin for a page that is not on the site."
+  },
+  "published": {
+    "defaultMessage": "Published",
+    "description": "The mark beside a page's title in the admin for a page that is on the site."
+  },
+  "stale": {
+    "defaultMessage": "This page was changed by someone else since you opened it.",
+    "description": "The message shown on the admin's page builder when a save found that the page had been written by another user since it was read. It is followed by two buttons: one to save over their change, one to load it."
+  },
+  "overwrite": {
+    "defaultMessage": "Save over it",
+    "description": "The button beside the message that a page was changed by someone else: it saves the user's own version over the other change."
+  },
+  "refresh": {
+    "defaultMessage": "Load their version",
+    "description": "The button beside the message that a page was changed by someone else: it discards the user's own edits and loads the page as it now is."
+  },
+  "unread": {
+    "defaultMessage": "This page can’t be drawn as it is stored.",
+    "description": "The message shown on the admin's page builder when a page's kind or its settings are not ones the site has, so the page cannot be shown or edited."
+  },
+  "view": {
+    "defaultMessage": "View on site",
+    "description": "The link on the admin's page for one page of the site that opens the page on the public site, in a new tab."
+  },
+  "page": {
+    "defaultMessage": "Page",
+    "description": "The first tab of the admin's page for a page of the site's tree: the builder of its blocks."
   }
 }

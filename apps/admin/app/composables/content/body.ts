@@ -33,8 +33,8 @@ const written = (record: Written): string =>
 
 /**
  * What is written on a page, on its own, apart from the form of its
- * metadata: a page written in the admin, or one of the site's own, the
- * home page or About Us, each patched at the `address` given, which
+ * metadata: a page written in the admin, or one of the site's own,
+ * About Us or the connect page, each patched at the `address` given, which
  * answers with the page as it then is. It reads as the page it is until
  * it is clicked, which turns the editor on over it; `editing` says so.
  * `save` writes the document as the tree the site renders, or nothing once

@@ -9,7 +9,6 @@ import {
   connectPage,
   contentPath,
   eventPath,
-  homePage,
   page as plain,
 } from "@bbf/schema";
 import { NotFoundError } from "openapi-press/error";
@@ -26,7 +25,7 @@ interface Reader<Matter> {
  * What a read of the API answers with, or nothing where the API answers
  * that it is not there.
  */
-const found = async <T>(ask: () => Promise<T>): Promise<T | null> => {
+export const found = async <T>(ask: () => Promise<T>): Promise<T | null> => {
   try {
     return await ask();
   } catch (error) {
@@ -73,10 +72,6 @@ export const usePage = (page?: string) => {
     plain,
   );
 };
-
-/** The home page: its hero in its front matter, over what is written. */
-export const useHomePage = () =>
-  read("/", (api) => api.web.site.home(), homePage);
 
 /** About Us: the title and description it opens with, over what is written. */
 export const useAboutPage = () =>

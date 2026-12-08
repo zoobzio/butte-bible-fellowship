@@ -3,13 +3,15 @@
 // role of the database, apart from the admin's over the same records.
 import {
   appearance,
+  blockAnswer,
+  blockQuery,
   churchEvent,
   churchEvents,
   connectDocument,
   contentPath,
+  drawnPage,
   eventPath,
   eventsQuery,
-  homeDocument,
   pageDocument,
   sermon,
   sermonPath,
@@ -17,9 +19,10 @@ import {
   sermonsQuery,
   staffMembers,
 } from "@bbf/schema";
-import { NotFoundException, apiary } from "open-apiary";
+import { pageAddress } from "@zoobzio/schema/wire";
+import { BadRequestException, NotFoundException, apiary } from "open-apiary";
 
-import { SiteContract } from "../contracts/web";
+import { DrawnPagesContract, SiteContract } from "../contracts/web";
 import { ContentNotFound } from "../exceptions/content";
 import { EventNotFound, SermonNotFound } from "../exceptions/records";
 
@@ -86,18 +89,6 @@ export const getWebStaff = apiary
       "The people who serve the church, as the site lists them: the pastor, then the elders, then the staff, each by last name. Members are never listed. It asks for no caller.",
   });
 
-/** The home page, as the site renders it. */
-export const getWebSiteHome = apiary
-  .GET("/web/site/home", {}, homeDocument)
-  .handle((ctx) => ctx.resolve(SiteContract).home())
-  .withExceptions(NotFoundException)
-  .withTags("web")
-  .withSpec({
-    summary: "Get the home page as the site renders it",
-    description:
-      "The home page as a document: the tree of what is written under its hero, every heading with an id, and the hero with the page's title and description as its front matter. It asks for no caller.",
-  });
-
 /** About Us, as the site renders it. */
 export const getWebSiteAbout = apiary
   .GET("/web/site/about", {}, pageDocument)
@@ -135,4 +126,42 @@ export const getWebContentBySlug = apiary
     summary: "Get a page by its slug, as the site renders it",
     description:
       "A page written in the admin as a document: the tree of what is written on it, every heading with an id, and its title and description as its front matter. The slug alone names it, whatever folder the admin has it filed in. It asks for no caller.",
+  });
+
+/**
+ * A page of the site with every block of it answered: the one read the
+ * site makes to draw a page.
+ */
+export const getWebPage = apiary
+  .GET("/web/page", { query: pageAddress }, drawnPage)
+  .handle((ctx, input) =>
+    ctx.resolve(DrawnPagesContract).drawn(input.query.path),
+  )
+  .withExceptions(NotFoundException)
+  .withTags("web")
+  .withSpec({
+    summary: "Get the page at a path, with what each of its blocks draws",
+    description:
+      "The page on the site at the `path`, as `GET /published/page` answers with it, and under `entries` what each of its blocks was answered with: the props of the block's renderer, under the name of its part of the page and then its id. A block that cannot be answered is marked `failed` with why, and the rest of the page is answered. A path no page is on the site at is a 404, a draft's among them. It asks for no caller.",
+  });
+
+/**
+ * One block, answered: what the admin's builder asks as a block is
+ * written, to draw it as the site would.
+ */
+export const postWebBlocks = apiary
+  .POST("/web/blocks", { body: blockQuery }, blockAnswer)
+  .handle(async (ctx, input) => ({
+    props: await ctx
+      .resolve(DrawnPagesContract)
+      .answer(input.body.type, input.body.payload),
+  }))
+  // An answer makes nothing: it is a read, and a `POST` for the body alone.
+  .withStatus(200)
+  .withExceptions(BadRequestException)
+  .withTags("web")
+  .withSpec({
+    summary: "Answer a block with what its renderer draws",
+    description:
+      "One block of a page, by its `type` and what is written of it, answered with the props of the renderer the type is tied to: a block that lists the church's records lists what the site shows of them. It reads and writes nothing, and may be sent again. A type the site has no block of, and a payload the type does not read, are each a 400. It asks for no caller.",
   });

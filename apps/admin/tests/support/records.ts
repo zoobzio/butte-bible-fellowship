@@ -5,7 +5,6 @@ import type {
   ContentRecord,
   EventRecord,
   FolderRecord,
-  HomeRecord,
   PersonRecord,
   SermonRecord,
 } from "@bbf/schema/types";
@@ -104,21 +103,6 @@ export const ROMANS: FolderRecord = {
   size: 0,
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-17T18:00:00.000Z",
-};
-
-/** The heading the home page opens with: one line, its highlight between asterisks. */
-export const HEADING = "Discover God’s **Love, Grace & Truth**";
-
-/** The site's home page, as the page that edits it reads it. */
-export const HOME_PAGE: HomeRecord = {
-  title: "Butte Bible Fellowship",
-  description: "A local church in Chico.",
-  heroHeading: HEADING,
-  heroDescription: "Join us in the pursuit of His character.",
-  heroAction: "Learn More",
-  heroLink: "/about-us",
-  body: BIO,
-  updatedAt: "2026-10-18T09:30:00.000Z",
 };
 
 /** The site's About Us page, as the page that edits it reads it. */

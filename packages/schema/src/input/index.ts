@@ -4,7 +4,6 @@ export * from "./connect";
 export * from "./content";
 export * from "./event";
 export * from "./folder";
-export * from "./home";
 export * from "./listing";
 export * from "./operators";
 export * from "./pages";

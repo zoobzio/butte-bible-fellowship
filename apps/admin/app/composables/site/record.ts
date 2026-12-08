@@ -2,7 +2,7 @@ import type { ZodType } from "zod";
 
 import type { Api } from "~/types/api";
 
-import { aboutRecord, connectRecord, homeRecord } from "@bbf/schema";
+import { aboutRecord, connectRecord } from "@bbf/schema";
 import { useAsyncData } from "#imports";
 import { useApi } from "~/composables/api";
 import { isNotFound } from "~/utils/errors";
@@ -28,9 +28,6 @@ const useSitePage = <T>(
     }
   });
 };
-
-export const useHomeRecord = () =>
-  useSitePage("home", (api) => api.site.home.get(), homeRecord);
 
 export const useAboutRecord = () =>
   useSitePage("about", (api) => api.site.about.get(), aboutRecord);

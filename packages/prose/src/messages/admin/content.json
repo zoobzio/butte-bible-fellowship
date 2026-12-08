@@ -5,7 +5,7 @@
   },
   "description": {
     "defaultMessage": "Documents, organized in folders.",
-    "description": "The line under the title of the page that browses the content: what it holds. The home page, About Us and the connect page are not among the documents: they are under Site."
+    "description": "The line under the title of the page that browses the content: what it holds. The site's own pages are not among the documents: they are under Site."
   },
   "allView": {
     "defaultMessage": "All content",

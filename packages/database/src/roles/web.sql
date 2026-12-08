@@ -1,7 +1,12 @@
 -- Each web query of the sermons must filter to published rows; the events,
 -- the content and the pages with a table of their own carry no status, and
 -- are all read, as is how the site looks.
-GRANT SELECT ON events, sermons, content, home, about, connect, appearance TO web;
+GRANT SELECT ON events, sermons, content, about, connect, appearance TO web;
+
+-- The pages of the site, the tree the preset keeps: the site reads the
+-- ones that are on it, through the preset's queries of the published,
+-- which leave out a draft and every page under one.
+GRANT SELECT ON pages TO web;
 
 -- Of the people, the site reads what it shows of those who serve the
 -- church, and no more: where a person lives and the day they were born are

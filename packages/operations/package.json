@@ -47,6 +47,8 @@
     "@bbf/utils": "workspace:*",
     "@vercel/blob": "catalog:",
     "@zoobzio/operations": "catalog:",
+    "@zoobzio/schema": "catalog:",
+    "@zoobzio/utils": "catalog:",
     "objectively": "catalog:"
   },
   "devDependencies": {

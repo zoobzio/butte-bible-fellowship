@@ -58,12 +58,10 @@ export type ImageChange = { kind: "upload"; file: File } | { kind: "remove" };
 
 /**
  * The form of a page's metadata, as the panel that draws it takes it: the
- * form itself, and what of it the bar that saves the whole page reads. `picture` is what
- * the control of the page's picture says, for a page that has one.
+ * form itself, and what of it the bar that saves the whole page reads.
  */
 export interface Metadata<T> {
   form: ReturnType<UseForm<T>>;
-  picture?: PictureLabels;
   error: Readonly<Ref<string | null>>;
   dirty: Readonly<Ref<boolean>>;
   saving: Readonly<Ref<boolean>>;

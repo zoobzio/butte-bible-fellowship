@@ -18,8 +18,7 @@ import { useDrafts } from "~/composables/drafts";
 defineOptions({ name: "SitePage" });
 
 /*
- * One of the site's own pages, the home page, About Us or the connect
- * page, as the content tab of its page in the admin edits it: the form of
+ * One of the site's own pages, About Us or the connect page, as the content tab of its page in the admin edits it: the form of
  * its metadata, which the tab builds, the page itself for what is written
  * on it, and where that is written.
  */

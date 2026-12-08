@@ -1,4 +1,4 @@
-import type { ContactConfig, HeroConfig } from "~/types/contact";
+import type { ContactConfig } from "~/types/contact";
 import type { EventsConfig } from "~/types/events";
 import type { FooterConfig } from "~/types/footer";
 import type { InvitationConfig } from "~/types/invitation";
@@ -21,10 +21,6 @@ const contact: ContactConfig = {
   address: "2255 Pillsbury Road, Chico",
   phone: "530-892-0521",
   email: "office@bbfchurchchico.org",
-};
-
-const hero: HeroConfig = {
-  image: "/images/church.jpg",
 };
 
 const footer: FooterConfig = {
@@ -67,7 +63,6 @@ const events: EventsConfig = {
 export default defineAppConfig({
   header,
   contact,
-  hero,
   footer,
   invitation,
   events,

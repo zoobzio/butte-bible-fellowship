@@ -6,20 +6,15 @@ import type { SitePageLink } from "~/types/navigation";
  * the admin, and the page that edits it.
  */
 export const SITE_PAGES = {
-  home: {
-    label: "admin.pages.home",
-    description: "admin.pages.homeDescription",
-    to: "/site/home",
-  },
   about: {
     label: "admin.pages.about",
     description: "admin.pages.aboutDescription",
-    to: "/site/about-us",
+    to: "/pages/about-us",
   },
   connect: {
     label: "admin.pages.connect",
     description: "admin.pages.connectDescription",
-    to: "/site/connect",
+    to: "/pages/connect",
   },
 } as const satisfies Record<string, SitePageLink>;
 

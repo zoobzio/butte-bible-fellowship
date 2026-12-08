@@ -14,6 +14,7 @@ src/css/index.css      the entry: imports the rest, in order
 src/css/base.css       site properties, reset, page shell, links
 src/css/prose.css      the measure, headings, body copy, quotes, images, tables
 src/css/components.css the call to action, toggle button and Foundation's parts
+src/css/blocks.css     the blocks of a page, as Foundation's renderers draw them: a stack, a hero, rich text, a list and cards
 src/css/search.css     the search of Foundation's data table, data browser, calendar and timeline
 src/css/table.css      Foundation's data table: toolbar, card, pagination
 src/css/browser.css    Foundation's data browser: toolbar, trail, card of folders and files
@@ -56,7 +57,8 @@ export default defineNuxtConfig({
 
 It styles what any page of the site shares: the semantic elements, the
 classes Markdown content wears (`.prose`, `.prose-figure`,
-`.prose-aside-image`, `.events-table`), the controls more than one component
+`.prose-aside-image`, `.events-table`), the blocks a page is made of, as
+Foundation's renderers draw them (`.f-blocks`, `.f-block-hero`, `.page-stack`), the controls more than one component
 uses (`.cta`, `.theme-toggle`), Foundation's unstyled parts (menu, popover,
 command, toggle group, checkbox) and its data table (`.f-data-table`: the
 search, the column manager, the card of rows and the pagination), scoped to

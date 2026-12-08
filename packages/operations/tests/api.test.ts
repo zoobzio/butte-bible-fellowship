@@ -105,12 +105,13 @@ describe("the build", () => {
         "GET /people",
         "GET /events/held",
         "PATCH /content",
-        "PUT /site/home",
+        "PUT /site/about",
         "PUT /settings/appearance",
         "POST /sermons/sync",
         "GET /web/events/{slug}",
         "GET /web/staff",
-        "GET /web/site/home",
+        "GET /web/page",
+        "POST /web/blocks",
         "GET /web/site/about",
         "GET /web/site/connect",
         "GET /web/content/{slug}",
@@ -146,7 +147,6 @@ describe("the build", () => {
     expect(uploads.sort()).toEqual([
       "patchEventsByIdImage",
       "patchPeopleByIdAvatar",
-      "patchSiteHomeImage",
     ]);
   });
 });
@@ -392,21 +392,6 @@ describe("the pages the site reads", () => {
 });
 
 describe("the site's own pages", () => {
-  it("reads and writes the home page, and keeps the picture of its hero", async () => {
-    const read = await call("getSiteHome");
-    expect(read.status).toBe(200);
-
-    const pictured = await call("patchSiteHomeImage", {
-      form: { file: image("hero.png") },
-    });
-    const { heroImage } = pictured.body as { heroImage: string };
-    expect(kept.has(heroImage)).toBe(true);
-
-    const cleared = await call("deleteSiteHomeImage");
-    expect((cleared.body as { heroImage?: string }).heroImage).toBeUndefined();
-    expect(kept.has(heroImage)).toBe(false);
-  });
-
   it("reads About Us, the connect page, and how the site looks", async () => {
     for (const id of [
       "getSiteAbout",
@@ -422,13 +407,6 @@ describe("the site's own pages", () => {
   });
 
   it("serves each to the site as the document it renders, with no caller asked", async () => {
-    const home = await call("getWebSiteHome", {}, null);
-    expect(home.status).toBe(200);
-    expect(home.body).toMatchObject({
-      type: "root",
-      data: { matter: { hero: { link: "/about-us" } } },
-    });
-
     const about = await call("getWebSiteAbout", {}, null);
     expect(about.body).toMatchObject({
       type: "root",
@@ -525,6 +503,243 @@ describe("the saved views", () => {
   });
 });
 
+describe("the pages the site draws", () => {
+  interface Entry {
+    status: string;
+    props: Record<string, unknown> | null;
+    error: string | null;
+  }
+
+  interface Drawn {
+    id: string;
+    path: string;
+    title: string;
+    kind: string;
+    regions: Record<string, { id: string; type: string; payload: unknown }[]>;
+    entries: Record<string, Record<string, Entry>>;
+  }
+
+  const drawn = async (path = "/") => {
+    const answer = await call("getWebPage", { query: { path } }, null);
+    expect(answer.status).toBe(200);
+    return answer.body as Drawn;
+  };
+
+  it("serves the home page as the root of the tree, made of the blocks the old page was", async () => {
+    const home = await drawn();
+    expect(home).toMatchObject({
+      path: "/",
+      title: "Butte Bible Fellowship – The Church on Pillsbury Road",
+      kind: "stack",
+    });
+    expect(home.regions.main!.map((block) => block.type)).toEqual([
+      "hero",
+      "prose",
+      "events",
+      "sermons",
+    ]);
+    expect(home).not.toHaveProperty("status");
+    expect(home).not.toHaveProperty("revision");
+  });
+
+  it("answers every block of the page with what its renderer draws, in the one read", async () => {
+    const { entries } = await drawn();
+    expect(Object.keys(entries)).toEqual(["main"]);
+    const main = entries.main!;
+    expect(Object.keys(main)).toEqual(["hero", "welcome", "week", "sermons"]);
+    for (const entry of Object.values(main)) {
+      expect(entry).toMatchObject({ status: "ready", error: null });
+    }
+
+    expect(main.hero!.props).toEqual({
+      tagline: "Discover God’s",
+      taglineHighlight: "Love, Grace & Truth",
+      description:
+        "Join us in connecting people to the life changing presence of Jesus Christ, and in the pursuit of His character.",
+      action: { label: "Learn More", to: "/about-us" },
+      media: { src: "/images/church.jpg", alt: "" },
+    });
+
+    // What was written, as the tree the site renders, every heading with
+    // an id and the site's own blocks kept among its elements.
+    const tree = main.welcome!.props!.tree as {
+      children: {
+        tagName: string;
+        properties: Record<string, unknown>;
+      }[];
+    };
+    expect(tree.children[0]).toMatchObject({
+      tagName: "h2",
+      properties: { id: "welcome-to-butte-bible-fellowship" },
+    });
+    expect(tree.children.at(-1)).toMatchObject({
+      tagName: "div",
+      properties: { dataDirective: "invite-grid" },
+    });
+
+    // The events of the seeds held in the seven days from today: every
+    // weekly one at least, each on its day, with where its page is.
+    const week = main.week!.props as {
+      heading: string;
+      items: { title: string; time: string; link: { to: string } }[];
+      action: unknown;
+    };
+    expect(week.heading).toBe("Happening this week");
+    expect(week.action).toEqual({ label: "All events", to: "/events" });
+    expect(week.items.length).toBeGreaterThan(0);
+    for (const item of week.items) {
+      expect(item.time).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00Z$/);
+      expect(item.link.to).toMatch(/^\/events\//);
+    }
+    expect(week.items.map((item) => item.time)).toEqual(
+      week.items.map((item) => item.time).toSorted(),
+    );
+
+    expect(main.sermons!.props).toMatchObject({
+      heading: "Recent sermons",
+      action: { label: "See more sermons", to: "/sermons" },
+    });
+  });
+
+  it("answers 404 for a path no page is on the site at", async () => {
+    const missing = await call(
+      "getWebPage",
+      { query: { path: "/nowhere" } },
+      null,
+    );
+    expect(missing.status).toBe(404);
+  });
+
+  it("answers one block on its own, as the admin's builder asks while one is written", async () => {
+    const hero = await call(
+      "postWebBlocks",
+      { body: { type: "hero", payload: { tagline: "Welcome", link: "" } } },
+      null,
+    );
+    expect(hero.status).toBe(200);
+    expect(hero.body).toEqual({ props: { tagline: "Welcome" } });
+
+    const prose = await call(
+      "postWebBlocks",
+      { body: { type: "prose", payload: { body: "<h2>Our Vision</h2>" } } },
+      null,
+    );
+    expect(prose.body).toMatchObject({
+      props: {
+        tree: {
+          type: "root",
+          children: [{ tagName: "h2", properties: { id: "our-vision" } }],
+        },
+      },
+    });
+
+    const sermons = await call(
+      "postWebBlocks",
+      { body: { type: "sermons", payload: {} } },
+      null,
+    );
+    // No words of its own: the sermons alone, as many as its default.
+    const { props } = sermons.body as { props: { items: unknown[] } };
+    expect(Object.keys(props)).toEqual(["items"]);
+    expect(props.items.length).toBeLessThanOrEqual(3);
+  });
+
+  it("refuses a block of a type the site has none of, and a payload its type does not read", async () => {
+    const unknown = await call(
+      "postWebBlocks",
+      { body: { type: "carousel", payload: {} } },
+      null,
+    );
+    expect(unknown.status).toBe(400);
+
+    const unread = await call(
+      "postWebBlocks",
+      { body: { type: "sermons", payload: { limit: 0 } } },
+      null,
+    );
+    expect(unread.status).toBe(400);
+  });
+
+  it("holds a write of a page to the kinds and the blocks the site can draw", async () => {
+    const { id, regions } = await drawn();
+    const write = (body: Record<string, unknown>) =>
+      call("putPagesByIdContent", { path: { id }, body });
+
+    const kindless = await write({ kind: "mosaic", config: {}, regions });
+    expect(kindless.status).toBe(400);
+
+    const typeless = await write({
+      kind: "stack",
+      config: {},
+      regions: { main: [{ id: "a", type: "carousel", payload: {} }] },
+    });
+    expect(typeless.status).toBe(400);
+
+    const unread = await write({
+      kind: "stack",
+      config: {},
+      regions: { main: [{ id: "a", type: "hero", payload: {} }] },
+    });
+    expect(unread.status).toBe(400);
+
+    // Nothing of the three was written.
+    expect((await drawn()).regions).toEqual(regions);
+
+    const made = await call("postPages", {
+      body: {
+        parentId: id,
+        slug: "mosaic",
+        title: "Mosaic",
+        kind: "mosaic",
+      },
+    });
+    expect(made.status).toBe(400);
+  });
+
+  it("writes a page of blocks the site has, and marks one it cannot answer without failing the rest", async () => {
+    const { id, regions } = await drawn();
+    const main = [
+      { id: "hero", type: "hero", payload: { tagline: "Come and see" } },
+      ...regions.main!.slice(1),
+    ];
+    const written = await call("putPagesByIdContent", {
+      path: { id },
+      body: { kind: "stack", config: {}, regions: { main } },
+    });
+    expect(written.status).toBe(200);
+    expect((await drawn()).entries.main!.hero!.props).toEqual({
+      tagline: "Come and see",
+    });
+
+    // A block stored before the site dropped its type: written past the
+    // API, as an older deployment would have left it.
+    await db.connection.admin.pages.write.first({
+      id,
+      revision: null,
+      kind: "stack",
+      config: {},
+      regions: {
+        main: [
+          { id: "old", type: "carousel", payload: {} },
+          ...regions.main!.slice(1),
+        ],
+      },
+    });
+    const { entries } = await drawn();
+    expect(entries.main!.old).toEqual({
+      status: "failed",
+      props: null,
+      error: "The site has no block of type carousel",
+    });
+    expect(entries.main!.welcome).toMatchObject({ status: "ready" });
+
+    await call("putPagesByIdContent", {
+      path: { id },
+      body: { kind: "stack", config: {}, regions },
+    });
+  });
+});
+
 describe("the pages", () => {
   interface Entry {
     id: string;
@@ -533,8 +748,8 @@ describe("the pages", () => {
   }
 
   interface Branch {
-    page: Entry;
-    pages: Entry[];
+    folders: Entry[];
+    files: Entry[];
     since: string;
   }
 
@@ -547,8 +762,13 @@ describe("the pages", () => {
     return answer.body as Branch;
   };
 
+  /** The items of a branch, by slug: the home page's is empty. */
   const slugs = async (body?: Record<string, unknown>) =>
-    (await search(body)).pages.map((page) => page.slug);
+    (await search(body)).files.map((page) => page.slug);
+
+  /** The folders of a branch, by slug. */
+  const folders = async (body?: Record<string, unknown>) =>
+    (await search(body)).folders.map((page) => page.slug);
 
   // Home holds About, which holds Staff and Beliefs, and Events: About and
   // Staff are published, the rest are drafts.
@@ -571,10 +791,11 @@ describe("the pages", () => {
     }
   });
 
-  it("lists a branch as the site has it: the page, and those under it, each with how many it holds", async () => {
-    const home = await search();
-    expect(home.page).toMatchObject({ id: ids.home, path: "/", count: 2 });
-    expect(home.pages).toEqual([
+  it("lists the top as an address reads: the home page and the pages under it as items, and each that holds others as a folder too", async () => {
+    const top = await search();
+    expect(top).not.toHaveProperty("page");
+    expect(top.files).toEqual([
+      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 2 }),
       expect.objectContaining({
         id: ids.about,
         parentId: ids.home,
@@ -589,26 +810,36 @@ describe("the pages", () => {
       }),
       expect.objectContaining({ slug: "events", status: "draft", count: 0 }),
     ]);
-
-    const about = await search({ path: "/about/" });
-    expect(about.page.id).toBe(ids.about);
-    expect(about.pages.map((page) => page.slug)).toEqual(["staff", "beliefs"]);
+    // About holds pages, so it is a folder beside its own item. Events
+    // holds none, and the home page is no folder: its pages are the top's.
+    expect(top.folders).toEqual([
+      expect.objectContaining({ id: ids.about, slug: "about", count: 2 }),
+    ]);
   });
 
-  it("finds a page anywhere, and lists what leads to it", async () => {
-    const home = await search({ q: "staff" });
-    expect(home.page.count).toBe(1);
-    expect(home.pages).toEqual([
-      expect.objectContaining({ slug: "about", count: 1 }),
-    ]);
+  it("opens a folder onto the pages under its page, and not the page itself", async () => {
+    const about = await search({ path: "/about/" });
+    expect(about.files.map((page) => page.slug)).toEqual(["staff", "beliefs"]);
+    expect(about.folders).toEqual([]);
+  });
+
+  it("finds a page anywhere: a folder leads to it, and only a page found is an item", async () => {
+    // Staff is under About: About is not found, and is a folder alone.
+    expect(await slugs({ q: "staff" })).toEqual([]);
+    expect(await folders({ q: "staff" })).toEqual(["about"]);
     expect(await slugs({ path: "/about", q: "staff" })).toEqual(["staff"]);
-    expect(await slugs({ q: "stafff" })).toEqual(["about"]);
+    expect(await folders({ q: "stafff" })).toEqual(["about"]);
+    // About is found, and holds nothing found: an item, and no folder.
+    expect(await slugs({ q: "about us" })).toEqual(["about"]);
+    expect(await folders({ q: "about us" })).toEqual([]);
     expect(await slugs({ q: "nothing of the kind" })).toEqual([]);
+    expect(await folders({ q: "nothing of the kind" })).toEqual([]);
   });
 
   it("filters by a clause on a column, and sorts by one", async () => {
     const published = [{ field: "status", operator: "is", value: "published" }];
-    expect(await slugs({ filters: published })).toEqual(["about"]);
+    expect(await slugs({ filters: published })).toEqual(["", "about"]);
+    expect(await folders({ filters: published })).toEqual(["about"]);
     expect(await slugs({ path: "/about", filters: published })).toEqual([
       "staff",
     ]);
@@ -630,9 +861,10 @@ describe("the pages", () => {
         ],
       }),
     ).toEqual([]);
+    // The home page is first whatever the order: it is over the rest.
     expect(
       await slugs({ sort: { field: "title", direction: "desc" } }),
-    ).toEqual(["events", "about"]);
+    ).toEqual(["", "events", "about"]);
     expect(await slugs({ path: "/about", sort: { field: "slug" } })).toEqual([
       "beliefs",
       "staff",

@@ -8,14 +8,14 @@ what this package exports. An app imports the build and has the database:
 the kit and the sources never reach it.
 
 The build extends a preset, [`@zoobzio/database`](https://github.com/zoobzio/foundation/tree/main/packages/database):
-the users of the admin, how each signs in and what each may do, and the
-saved views of its lists. Its migrations run before the site's own, and its
+the users of the admin, how each signs in and what each may do, the
+saved views of its lists, and the pages of the site, a tree. Its migrations run before the site's own, and its
 queries join the contract beside them. What it brings is written here
 nowhere: this package adds the site's tables, the grants of its roles, and
 the seed of which roles there are.
 
-The tables are the site's kinds of data: `home`, `about` and `connect`,
-the three pages with a layout of their own, each a table of one row that
+The tables are the site's kinds of data: `about` and `connect`,
+the two pages with a layout of their own, each a table of one row that
 holds whatever its layout shows; `content`, the pages written in the admin, each named by
 its slug with a title, a description and what is written on it, which the
 admin keeps as its content, each filed in one of the `folders` or at the top,
@@ -35,14 +35,18 @@ it never does, their `address` and their `birthday`;
 week on that date's day of the week when it is `recurring`, with the page
 written about it; and `sermons`, each preached on a day, with the page
 written about it and its recording on the church's YouTube channel; and `appearance`, how the site looks over what its theme says, a table of
-one row as the three pages are: the color the admin set each ramp of the
+one row as the two pages are: the color the admin set each ramp of the
 palette to as `seeds`, the overrides of the theme's tokens those come to as
 `patch`, which is what the site applies, and the context of each modifier a
 visitor starts with as `input`. Beside them, the preset's `users` is who may sign in to the admin app,
 each with the `identities` they sign in by and the `roles` they hold, and
 its `views` is the arrangements of the admin's lists each of them has saved:
 one table for every list, each row a user's own, named for the list it is
-over by its `surface`, with the arrangement itself as `payload`; and
+over by its `surface`, with the arrangement itself as `payload`; its
+`pages` is the tree of the site's pages, the home page its root and every
+other under another by its slug, each of a `kind`, with the `config` of
+that kind and, under `regions`, the blocks it is made of, each part of the
+page a list of them, and a draft until it is published; and
 `changes` is what the admin's lists that keep themselves up to date have
 been through: a row for the `people`, one for the `content`, its
 documents and its folders together, and one for the `sermons`, each a
@@ -65,11 +69,11 @@ would not have offered.
 
 ```
 bezoar.config.ts   the kit config: the output directory, the defaults for the rest
-src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes
+src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes, and the home page's move into the preset's pages
 src/seeds/         the people, the events, the admin's roles and the first admin user, each safe to run again
-src/queries/web/   what the site reads: home, about, connect, content, staff, events, sermons, appearance
+src/queries/web/   what the site reads: about, connect, content, staff, events, sermons, appearance
 src/queries/admin/ what the admin app will read and write: the same, in full, the staff as the people they are among
-                   (the users and the views are the preset's queries: identities, users, views)
+                   (the users, the views and the pages are the preset's queries: identities, users, views, pages)
 src/roles/         what each app's role may do: web reads, admin reads and writes
 tests/             the build, run through @bezoar/testing
 ```
@@ -171,19 +175,26 @@ statement: `entries` is a JSON array, each entry a `video`, a `title`, a
 already is left as it is, so an import is safe to run again, and only the
 sermons added come back.
 
-`web.home.fetch` and `web.about.fetch` each read the one row of their
-table, and take no argument: the page's title and description, what is
-written on it, and for the home page its hero — `hero_heading`, one line
-of text, of which the site draws what stands between asterisks as the
-highlight,
-`hero_description`, `hero_action` and `hero_link`, the button and where it
-leads, and `hero_image`, the URL of the picture uploaded for it, null
-until one is. `admin.home` and `admin.about` have `fetch`, which adds when
+`web.about.fetch` reads the one row of its
+table, and takes no argument: the page's title and description, and what is
+written on it. `admin.about` has `fetch`, which adds when
 the row was last changed, `update`, which writes the metadata, and `body`,
-what is written on the page, on its own; `admin.home.image` sets the
-picture's URL on its own too, null to clear it. None takes an id, and
-there is no `create` and no `delete`: the pages migration makes each row
+what is written on the page, on its own. None takes an id, and
+there is no `create` and no `delete`: the pages migration makes the row
 with its table, with the words the site opens with.
+
+The home page has no table and no query of its own: it is the root of the
+preset's `pages`, read and written as any page of the tree is, and the
+site's is `pages.published.resolve` of the path `/`. The pages migration
+made it a table of one row, `home`, as About Us has, and the home blocks
+migration moves it: the root takes the row's title and description, is
+made a `stack`, and holds under `main` of its `regions` what the row held,
+as four blocks in the order the old layout drew them — a `hero`, the
+heading and its highlight now apart, with the site's own picture named
+where none was uploaded, a `prose` of what was written, as a document of
+HTML, an `events` of seven days and a `sermons` of three, their headings
+and links the page's own where they were the interface's words — the page
+is published, and the table is dropped.
 
 `web.connect.fetch` reads the connect page the same way: its title and
 description, the header it opens with, and how to find and reach the
@@ -191,8 +202,8 @@ church — the `address`, which the site draws the page's map from too, the
 `phone`, the `fax`, the `email` and the `hours` its office keeps, a line
 of text to a line of the page, each but the address null when the page
 says nothing of it — over what is written on it, which is null until the
-admin writes it. `admin.connect` has `fetch`, `update` and `body`, as the
-other two have. The pages migration makes its row too.
+admin writes it. `admin.connect` has `fetch`, `update` and `body`, as
+About Us has. The pages migration makes its row too.
 
 `web.content.fetch` is a page written in the admin, by its slug, with
 its title, description and body, and `web.content.list` the slug of
@@ -299,11 +310,11 @@ the next run. The build declares each role before the migrations and
 applies its grants after them, and then plans every query as every role,
 so the contract carries, by role, the queries the role may run.
 
-`web` has `SELECT` on `home`, `about`, `connect`, `content`, `events` and `sermons`, and on the columns of `people` the site shows, a person's id, name, role, title, summary, bio, photo, email and phone, and nothing else.
+`web` has `SELECT` on `about`, `connect`, `content`, `events` and `sermons`, on the preset's `pages`, and on the columns of `people` the site shows, a person's id, name, role, title, summary, bio, photo, email and phone, and nothing else.
 It may run every read of them, the admin app's plain reads among them, and
-no write; it may read nothing the preset brings, the `users` and their `views` among it, nor `folders` or `changes`, which the site has no use for yet. Where a person lives and their birthday are columns it has no grant on, so the database refuses it `admin.people.fetch` and `admin.people.list`, and any read of its own that names them; that it lists the staff and not the members is its query's filter, as a sermon's status is. `admin` has `SELECT`, `INSERT`,
+no write; of the pages the site reads those that are on it, through the preset's queries of the published, which leave out a draft and every page under one; it may read nothing else the preset brings, the `users` and their `views` among it, nor `folders` or `changes`, which the site has no use for yet. Where a person lives and their birthday are columns it has no grant on, so the database refuses it `admin.people.fetch` and `admin.people.list`, and any read of its own that names them; that it lists the staff and not the members is its query's filter, as a sermon's status is. `admin` has `SELECT`, `INSERT`,
 `UPDATE` and `DELETE` on `content`, `folders`, `people`, `events` and `sermons`, and on every table of the preset, with `SELECT` on its `user_access`, and `SELECT` and `UPDATE` alone on
-`home`, `about` and `connect`, whose one row is neither added nor removed, and on `changes`, whose rows the triggers of the lists' tables write as whoever wrote to them, and may run every query. Each `id` is an identity column, which
+`about` and `connect`, whose one row is neither added nor removed, and on `changes`, whose rows the triggers of the lists' tables write as whoever wrote to them, and may run every query. Each `id` is an identity column, which
 Postgres fills without a privilege on its sequence, or for a user a UUID the database makes, so the tables are the
 whole of each grant.
 

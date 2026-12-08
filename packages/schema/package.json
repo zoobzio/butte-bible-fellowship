@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@bbf/theme": "workspace:*",
+    "@zoobzio/schema": "catalog:",
     "objectively": "catalog:",
     "zod": "catalog:",
     "zod-openapi": "catalog:"

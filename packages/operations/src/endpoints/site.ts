@@ -1,6 +1,5 @@
-// The endpoints over the site's own pages, each one row: the home page,
-// About Us and the connect page, read and changed, and neither added nor
-// removed.
+// The endpoints over the site's own pages, each one row: About Us and
+// the connect page, read and changed, and neither added nor removed.
 import {
   aboutArticle,
   aboutBody,
@@ -8,91 +7,10 @@ import {
   connectArticle,
   connectBody,
   connectRecord,
-  homeArticle,
-  homeBody,
-  homeImage,
-  homeRecord,
 } from "@bbf/schema";
 import { NotFoundException, apiary } from "open-apiary";
 
-import {
-  AboutContract,
-  ConnectContract,
-  HomeContract,
-} from "../contracts/admin";
-import { UPLOAD, upload } from "../utils/uploads";
-
-/** The home page, as the admin reads it. */
-export const getSiteHome = apiary
-  .GET("/site/home", {}, homeRecord)
-  .handle((ctx) => ctx.resolve(HomeContract).fetch())
-  .withExceptions(NotFoundException)
-  .withScopes("site:read")
-  .withTags("site")
-  .withSpec({
-    summary: "Get the home page",
-    description:
-      "The home page as the admin reads it: its metadata, the words and the picture of its hero, and what is written under it.",
-  });
-
-/** The home page's metadata, replaced. */
-export const putSiteHome = apiary
-  .PUT("/site/home", { body: homeBody }, homeRecord)
-  .handle((ctx, input) => ctx.resolve(HomeContract).update(input.body))
-  .withExceptions(NotFoundException)
-  .withScopes("site:write")
-  .withTags("site")
-  .withSpec({
-    summary: "Write the home page's metadata",
-    description:
-      "Replaces the home page's metadata and the words of its hero. The hero's picture and what is written on the page are left as they are.",
-  });
-
-/** What is written on the home page, on its own. */
-export const patchSiteHomeBody = apiary
-  .PATCH("/site/home/body", { body: homeArticle }, homeRecord)
-  .handle((ctx, input) => ctx.resolve(HomeContract).setBody(input.body))
-  .withExceptions(NotFoundException)
-  .withScopes("site:write")
-  .withTags("site")
-  .withSpec({
-    summary: "Write what is written on the home page",
-    description:
-      "Replaces what is written on the home page, under its hero, and nothing else of it.",
-  });
-
-/**
- * The picture of the home page's hero, uploaded: a form with the image as
- * its `file`. The image is kept in the store and the page pointed at it,
- * and the record is the answer.
- */
-export const patchSiteHomeImage = apiary
-  .PATCH("/site/home/image", { form: upload(homeImage) }, homeRecord)
-  .handle((ctx, input) => ctx.resolve(HomeContract).setImage(input.form.file))
-  .withExceptions(NotFoundException)
-  .withScopes("site:write")
-  .withTags("site", UPLOAD)
-  .withSpec({
-    summary: "Upload the picture of the home page's hero",
-    description:
-      "Stores a picture and points the home page's hero at it, in place of any it had. Send a form (`multipart/form-data`) with the image as its `file`: a JPEG, PNG or WebP of 4 MB at most. The answer is the page's record with the picture's URL.",
-  });
-
-/**
- * The picture of the home page's hero, removed: the record without one is
- * the answer, and the site shows its own in its place.
- */
-export const deleteSiteHomeImage = apiary
-  .DELETE("/site/home/image", {}, homeRecord)
-  .handle((ctx) => ctx.resolve(HomeContract).clearImage())
-  .withExceptions(NotFoundException)
-  .withScopes("site:write")
-  .withTags("site")
-  .withSpec({
-    summary: "Remove the picture of the home page's hero",
-    description:
-      "Removes the picture of the home page's hero from the store. The answer is the page's record without one, and the site shows its own picture in its place.",
-  });
+import { AboutContract, ConnectContract } from "../contracts/admin";
 
 /** About Us, as the admin reads it. */
 export const getSiteAbout = apiary

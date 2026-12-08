@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { nextTick, ref } from "vue";
 
-import type { CalendarDay } from "~/types/events";
 import type { PageItem } from "~/types/page";
 
 import type { ChurchEvent } from "@bbf/schema/types";
@@ -25,11 +24,9 @@ import {
   useEventArticle,
   useEvents,
   useEventsHeldOn,
-  useEventsThisWeek,
   useEventStart,
   useSelectedDay,
   useEventTime,
-  useEventWeek,
   useToday,
 } from "~/composables/events";
 import { document } from "#test/support/content";
@@ -282,62 +279,6 @@ describe("useEventListing", () => {
   });
 });
 
-describe("useEventWeek", () => {
-  const PRAYER: ChurchEvent = {
-    title: "Prayer Meeting",
-    day: "thursday",
-    start: "10:00",
-  };
-  const DAYS: CalendarDay[] = [
-    { date: "2026-10-04", events: [WORSHIP] },
-    { date: "2026-10-05", events: [] },
-    { date: "2026-10-06", events: [] },
-    { date: "2026-10-07", events: [] },
-    { date: "2026-10-08", events: [PRAYER, OPEN_HOUSE] },
-    { date: "2026-10-09", events: [] },
-    { date: "2026-10-10", events: [] },
-  ];
-
-  it("lists the days something is held on, each under its date, with its events", () => {
-    const { result } = withSetup(() => useEventWeek(DAYS));
-    expect(
-      result.value.map((day) => ({
-        date: day.date,
-        label: day.label,
-        events: day.events.map((event) => [event.title, event.time]),
-      })),
-    ).toEqual([
-      {
-        date: "2026-10-04",
-        label: "Sun, Oct 4",
-        events: [["Worship Service", "10:00 – 11:30 AM"]],
-      },
-      {
-        date: "2026-10-08",
-        label: "Thu, Oct 8",
-        events: [
-          ["Prayer Meeting", "10:00 AM"],
-          ["Open House", undefined],
-        ],
-      },
-    ]);
-  });
-
-  it("has nothing to list of a week nothing is held in", () => {
-    const { result } = withSetup(() =>
-      useEventWeek(DAYS.map((day) => ({ ...day, events: [] }))),
-    );
-    expect(result.value).toEqual([]);
-  });
-
-  it("writes the dates in the reader's language", () => {
-    setLocale("es");
-    const { result } = withSetup(() => useEventWeek(DAYS));
-    expect(result.value[0]!.label).toBe("dom, 4 oct");
-    expect(result.value[0]!.events[0]!.to).toBe("/events/worship-service");
-  });
-});
-
 describe("useEventDetails", () => {
   const CONTACT = {
     address: "1 Test Street, Testville",
@@ -576,90 +517,6 @@ describe("useEventsHeldOn", () => {
     events.value = [];
     await nextTick();
     expect(result.value).toEqual([]);
-  });
-});
-
-describe("useEventsThisWeek", () => {
-  const PRAYER: ChurchEvent = {
-    title: "Prayer Meeting",
-    day: "thursday",
-    start: "10:00",
-  };
-  const NEXT_WEEK: ChurchEvent = { ...DINNER, date: "2026-10-14" };
-
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date("2026-10-06T19:00:00Z"),
-      toFake: ["Date"],
-    });
-  });
-
-  it("is the week today is in, Sunday to Saturday, each day with its events", () => {
-    const { result } = withSetup(() =>
-      useEventsThisWeek([PRAYER, NEXT_WEEK, WORSHIP]),
-    );
-    expect(result.value).toEqual([
-      { date: "2026-10-04", events: [WORSHIP] },
-      { date: "2026-10-05", events: [] },
-      { date: "2026-10-06", events: [] },
-      { date: "2026-10-07", events: [] },
-      { date: "2026-10-08", events: [PRAYER] },
-      { date: "2026-10-09", events: [] },
-      { date: "2026-10-10", events: [] },
-    ]);
-  });
-
-  it("follows today, and the events it was handed", async () => {
-    const events = ref<ChurchEvent[]>([]);
-    const { result } = withSetup(() => useEventsThisWeek(events));
-    expect(result.value.every((day) => day.events.length === 0)).toBe(true);
-    events.value = [NEXT_WEEK];
-    withSetup(useToday).result.value = "2026-10-14";
-    await nextTick();
-    expect(result.value[0]!.date).toBe("2026-10-11");
-    expect(result.value[3]!.events).toEqual([NEXT_WEEK]);
-  });
-});
-
-describe("useEventsThisWeek", () => {
-  const PRAYER: ChurchEvent = {
-    title: "Prayer Meeting",
-    day: "thursday",
-    start: "10:00",
-  };
-  const NEXT_WEEK: ChurchEvent = { ...DINNER, date: "2026-10-14" };
-
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date("2026-10-06T19:00:00Z"),
-      toFake: ["Date"],
-    });
-  });
-
-  it("is the week today is in, Sunday to Saturday, each day with its events", () => {
-    const { result } = withSetup(() =>
-      useEventsThisWeek([PRAYER, NEXT_WEEK, WORSHIP]),
-    );
-    expect(result.value).toEqual([
-      { date: "2026-10-04", events: [WORSHIP] },
-      { date: "2026-10-05", events: [] },
-      { date: "2026-10-06", events: [] },
-      { date: "2026-10-07", events: [] },
-      { date: "2026-10-08", events: [PRAYER] },
-      { date: "2026-10-09", events: [] },
-      { date: "2026-10-10", events: [] },
-    ]);
-  });
-
-  it("follows today, and the events it was handed", async () => {
-    const events = ref<ChurchEvent[]>([]);
-    const { result } = withSetup(() => useEventsThisWeek(events));
-    expect(result.value.every((day) => day.events.length === 0)).toBe(true);
-    events.value = [NEXT_WEEK];
-    withSetup(useToday).result.value = "2026-10-14";
-    await nextTick();
-    expect(result.value[0]!.date).toBe("2026-10-11");
-    expect(result.value[3]!.events).toEqual([NEXT_WEEK]);
   });
 });
 

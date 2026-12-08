@@ -1,0 +1,300 @@
+/*
+ * The blocks of a page, as Foundation's renderers draw them: a hero, rich
+ * text, a list and cards. The site draws a page from them, and the admin's
+ * page builder previews one with the same rules.
+ */
+
+/* A stack: the page's blocks, one under another, in the site's measure. */
+.page-stack {
+  width: min(100% - var(--site-gutter), var(--site-width));
+  margin-inline: auto;
+}
+
+.f-blocks {
+  display: grid;
+  gap: clamp(var(--space-8), 8vw, var(--space-9));
+}
+
+.f-blocks-block {
+  min-width: 0;
+}
+
+.f-block-list-heading,
+.f-block-cards-heading {
+  margin-top: 0;
+}
+
+.f-block-list-action,
+.f-block-cards-action {
+  margin-top: var(--space-7);
+}
+
+/* The hero: its words beside its picture, the picture under an arch. */
+.f-block-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(var(--space-7), 6vw, var(--space-9));
+  padding-block: clamp(var(--space-8), 12vw, var(--space-10));
+}
+
+.f-block-hero:has(.f-block-hero-media) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+}
+
+.f-block-hero > .f-group:first-child {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+
+.f-block-hero[data-align="center"] > .f-group:first-child {
+  justify-items: center;
+  text-align: center;
+}
+
+.f-block-hero[data-media="start"] > .f-group:has(> .f-block-hero-media) {
+  order: -1;
+}
+
+.f-block-hero h1 {
+  margin: 0;
+  font-size: clamp(
+    calc(var(--display-size) * 0.85),
+    7.5vw,
+    calc(var(--display-size) * 1.85)
+  );
+  line-height: 1.05;
+}
+
+/* The highlight: on a line of its own, set apart as emphasis is. */
+.f-block-hero h1 .f-em {
+  display: block;
+  font-style: italic;
+  color: var(--primary);
+}
+
+.f-block-hero .f-p {
+  font: var(--type-title);
+  font-family: var(--font-display);
+  font-size: clamp(var(--title-size), 2.2vw, calc(var(--title-size) * 1.35));
+  line-height: 1.6;
+  color: var(--on-surface);
+  max-width: 44ch;
+  margin: 0;
+}
+
+.f-block-hero > .f-group:has(> .f-block-hero-media) {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  padding: var(--space-2);
+  border: 1px var(--stroke-solid)
+    color-mix(in oklab, var(--primary) 45%, var(--rule));
+  border-radius: var(--arch);
+  corner-shape: var(--arch-corner);
+  background: var(--surface-container);
+  box-shadow: var(--elevation-low);
+}
+
+.f-block-hero-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  corner-shape: inherit;
+  object-fit: cover;
+}
+
+@supports not (corner-shape: bevel) {
+  [data-radius="sharp"] .f-block-hero > .f-group:has(> .f-block-hero-media),
+  [data-radius="sharp"] .f-block-hero-media {
+    border-radius: 0;
+    clip-path: polygon(0 34%, 50% 0, 100% 34%, 100% 100%, 0 100%);
+  }
+}
+
+@media (max-width: 60rem) {
+  .f-block-hero:has(.f-block-hero-media) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .f-block-hero > .f-group:has(> .f-block-hero-media) {
+    max-width: 22rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]) .f-block-hero > .f-group:first-child > *,
+  html:not([data-motion="reduced"])
+    .f-block-hero
+    > .f-group:has(> .f-block-hero-media) {
+    animation: block-rise var(--duration-slow) var(--easing-standard) both;
+  }
+
+  .f-block-hero > .f-group:first-child > *:nth-child(2) {
+    animation-delay: calc(var(--delay-step) * 1.5);
+  }
+
+  .f-block-hero > .f-group:first-child > *:nth-child(3) {
+    animation-delay: calc(var(--delay-step) * 3);
+  }
+
+  .f-block-hero > .f-group:has(> .f-block-hero-media) {
+    animation-delay: calc(var(--delay-step) * 4.5);
+  }
+}
+
+@keyframes block-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Rich text: in the page's own measure, with no room of its own around it. */
+.f-block-prose {
+  display: flow-root;
+}
+
+.f-block-prose > :first-child {
+  margin-top: 0;
+}
+
+.f-block-prose[data-width="narrow"] {
+  max-width: 70ch;
+}
+
+/* A list: an entry to a column, each under the time it is at. */
+.f-block-list-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-6) var(--space-5);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f-block-list-item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  line-height: 1.6;
+}
+
+.f-block-list-time {
+  display: block;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px var(--stroke-solid) var(--rule);
+  font-size: var(--label-size);
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
+  color: var(--primary);
+}
+
+.f-block-list-title,
+.f-block-card-title {
+  margin: 0;
+  font: inherit;
+  font-weight: var(--weight-medium);
+  letter-spacing: normal;
+}
+
+.f-block-list-title a,
+.f-block-card-title a {
+  color: var(--on-surface-high-contrast);
+  text-decoration-color: transparent;
+}
+
+.f-block-list-title a:hover,
+.f-block-card-title a:hover {
+  color: var(--primary-high-contrast);
+  text-decoration-color: currentColor;
+}
+
+.f-block-list-item .f-p,
+.f-block-card .f-p {
+  margin: 0;
+}
+
+.f-block-list-eyebrow,
+.f-block-list-subtitle,
+.f-block-list-footer,
+.f-block-card-eyebrow,
+.f-block-card-subtitle,
+.f-block-card-footer {
+  font-size: var(--label-size);
+  color: var(--on-surface);
+}
+
+/* Cards: each under its picture, as many to a row as the block asks for. */
+.f-block-cards-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-7) var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 60rem) {
+  .f-block-cards[data-columns="1"] .f-block-cards-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .f-block-cards[data-columns="2"] .f-block-cards-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .f-block-cards[data-columns="3"] .f-block-cards-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .f-block-cards[data-columns="4"] .f-block-cards-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.f-block-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+/* A recording's frame is 4:3 and letterboxed. Cover crops the bars. */
+.f-block-card-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-2);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-lg);
+  background: var(--surface-container);
+  box-shadow: var(--elevation-low);
+  object-fit: cover;
+}
+
+.f-block-cards[data-media="start"] .f-block-card {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: var(--space-5);
+}
+
+.f-block-cards[data-media="start"] .f-block-card-media {
+  grid-row: 1 / span 6;
+  margin-bottom: 0;
+}
+
+.f-block-cards[data-media="start"] .f-block-card > :not(.f-block-card-media) {
+  grid-column: 2;
+}
+
+.f-block-card-eyebrow {
+  font-variant-caps: all-small-caps;
+  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
+  color: var(--primary);
+}

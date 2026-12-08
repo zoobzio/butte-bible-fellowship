@@ -10,7 +10,6 @@ import {
   useAboutPage,
   useConnectPage,
   useEventPage,
-  useHomePage,
   usePage,
 } from "~/composables/page";
 import { document, element } from "#test/support/content";
@@ -68,36 +67,6 @@ describe("usePage", () => {
     setContentPages({ "/about-us": document({}) });
     setRoutePath("/about-us");
     await expect(usePage()).rejects.toThrow();
-  });
-});
-
-const HEADING = "Discover God’s **Love, Grace & Truth**";
-
-const HERO = {
-  heading: HEADING,
-  description: "Join us.",
-  action: "Learn More",
-  link: "/about-us",
-};
-
-describe("useHomePage", () => {
-  it("resolves the home page, whatever the route: its hero with its front matter, and its body", async () => {
-    const home = document({ title: "Home", hero: HERO, image: "/no.jpg" });
-    setContentPages({ "/": home });
-    setRoutePath("/somewhere");
-    const { data } = await useHomePage();
-    expect(requestedDocuments).toEqual(["/api/web/site/home"]);
-    expect(data.value).toEqual({ title: "Home", hero: HERO, body: home });
-  });
-
-  it("resolves to null when there is no home page", async () => {
-    const { data } = await useHomePage();
-    expect(data.value).toBeNull();
-  });
-
-  it("refuses a home page with no hero", async () => {
-    setContentPages({ "/": document({ title: "Home" }) });
-    await expect(useHomePage()).rejects.toThrow();
   });
 });
 

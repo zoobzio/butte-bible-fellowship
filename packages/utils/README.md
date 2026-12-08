@@ -8,8 +8,8 @@ and writes them, runs the same ones, declared once here.
 
 A transform is a pure function, typed against both packages. `dto/` takes a
 row and builds the model the API answers with: `toChurchEvent`,
-`toStaffMember`, `toSermon`, and `toContentDocument`, `toHomeDocument`,
-`toAboutDocument` and `toConnectDocument`, a page of the site as the document its app renders. `dao/` takes an input a request carries and
+`toStaffMember`, `toSermon`, and `toContentDocument`,
+`toAboutDocument` and `toConnectDocument`, a page of the site as the document its app renders, and `toHeroProps`, `toProseProps`, `toEventsProps` and `toSermonsProps`, a block of a page as the props its renderer draws. `dao/` takes an input a request carries and
 builds the arguments a query takes: `toEventArguments`,
 `toPersonArguments`, `toSermonArguments`, `toContentArguments`. `vm/` takes a record the API
 answered with and builds what a form holds, and back: `toPersonForm`,
@@ -22,10 +22,10 @@ here, and a form hands its payload.
 ```
 src/dto/        a row into the model the API answers with, one file per kind
   about.ts      toAboutRecord: About Us's row into an AboutRecord; toAboutDocument: into the document the site renders
+  blocks.ts     toHeroProps, toProseProps, toEventsProps, toSermonsProps: what is written of a block, and the records it lists, into the props its renderer draws
   connect.ts    toConnectRecord: the connect page's row into a ConnectRecord; toConnectDocument: into the document the site renders, how to reach the church in its front matter
   content.ts    toContentRecord: a page's row into a ContentRecord; toContentDocument: into the document the site renders
   document.ts   toDocument: front matter over a body, every heading with an id; ContentDocument, its shape
-  home.ts       toHomeRecord: the home page's row into a HomeRecord; toHomeDocument: into the document the site renders, its hero in its front matter
   event.ts      toChurchEvent: any row of the events into a ChurchEvent
   hast.ts       toHast: a column of Markdown into the Hast the API answers with
   person.ts     toStaffMember: a row of the staff into a StaffMember; toPersonRecord: a row of the people into a PersonRecord
@@ -34,7 +34,6 @@ src/dao/        an input into the arguments a query takes, one file per kind
   about.ts      toAboutArguments: an AboutBody into what admin.about.update takes
   connect.ts    toConnectArguments: a ConnectBody into what admin.connect.update takes
   content.ts    toContentArguments: a ContentBody into what admin.content.create takes
-  home.ts       toHomeArguments: a HomeBody into what admin.home.update takes
   event.ts      toEventArguments: an EventBody into what admin.events.create takes
   person.ts     toPersonArguments: a PersonBody into what admin.people.create takes
   sermon.ts     toSermonArguments: a SermonBody into what admin.sermons.create takes
@@ -43,14 +42,15 @@ src/vm/         a record into what a form holds, and a form's payload into a bod
   connect.ts    toConnectForm: a ConnectRecord into a ConnectForm; toConnectBody: back
   content.ts    toContentForm: a ContentRecord into a ContentForm; toContentBody: back
   hast.ts       toHtml: a Hast into the HTML an editor holds; fromHtml: back
-  home.ts       toHomeForm: a HomeRecord into a HomeForm; toHomeBody: back
   person.ts     toPersonForm: a PersonRecord's details into a PersonForm; toPersonBody: a PersonForm into a PersonBody
+src/events.ts   when the events are held: the events of a calendar day, the day after another, an event's slug and its address
 src/hast.ts     toContent: any hast tree into the schema's shape, for dto/ and vm/
 src/types.ts    the rows and the arguments the transforms speak, from the contract, and the forms
 src/index.ts    every transform
 tests/dto/      what each model is built as, from each shape of row
 tests/dao/      what each argument is written as, from each body
 tests/vm/       what a form holds from a record, and what a body is written as from a form
+tests/events.test.ts  the days an event is held on, and what it goes by
 tests/types.ts  the rows each transform takes and the queries its output fits
 tests/database.test.ts  the round trip, through a Postgres in memory
 ```
@@ -105,12 +105,36 @@ as they read it.
 A page of the site is stored as the tree too. `toContentDocument` builds what the API serves the site's `usePage`,
 the document a build of Markdown wrote: the title and the
 description as `data.matter`, over the body's children. `toAboutDocument`
-builds the same of About Us's row, and `toHomeDocument` of the home
-page's, with its hero in the front matter beside them, and
+builds the same of About Us's row, and
 `toConnectDocument` of the connect page's, with how to find and reach the
-church there; all four go through `toDocument`. The admin's editor
+church in the front matter beside them; all three go through `toDocument`. The admin's editor
 writes no id on a heading, so each is given one here, by `rehype-slug`, as
 the page is served, for the table of contents to link to.
+
+A page of the site's tree, the home page among them, is made of blocks,
+and `dto/blocks.ts` builds of each what the API answers it with: the
+props of the renderer its type is tied to, as `@bbf/schema`'s `BLOCKS`
+says them. A word left empty is left out, as one left out is, and a button
+or a link is built only where it has both its words and where it leads.
+`toHeroProps` builds a hero of what is written of it, its picture with no
+words of its own. `toProseProps` reads a block's HTML through `fromHtml`
+and gives every heading an id, as a page's are given. `toEventsProps`
+takes the events and a date beside the block, and builds a list: an entry
+for each time an event is held in the block's `days` from that date, day
+by day and the earliest first, its title leading to the event's own page,
+its time the church's own, written as if it were UTC, so whoever draws it
+formats it in UTC. `toSermonsProps` takes the sermons, and builds a card
+of each: the day it was preached and who preached it, its picture, its
+own or the frame YouTube keeps of its recording, and its title leading to
+the recording. Neither reads the records: whoever calls it hands them
+over.
+
+When an event is held is `src/events.ts`'s to say, for the transforms
+and the site's calendar alike: `occursOn` and `eventsOn`, the events of a
+calendar day, `heldOn`, those of a day of every week, `addDays`, `toDate`
+and `dateOfDay`, `minutes`, and `slugOf` and `pathOf`, what an event goes
+by and the address of its page. A date is a calendar day, and its
+arithmetic is done in UTC, so a change of the clocks never shifts one.
 
 An editor holds a bio as HTML, so `toHtml` writes the record's tree
 through `hast-util-to-html` and `fromHtml` reads the editor's string back
@@ -134,6 +158,8 @@ either side fails `pnpm typecheck` here, before it reaches an app.
 - `@bbf/utils`: every transform. `@bbf/utils/dto`, `@bbf/utils/dao` and
   `@bbf/utils/vm` reach one direction, and `@bbf/utils/dto/event` and the
   like one file.
+- `@bbf/utils/events`: when the events are held, which the root does not
+  export.
 - `@bbf/utils/types`: `EventRow`, `StaffRow`, `SermonRow`, the rows the
   `dto/` transforms take, and `EventArguments`, `PersonArguments`,
   `SermonArguments`, what the `dao/` transforms build, each derived from

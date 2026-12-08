@@ -1,0 +1,50 @@
+{
+  "hero": {
+    "defaultMessage": "Hero",
+    "description": "The name of a kind of block in the admin's page builder: a heading, a paragraph, a button and a picture, as a page opens with."
+  },
+  "heroDescription": {
+    "defaultMessage": "A heading, a paragraph, a button and a picture.",
+    "description": "The line under the hero block's name in the page builder's list of blocks to add: what the block shows."
+  },
+  "prose": {
+    "defaultMessage": "Text",
+    "description": "The name of a kind of block in the admin's page builder: rich text, written in an editor."
+  },
+  "proseDescription": {
+    "defaultMessage": "Headings, paragraphs, lists and quotes, as you write them.",
+    "description": "The line under the text block's name in the page builder's list of blocks to add: what the block shows."
+  },
+  "events": {
+    "defaultMessage": "Upcoming events",
+    "description": "The name of a kind of block in the admin's page builder: a list of the church's events held in the days to come."
+  },
+  "eventsDescription": {
+    "defaultMessage": "The events held in the days to come, from today.",
+    "description": "The line under the events block's name in the page builder's list of blocks to add: what the block lists."
+  },
+  "sermons": {
+    "defaultMessage": "Latest sermons",
+    "description": "The name of a kind of block in the admin's page builder: cards of the newest sermons published."
+  },
+  "sermonsDescription": {
+    "defaultMessage": "The newest sermons, each as a card.",
+    "description": "The line under the sermons block's name in the page builder's list of blocks to add: what the block shows."
+  },
+  "add": {
+    "defaultMessage": "Add block",
+    "description": "What the button over the list of a page's blocks does, in the page builder: it opens the list of the blocks to add. Read to a screen reader and shown under the pointer; the button draws a plus."
+  },
+  "edit": {
+    "defaultMessage": "Edit {block}",
+    "description": "What the pencil button on a block's card does, in the page builder: it opens the form of the block. {block} is the name of the block, such as Hero."
+  },
+  "remove": {
+    "defaultMessage": "Remove {block}",
+    "description": "What the bin button on a block's card does, in the page builder: it takes the block off the page. {block} is the name of the block, such as Hero."
+  },
+  "list": {
+    "defaultMessage": "Blocks",
+    "description": "The heading over the list of a page's blocks, in the page builder."
+  }
+}

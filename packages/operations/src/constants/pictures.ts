@@ -18,10 +18,3 @@ export const BLOB_HOST = ".blob.vercel-storage.com";
  */
 export const STAFF_FOLDER = "staff";
 export const EVENT_FOLDER = "events";
-
-/**
- * The folder the home page's picture is kept in, and what names it there:
- * the page is one row, with no id of its own.
- */
-export const HOME_FOLDER = "home";
-export const HOME_PICTURE = 1;

@@ -79,6 +79,14 @@ export default class DatabasePageBranches implements PageBranchesProvider {
     if (own === undefined) {
       throw new NotFoundException(`No page at ${toPath(search.path)}`);
     }
-    return { page: toPageEntry(own), pages: under.map(toPageEntry), since };
+    // Every page is an item where it stands, and one that holds others is
+    // a folder there too. The home page stands nowhere but the top, so it
+    // is an item of its own branch, ahead of the pages under it.
+    const top = own.parent_id === null ? [own] : [];
+    return {
+      folders: under.filter((row) => row.count > 0).map(toPageEntry),
+      files: [...top, ...under].filter((row) => row.found).map(toPageEntry),
+      since,
+    };
   }
 }

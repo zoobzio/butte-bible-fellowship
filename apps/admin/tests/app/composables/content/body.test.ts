@@ -213,16 +213,16 @@ describe("useContentBody", () => {
 
   it("writes the body of one of the site's own pages where that page is written, and reads what answers, whatever else it carries", async () => {
     const fetch = vi.fn(async () => ({
-      title: "Home",
-      heroAction: "Learn More",
+      title: "About Us",
+      description: "A clean canvas.",
       body: paragraph("Since 2010."),
       updatedAt: "2026-10-18T09:30:00.000Z",
     }));
     vi.stubGlobal("$fetch", fetch);
-    const body = useContentBody({ body: BIO }, { site: "home" });
+    const body = useContentBody({ body: BIO }, { site: "about" });
     write(body, "Since 2010.");
     await body.save();
-    expect(fetch).toHaveBeenCalledWith("/api/site/home/body", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/about/body", {
       method: "PATCH",
       body: { body: paragraph("Since 2010.") },
     });

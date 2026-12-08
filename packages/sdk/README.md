@@ -43,18 +43,19 @@ One for each part of the API, with the same verbs throughout: `list` and
 `get` read, `create` adds, `update` writes metadata, `write` writes what is
 written, `remove` deletes.
 
-| Namespace  | Calls                                                                                                                                                                             |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `people`   | `list` `create` `get` `update` `remove` `writeBio`, `avatar.upload` `avatar.remove`                                                                                               |
-| `events`   | `list` `held` `create` `get` `update` `remove` `writeBody`, `image.upload` `image.remove`                                                                                         |
-| `sermons`  | `list` `get` `sync`                                                                                                                                                               |
-| `content`  | `get` `create` `update` `write` `remove`, each on the `path` of its query                                                                                                         |
-| `site`     | `home`, `about` and `connect`, each `get` `update` `writeBody`; `home.image.upload` `home.image.remove`                                                                           |
-| `settings` | `appearance.get` `appearance.update`                                                                                                                                              |
-| `views`    | `list` `save` `remove`                                                                                                                                                            |
-| `users`    | `list` `create` `get` `update` `remove` `disable` `enable` `setMeta`, `identities.*`, `roles.*`, `scopes.*`                                                                       |
-| `roles`    | `list` `save` `remove`, `scopes.grant` `scopes.revoke`                                                                                                                            |
-| `web`      | `appearance` `staff`, `events.list` `events.get`, `sermons.list` `sermons.get`, `site.home` `site.about` `site.connect`, `content.get`: what the site reads, with no caller asked |
+| Namespace  | Calls                                                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `people`   | `list` `create` `get` `update` `remove` `writeBio`, `avatar.upload` `avatar.remove`                                                                                                                                            |
+| `events`   | `list` `held` `create` `get` `update` `remove` `writeBody`, `image.upload` `image.remove`                                                                                                                                      |
+| `sermons`  | `list` `get` `sync`                                                                                                                                                                                                            |
+| `content`  | `get` `create` `update` `write` `remove`, each on the `path` of its query                                                                                                                                                      |
+| `site`     | `about` and `connect`, each `get` `update` `writeBody`                                                                                                                                                                         |
+| `pages`    | `tree` `search` `create` `get` `update` `remove` `write` `publish` `unpublish` `move`                                                                                                                                          |
+| `settings` | `appearance.get` `appearance.update`                                                                                                                                                                                           |
+| `views`    | `list` `save` `remove`                                                                                                                                                                                                         |
+| `users`    | `list` `create` `get` `update` `remove` `disable` `enable` `setMeta`, `identities.*`, `roles.*`, `scopes.*`                                                                                                                    |
+| `roles`    | `list` `save` `remove`, `scopes.grant` `scopes.revoke`                                                                                                                                                                         |
+| `web`      | `appearance` `staff`, `events.list` `events.get`, `sermons.list` `sermons.get`, `site.about` `site.connect`, `pages.tree` `pages.get` `pages.drawn`, `blocks.answer`, `content.get`: what the site reads, with no caller asked |
 
 ## Reliability
 
@@ -62,12 +63,12 @@ Every endpoint is declared with the reliability of its kind, in
 [`src/utils.ts`](src/utils.ts), and a client cannot be made without it. Nothing
 of it asks anything of the config.
 
-| Kind   | Endpoints              | Shared in flight | Retried                     | Each attempt |
-| ------ | ---------------------- | ---------------- | --------------------------- | ------------ |
-| read   | every `GET`            | yes              | twice, after 200 and 400 ms | 10 s         |
-| write  | every other endpoint   | no               | no                          | 15 s         |
-| upload | those that take a form | no               | no                          | 60 s         |
-| sync   | `sermons.sync`         | no               | no                          | 120 s        |
+| Kind   | Endpoints                                        | Shared in flight | Retried                     | Each attempt |
+| ------ | ------------------------------------------------ | ---------------- | --------------------------- | ------------ |
+| read   | every `GET`, `pages.search`, `web.blocks.answer` | yes              | twice, after 200 and 400 ms | 10 s         |
+| write  | every other endpoint                             | no               | no                          | 15 s         |
+| upload | those that take a form                           | no               | no                          | 60 s         |
+| sync   | `sermons.sync`                                   | no               | no                          | 120 s        |
 
 - **A read is retried** when the API answered a 5xx or a 429, was not
   reached, or ran out of time. A 4xx is an answer, and is thrown at once.

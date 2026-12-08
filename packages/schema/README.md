@@ -20,11 +20,11 @@ into a query's arguments before it runs.
 ```
 src/models/      what the API answers with: one file per kind of thing
   about.ts       About Us as the admin reads it
+  blocks.ts      the blocks a page of the site is made of and the kinds a page is made as, a block answered, and a page as the site draws it
   connect.ts     the connect page as the admin reads it, and its front matter as the site reads it
   content.ts     a page written in the admin as the admin reads it, and the pages of one folder
   document.ts    a page as the site renders it: the tree of what is written, its front matter in it
   folder.ts      a folder of the content as the admin reads it, and the folders of one level
-  home.ts        the home page as the admin reads it, its hero, and its front matter as the site reads it
   link.ts        where a link leads: a path of the site, or a web address
   event.ts       an event of the church, the list of them, and the days and times it names
   hast.ts        rich text as the API serves it: an HTML syntax tree of elements and text
@@ -39,7 +39,6 @@ src/input/       what a request carries, one file per group of endpoints
   connect.ts     the connect page: the metadata and the body of a write
   content.ts     the pages written in the admin: the id of one, the query of a folder's, the metadata and the body of a write, and where one is filed
   folder.ts      the content's folders: the id of one, the query of a level's, the name of a write, and where one is
-  home.ts        the home page: the metadata and the body of a write, and its hero's picture as it is uploaded
   event.ts       the events: the path of one, the query of the list, the body of a write
   person.ts      the people: the id of one, the query of the list, the body of a write
   sermon.ts      the sermons: the path of one, the query of the list, the body of a write
@@ -96,13 +95,9 @@ of the kind its `mime` says, a media type, since the content is to hold
 the site's static assets beside its pages: no write names it yet, and one
 is made an article, `ARTICLE_MIME`, the site's own type. Its `size`, in bytes, is the database's to write, with what
 the document holds, and a folder's `size` and `updatedAt` are of all that
-is under it. The three pages with a table of
+is under it. The two pages with a table of
 their own are written the same way, without an id or a slug: `aboutBody`,
-a title and a description, and `aboutArticle`; `homeBody`, with the words
-of the hero the page opens with — `heroHeading` is one line of text, its
-highlight between asterisks — `homeArticle`, and `homeImage`, the hero's picture as it
-is uploaded. `homePage` is the home page's front matter as the site reads
-it: a page's, and its `hero`. The connect page follows: `connectBody` is
+a title and a description, and `aboutArticle`. The connect page follows: `connectBody` is
 its title and description and how to find and reach the church — the
 `address`, which alone must be written, the `phone`, the `fax`, the
 `email` and the `hours` its office keeps, a line of text to a line of the
@@ -125,6 +120,27 @@ older number still reads. A sermon's body also carries what the site never
 shows: the `status` that decides whether it reaches the site, a draft
 until the body says otherwise. A person and an event carry none: whoever
 serves the church, and whatever event is written, is on the site.
+
+A page of the site's tree, the home page among them, is the preset's,
+which takes a page of any kind and any block: `models/blocks.ts` is what
+the site holds one to. `BLOCKS` names the blocks the site has, each under
+the type a block is stored by, with the renderer that draws it, the
+payload the admin writes of it and the props the API answers that with:
+`hero`, `heroBlock` and `heroProps`; `prose`, `proseBlock`, a document of
+HTML, and `proseProps`, its tree; `events`, `eventsBlock`, drawn as a
+list, `listProps`; and `sermons`, `sermonsBlock`, drawn as cards,
+`cardsProps`. A payload is plain strings and numbers, so a form is read
+from it. `KINDS` names the kinds of page, each with the schema of its
+settings and the parts of it that hold blocks: a `stack`, which has no
+settings and one part, `main`. `siteContent` is what a page is made of,
+held to both — a kind the site has, the settings of that kind, and under
+each part blocks of the types it has, each with a payload its type reads —
+which the API checks a write against before it stores it. `blockQuery` is
+one block to answer, its type and its payload, and `blockAnswer` the props
+it is answered with; `blockEntry` is a block of a page as it was answered,
+`ready` with its props or `failed` with why, and `drawnPage` the preset's
+published page with the `entries` of its blocks, under the name of each
+part and then the block's id: all the site asks for to draw it.
 
 A saved view is a named arrangement of one of the admin's lists, and every
 list's are stored in one table, the arrangement as JSON, so the schema is
@@ -205,22 +221,24 @@ what it renders: the components, their references, the parameters.
 ## Exports
 
 - `@bbf/schema`: every schema, each a `camelCase` value, with `EVENT_DAYS`,
-  the days of the week in the order `eventDay` accepts them, and
-  `SERMONS_LIMIT`, the most sermons one request lists.
+  the days of the week in the order `eventDay` accepts them,
+  `SERMONS_LIMIT`, the most sermons one request lists, and `BLOCKS` and
+  `KINDS`, the blocks and the kinds of page the site has.
 - `@bbf/schema/models`: the models alone; `@bbf/schema/input`: the inputs
   alone. `@bbf/schema/models/event` and the like reach one file.
 - `@bbf/schema/types`: the type each schema infers, under its `PascalCase`
   name — `ChurchEvent`, `ChurchEvents`, `EventDay`, `EventTime`, `Hast`, `HastElement`,
   `HastText`, `ContentStatus`, `PersonRole`, `Mime`, `StaffMember`, `StaffMembers`,
   `PersonRecord`, `PersonListing`,
-  `Page`, `PageDocument`, `HomeDocument`, `ConnectDocument`, `Sermon`, `Sermons`, `Slug`, `EventPath`, `EventsQuery`,
+  `Page`, `PageDocument`, `ConnectDocument`, `Sermon`, `Sermons`, `Slug`, `EventPath`, `EventsQuery`,
   `EventBody`, `ContentRecord`, `ContentRecords`, `ContentBody`, `ContentForm`,
   `ContentArticle`, `ContentPlacement`, `ContentDraft`, `FolderRecord`,
   `FolderRecords`, `FolderBody`, `FolderPlacement`, `FolderDraft`,
-  `HomeRecord`, `HomeHero`, `HomePage`, `HomeBody`, `HomeForm`, `HomeArticle`,
-  `HomeImage`, `AboutRecord`, `AboutBody`, `AboutForm`, `AboutArticle`, `Link`,
+  `AboutRecord`, `AboutBody`, `AboutForm`, `AboutArticle`, `Link`,
   `PersonId`, `PersonQuery`, `PersonBody`, `PersonForm`, `PersonBio`, `SermonPath`, `SermonsQuery`,
-  `SermonBody`. Nothing here
+  `SermonBody`, `BlockType`, `PageKind`, `HeroBlock`, `ProseBlock`, `EventsBlock`,
+  `SermonsBlock`, `HeroProps`, `ProseProps`, `ListProps`, `CardsProps`, `SiteBlock`,
+  `SiteContent`, `BlockQuery`, `BlockAnswer`, `BlockEntry`, `DrawnPage`. Nothing here
   reaches a bundle: a file that only needs the shape imports from here and
   carries no zod.
 

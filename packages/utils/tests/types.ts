@@ -7,7 +7,6 @@ import type {
   toConnectArguments,
   toContentArguments,
   toEventArguments,
-  toHomeArguments,
   toSermonArguments,
   toPersonArguments,
 } from "../src/dao";
@@ -20,8 +19,6 @@ import {
   toContentDocument,
   toContentRecord,
   toEventRecord,
-  toHomeDocument,
-  toHomeRecord,
   toSermon,
   toStaffMember,
   toPersonRecord,
@@ -115,8 +112,6 @@ export const personBody: PersonBody = toPersonBody(personForm);
 // @ts-expect-error A form carries no bio: it is written on its own.
 export const noTree = toPersonBody({ ...personForm, bio: personRecord.bio });
 
-declare const webHome: Row<Contract, "web.home.fetch">;
-declare const adminHome: Row<Contract, "admin.home.fetch">;
 declare const webAbout: Row<Contract, "web.about.fetch">;
 declare const adminAbout: Row<Contract, "admin.about.fetch">;
 declare const webConnect: Row<Contract, "web.connect.fetch">;
@@ -124,7 +119,6 @@ declare const adminConnect: Row<Contract, "admin.connect.fetch">;
 
 // The site's read of a page with a table of its own makes its document,
 // and so does the admin's; only the admin's makes its record.
-export const homeDocuments = [webHome, adminHome].map(toHomeDocument);
 export const aboutDocuments = [webAbout, adminAbout].map(toAboutDocument);
 export const connectDocuments = [webConnect, adminConnect].map(
   toConnectDocument,
@@ -132,16 +126,10 @@ export const connectDocuments = [webConnect, adminConnect].map(
 export const connectRecordRead = toConnectRecord(adminConnect);
 // @ts-expect-error: the site's read carries no date.
 export const noConnectRecord = toConnectRecord(webConnect);
-export const homeRecordRead = toHomeRecord(adminHome);
 export const aboutRecordRead = toAboutRecord(adminAbout);
-// @ts-expect-error: the site's read carries no date.
-export const noHomeRecord = toHomeRecord(webHome);
 // @ts-expect-error: the site's read carries no date.
 export const noAboutRecord = toAboutRecord(webAbout);
 
-declare const homeArguments: ReturnType<typeof toHomeArguments>;
-export const updateHome: Arguments<Contract, "admin.home.update"> =
-  homeArguments;
 declare const aboutArguments: ReturnType<typeof toAboutArguments>;
 export const updateAbout: Arguments<Contract, "admin.about.update"> =
   aboutArguments;

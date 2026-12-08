@@ -15,12 +15,6 @@ export interface EventListing {
   to: string;
 }
 
-export interface DayListing {
-  date: string;
-  label: string;
-  events: EventListing[];
-}
-
 export interface CalendarCell {
   date: string;
   number: number;

@@ -19,14 +19,6 @@ export interface Connect {
   hours: string[];
 }
 
-/**
- * The picture the hero the home page opens with shows until the admin
- * uploads one of its own: the site's picture of the church.
- */
-export interface HeroConfig {
-  image: string;
-}
-
 export interface ContactConfig {
   address: string;
   phone: string;

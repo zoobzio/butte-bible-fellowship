@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  useRecentSermons,
-  useSermonImage,
-  useSermons,
-} from "~/composables/sermons";
+import { useSermonImage, useSermons } from "~/composables/sermons";
 
 const SERMON = {
   slug: "faith-and-works",
@@ -44,29 +40,6 @@ describe("useSermons", () => {
     );
     const { data } = await useSermons();
     expect(data.value).toEqual([]);
-  });
-});
-
-describe("useRecentSermons", () => {
-  const sermons = ["a", "b", "c", "d"].map((slug) => ({ ...SERMON, slug }));
-
-  it("resolves the newest sermons, three unless told otherwise", async () => {
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => sermons),
-    );
-    expect((await useRecentSermons()).value).toEqual(sermons.slice(0, 3));
-    expect((await useRecentSermons(2)).value).toEqual(sermons.slice(0, 2));
-  });
-
-  it("resolves to none when none can be read", async () => {
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => {
-        throw new Error("database unavailable");
-      }),
-    );
-    expect((await useRecentSermons()).value).toEqual([]);
   });
 });
 

@@ -5,22 +5,22 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 
 import { Editor } from "#components";
-import { HOME_PAGE } from "#test/support/records";
+import { ABOUT_PAGE } from "#test/support/records";
 import ContentBody from "~/components/ContentBody.vue";
 import PageHeader from "~/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import SiteEditor from "~/components/SiteEditor.vue";
 import SitePage from "~/components/SitePage.vue";
-import { useHomeEditor } from "~/composables/site/home";
+import { useAboutEditor } from "~/composables/site/about";
 
-const ADDRESS = { site: "home" } as const;
+const ADDRESS = { site: "about" } as const;
 
-/** The home page as its content tab draws it: the tab builds the form, and hands it on. */
-const mountPage = (record = HOME_PAGE) => {
+/** About Us as its content tab draws it: the tab builds the form, and hands it on. */
+const mountPage = (record = ABOUT_PAGE) => {
   const wrapper = mount(
     defineComponent({
       setup() {
-        const editor = useHomeEditor(record);
+        const editor = useAboutEditor(record);
         return () =>
           h(SitePage as Component, { editor, record, address: ADDRESS });
       },
@@ -64,10 +64,10 @@ describe("SitePage", () => {
     expect(wrapper.find(".site-editor-title").text()).toBe("Metadata");
     expect(wrapper.find(".content-body-title").text()).toBe("Content");
     expect(wrapper.findComponent(SiteEditor).props("editor").form.id).toBe(
-      "home",
+      "about",
     );
     expect(wrapper.findComponent(ContentBody).props()).toEqual({
-      record: HOME_PAGE,
+      record: ABOUT_PAGE,
       address: ADDRESS,
     });
   });
@@ -89,7 +89,7 @@ describe("SitePage", () => {
         },
       ],
     };
-    const { wrapper } = mountPage({ ...HOME_PAGE, body });
+    const { wrapper } = mountPage({ ...ABOUT_PAGE, body });
     await wrapper.vm.$nextTick();
     const link = wrapper.find(
       ".site-page-side > .site-editor + nav.toc a.toc-link",
@@ -121,20 +121,20 @@ describe("SitePage", () => {
   });
 
   it("saves the metadata and what is written at once, each where it is kept", async () => {
-    const fetch = vi.fn(async () => ({ ...HOME_PAGE, title: "Welcome" }));
+    const fetch = vi.fn(async () => ({ ...ABOUT_PAGE, title: "Who We Are" }));
     vi.stubGlobal("$fetch", fetch);
     const page = mountPage();
-    await page.wrapper.find("#home-title").setValue("Welcome");
+    await page.wrapper.find("#about-title").setValue("Who We Are");
     await write(page, "Since 2010.");
     expect(page.save.attributes("disabled")).toBeUndefined();
     await page.save.trigger("click");
     await flushPromises();
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(fetch).toHaveBeenCalledWith("/api/site/home", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/about", {
       method: "PUT",
-      body: expect.objectContaining({ title: "Welcome" }),
+      body: expect.objectContaining({ title: "Who We Are" }),
     });
-    expect(fetch).toHaveBeenCalledWith("/api/site/home/body", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/about/body", {
       method: "PATCH",
       body: { body: expect.objectContaining({ type: "root" }) },
     });
@@ -143,30 +143,28 @@ describe("SitePage", () => {
   });
 
   it("saves only the panel that changed", async () => {
-    const fetch = vi.fn(async () => HOME_PAGE);
+    const fetch = vi.fn(async () => ABOUT_PAGE);
     vi.stubGlobal("$fetch", fetch);
     const page = mountPage();
-    await page.wrapper.find("#home-heroAction").setValue("Plan a visit");
+    await page.wrapper.find("#about-description").setValue("Who we are.");
     await page.save.trigger("click");
     await flushPromises();
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/api/site/home", expect.anything());
+    expect(fetch).toHaveBeenCalledWith("/api/site/about", expect.anything());
   });
 
   it("resets the metadata and what is written at once, to what was last saved", async () => {
-    const fetch = vi.fn(async () => HOME_PAGE);
+    const fetch = vi.fn(async () => ABOUT_PAGE);
     vi.stubGlobal("$fetch", fetch);
     const page = mountPage();
-    const field = page.wrapper.find("#home-title");
-    await field.setValue("Welcome");
+    const field = page.wrapper.find("#about-title");
+    await field.setValue("Who We Are");
     await write(page, "A slip of the keys.");
     expect(page.reset.attributes("disabled")).toBeUndefined();
     await page.reset.trigger("click");
     await flushPromises();
     expect(fetch).not.toHaveBeenCalled();
-    expect((field.element as HTMLInputElement).value).toBe(
-      "Butte Bible Fellowship",
-    );
+    expect((field.element as HTMLInputElement).value).toBe("About Us");
     expect(page.content().text()).toBe("Has served since 2010.");
     expect(page.save.attributes("disabled")).toBeDefined();
   });
@@ -179,7 +177,7 @@ describe("SitePage", () => {
       }),
     );
     const page = mountPage();
-    await page.wrapper.find("#home-title").setValue("Welcome");
+    await page.wrapper.find("#about-title").setValue("Who We Are");
     await page.save.trigger("click");
     await flushPromises();
     expect(

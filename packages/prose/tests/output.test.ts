@@ -98,6 +98,8 @@ describe("bundles", () => {
       "admin.sermons.watch",
       "connect.map",
       "admin.appearance.pick",
+      "admin.blocks.edit",
+      "admin.blocks.remove",
     ];
     for (const [key, message] of Object.entries(source)) {
       if (!taking.includes(key)) {

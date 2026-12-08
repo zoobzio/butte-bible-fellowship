@@ -25,7 +25,7 @@ const slugger = rehypeSlug();
  * links to: the editor writes none, so each is given as the page is served,
  * as the build gave a Markdown page's.
  */
-const toOutlined = (tree: Hast): Hast["children"] => {
+export const toOutlined = (tree: Hast): Hast["children"] => {
   const outlined = structuredClone(tree) as Root;
   slugger(outlined);
   return outlined.children.flatMap(toContent);

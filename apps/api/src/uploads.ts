@@ -1,8 +1,4 @@
-import {
-  EVENT_IMAGE_SIZE,
-  HOME_IMAGE_SIZE,
-  PERSON_AVATAR_SIZE,
-} from "@bbf/schema";
+import { EVENT_IMAGE_SIZE, PERSON_AVATAR_SIZE } from "@bbf/schema";
 import {
   defineEventHandler,
   getRequestHeader,
@@ -24,8 +20,7 @@ export const UPLOAD = "upload";
 const FORM_SPARE = 64 * 1024;
 
 /** The most a request to an upload may carry: the largest image, in its form. */
-const UPLOAD_SIZE =
-  Math.max(PERSON_AVATAR_SIZE, EVENT_IMAGE_SIZE, HOME_IMAGE_SIZE) + FORM_SPARE;
+const UPLOAD_SIZE = Math.max(PERSON_AVATAR_SIZE, EVENT_IMAGE_SIZE) + FORM_SPARE;
 
 /**
  * Stands ahead of the route of an upload. The route of `@open-apiary/h3`

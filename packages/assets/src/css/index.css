@@ -1,6 +1,7 @@
 @import "./base.css";
 @import "./prose.css";
 @import "./components.css";
+@import "./blocks.css";
 @import "./search.css";
 @import "./table.css";
 @import "./browser.css";

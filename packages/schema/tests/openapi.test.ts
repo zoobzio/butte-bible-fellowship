@@ -3,6 +3,11 @@ import { z } from "zod";
 import { createDocument } from "zod-openapi";
 
 import {
+  BLOCK_TYPES,
+  BLOCKS,
+  blockAnswer,
+  blockQuery,
+  drawnPage,
   aboutArticle,
   aboutBody,
   aboutRecord,
@@ -36,11 +41,6 @@ import {
   eventsQuery,
   folderBody,
   folderRecord,
-  homeArticle,
-  homeBody,
-  homeDocument,
-  homePage,
-  homeRecord,
   page,
   pageDocument,
   sermon,
@@ -136,9 +136,33 @@ const document = createDocument(
       "/api/web/content/{slug}": {
         get: { responses: { 200: json(pageDocument) } },
       },
-      "/api/web/site/home": {
-        get: { responses: { 200: json(homeDocument) } },
+      "/api/web/page": {
+        get: { responses: { 200: json(drawnPage) } },
       },
+      "/api/web/blocks": {
+        post: {
+          requestBody: {
+            content: { "application/json": { schema: blockQuery } },
+          },
+          responses: { 200: json(blockAnswer) },
+        },
+      },
+      // What each block is written as, and what its renderer draws of it.
+      ...Object.fromEntries(
+        BLOCK_TYPES.map((type) => [
+          `/api/web/blocks/${type}`,
+          {
+            post: {
+              requestBody: {
+                content: {
+                  "application/json": { schema: BLOCKS[type].payload },
+                },
+              },
+              responses: { 200: json(BLOCKS[type].props) },
+            },
+          },
+        ]),
+      ),
       "/api/web/site/connect": {
         get: { responses: { 200: json(connectDocument) } },
       },
@@ -235,26 +259,6 @@ const document = createDocument(
             },
           },
           responses: { 200: json(viewRecord) },
-        },
-      },
-      "/api/pages/index": {
-        get: { responses: { 200: json(homePage) } },
-      },
-      "/admin/api/site/home": {
-        get: { responses: { 200: json(homeRecord) } },
-        put: {
-          requestBody: {
-            content: { "application/json": { schema: homeBody } },
-          },
-          responses: { 200: json(homeRecord) },
-        },
-      },
-      "/admin/api/site/home/body": {
-        patch: {
-          requestBody: {
-            content: { "application/json": { schema: homeArticle } },
-          },
-          responses: { 200: json(homeRecord) },
         },
       },
       "/admin/api/site/about": {
@@ -365,6 +369,10 @@ describe("the components", () => {
       "AppearanceInput",
       "AppearanceRecord",
       "AppearanceSeeds",
+      "BlockAnswer",
+      "BlockEntry",
+      "BlockQuery",
+      "CardsProps",
       "ChurchEvent",
       "ConnectArticle",
       "ConnectBody",
@@ -382,6 +390,7 @@ describe("the components", () => {
       "ContentStatus",
       "ContentView",
       "ContentViewBody",
+      "DrawnPage",
       "EventBody",
       "EventDay",
       "EventListing",
@@ -390,18 +399,17 @@ describe("the components", () => {
       "EventTime",
       "EventView",
       "EventViewBody",
+      "EventsBlock",
       "FolderBody",
       "FolderRecord",
       "FolderRecords",
       "Hast",
       "HastElement",
       "HastText",
-      "HomeArticle",
-      "HomeBody",
-      "HomeDocument",
-      "HomeHero",
-      "HomePage",
-      "HomeRecord",
+      "HeroBlock",
+      "HeroProps",
+      "Json",
+      "ListProps",
       "Mime",
       "Page",
       "PageDocument",
@@ -412,10 +420,13 @@ describe("the components", () => {
       "PersonListing",
       "PersonRecord",
       "PersonRole",
+      "ProseBlock",
+      "ProseProps",
       "Sermon",
       "SermonBody",
       "SermonView",
       "SermonViewBody",
+      "SermonsBlock",
       "StaffMember",
       "ViewRecord",
       "ViewRecords",
@@ -573,6 +584,48 @@ describe("the components", () => {
     expect(schemas.PersonBody).not.toHaveProperty("properties.photo");
     expect(schemas.PersonBio).toMatchObject({
       properties: { bio: { $ref: "#/components/schemas/Hast" } },
+    });
+  });
+
+  it("carry a block as it is written and as its renderer draws it, and a page drawn of them", () => {
+    expect(schemas.HeroBlock).toMatchObject({
+      required: ["tagline"],
+      properties: { tagline: { type: "string", minLength: 1 } },
+    });
+    expect(schemas.EventsBlock).toMatchObject({
+      properties: { days: { type: "integer", default: 7 } },
+    });
+    expect(schemas.SermonsBlock).toMatchObject({
+      properties: { limit: { type: "integer", default: 3 } },
+    });
+    expect(schemas.ProseProps).toMatchObject({
+      required: ["tree"],
+      properties: { tree: { $ref: "#/components/schemas/Hast" } },
+    });
+    expect(schemas.BlockQuery).toMatchObject({
+      required: ["type", "payload"],
+      properties: { payload: { $ref: "#/components/schemas/Json" } },
+    });
+    expect(schemas.DrawnPage).toMatchObject({
+      properties: {
+        entries: {
+          additionalProperties: {
+            additionalProperties: { $ref: "#/components/schemas/BlockEntry" },
+          },
+        },
+      },
+    });
+    expect((schemas.DrawnPage as { required: string[] }).required).toContain(
+      "entries",
+    );
+    expect(
+      document.paths?.["/api/web/blocks"]?.post?.responses?.[200],
+    ).toMatchObject({
+      content: {
+        "application/json": {
+          schema: { $ref: "#/components/schemas/BlockAnswer" },
+        },
+      },
     });
   });
 

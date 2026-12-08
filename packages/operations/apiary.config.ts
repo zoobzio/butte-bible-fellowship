@@ -50,7 +50,7 @@ export default defineConfig({
       {
         name: "site",
         description:
-          "The pages with a table of their own: the home page, About Us and the connect page.",
+          "The pages with a table of their own: About Us and the connect page.",
       },
       {
         name: "settings",

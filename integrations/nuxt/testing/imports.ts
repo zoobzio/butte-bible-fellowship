@@ -13,6 +13,8 @@ import { layers } from "@bbf/theme/layers";
 
 export * from "vue";
 
+export { usePress } from "./press";
+
 export { defineCommand } from "@zoobzio/vue/definitions/command";
 export { defineMenu } from "@zoobzio/vue/definitions/menu";
 export { definePopover } from "@zoobzio/vue/definitions/popover";

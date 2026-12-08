@@ -2,7 +2,6 @@ import type {
   Appearance,
   ChurchEvent,
   ConnectDocument,
-  HomeDocument,
   PageDocument,
   Sermon,
   StaffMember,
@@ -35,14 +34,6 @@ export interface SiteProvider {
 
   /** Those who serve the church, as the site lists them. */
   staff(): Promise<StaffMember[]>;
-
-  /**
-   * The home page as the document the site renders: its hero in its front
-   * matter, over what is written under it.
-   *
-   * @throws NotFoundException when its row is missing.
-   */
-  home(): Promise<HomeDocument>;
 
   /**
    * About Us as the document the site renders.

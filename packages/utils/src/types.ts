@@ -5,10 +5,6 @@ export type ContentRow = Row<Contract, "web.content.fetch">;
 
 export type ContentRecordRow = Row<Contract, "admin.content.fetch">;
 
-export type HomeRow = Row<Contract, "web.home.fetch">;
-
-export type HomeRecordRow = Row<Contract, "admin.home.fetch">;
-
 export type AboutRow = Row<Contract, "web.about.fetch">;
 
 export type AboutRecordRow = Row<Contract, "admin.about.fetch">;
@@ -53,8 +49,6 @@ export type ViewRecordRow = Row<Contract, "views.list">;
 
 export type ViewArguments = Arguments<Contract, "views.save">;
 
-export type HomeArguments = Arguments<Contract, "admin.home.update">;
-
 export type AboutArguments = Arguments<Contract, "admin.about.update">;
 
 export type AppearanceArguments = Arguments<
@@ -70,4 +64,7 @@ export type PersonArguments = Arguments<Contract, "admin.people.create">;
 
 export type SermonArguments = Arguments<Contract, "admin.sermons.create">;
 
-export type PageEntryRow = Omit<Row<Contract, "admin.pages.branch">, "own">;
+export type PageEntryRow = Omit<
+  Row<Contract, "admin.pages.branch">,
+  "own" | "found"
+>;
