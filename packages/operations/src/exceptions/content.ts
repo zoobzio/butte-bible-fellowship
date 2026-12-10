@@ -23,3 +23,16 @@ export class MoveRefused extends apiary.exception("move_refused", 409) {}
 
 /** Nothing is written on a folder: what a path names is not a document. */
 export class NotADocument extends apiary.exception("not_a_document", 409) {}
+
+/**
+ * Nothing is written on a file: what a path names is a document, and not
+ * an article.
+ */
+export class NotAnArticle extends apiary.exception("not_an_article", 409) {}
+
+/**
+ * What a write names is built in: one of the site's own assets that
+ * nothing has been uploaded over, or a folder of them, which the content
+ * shows and does not change.
+ */
+export class ContentLocked extends apiary.exception("content_locked", 403) {}

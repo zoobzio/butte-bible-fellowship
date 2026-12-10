@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isStep } from "../models/path";
+import { STEP_ERROR, isStep } from "../models/path";
 
 export const FOLDER_SORT_KEYS = [
   "name",
@@ -21,9 +21,7 @@ export const folderBody = z
       .string()
       .trim()
       .min(1)
-      .refine((name) => isStep(name), {
-        error: "Names cannot contain / \\ ? # or %, or be . or ..",
-      })
+      .refine((name) => isStep(name), { error: STEP_ERROR })
       .meta({
         description:
           "What the folder is called, and what names it in its path: its own among the folders and documents beside it, without a slash, a backslash, a question mark, a hash or a percent sign, and neither . nor ..",

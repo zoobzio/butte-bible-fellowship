@@ -66,6 +66,14 @@
   border-color: var(--error);
 }
 
+/* A control that cannot be written in reads as set down, not as waiting. */
+.f-data-form-input:disabled,
+.f-data-form-textarea:disabled {
+  background: var(--surface-container);
+  color: var(--on-surface-muted);
+  cursor: not-allowed;
+}
+
 /* A textarea grows downward only: the column sets its width. */
 .f-data-form-textarea {
   display: block;

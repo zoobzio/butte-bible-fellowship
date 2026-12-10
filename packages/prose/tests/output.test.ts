@@ -93,6 +93,7 @@ describe("bundles", () => {
       "admin.editor.confirm",
       "admin.content.moving",
       "admin.content.confirmMany",
+      "admin.content.uploadFailed",
       "admin.people.confirmMany",
       "admin.sermons.added",
       "admin.sermons.watch",

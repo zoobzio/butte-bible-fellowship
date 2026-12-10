@@ -41,6 +41,8 @@ export type ContentArguments = Arguments<Contract, "admin.content.update">;
 
 export type ContentDraftArguments = Arguments<Contract, "admin.content.create">;
 
+export type ContentFileArguments = Arguments<Contract, "admin.content.store">;
+
 export type FolderRecordRow = Row<Contract, "admin.folders.fetch">;
 
 export type FolderArguments = Arguments<Contract, "admin.folders.create">;

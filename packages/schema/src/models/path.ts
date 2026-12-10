@@ -12,6 +12,9 @@ import { z } from "zod";
 export const isStep = (name: string): boolean =>
   name !== "" && !/[/\\?#%]/.test(name) && name !== "." && name !== "..";
 
+/** What is said of a name that cannot stand as one step of a path. */
+export const STEP_ERROR = "Names cannot contain / \\ ? # or %, or be . or ..";
+
 export const contentLocation = z
   .array(z.string().refine(isStep, { error: "one step of a path" }))
   .meta({

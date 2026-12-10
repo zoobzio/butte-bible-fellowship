@@ -11,6 +11,7 @@ import type { AdminDatabase } from "../types/database";
 import {
   toContentArguments,
   toContentDraftArguments,
+  toContentFileArguments,
   toContentRecord,
 } from "@bbf/utils";
 
@@ -89,6 +90,15 @@ export default class DatabaseDocuments implements DocumentsProvider {
     return orRefused(CONTENT_REFUSALS, async () => {
       const written = await this.db.content.create.first(
         toContentDraftArguments(body, folder),
+      );
+      return written === null ? null : this.fetch(written.id);
+    });
+  }
+
+  store(file: File, url: string, folder?: number) {
+    return orRefused(CONTENT_REFUSALS, async () => {
+      const written = await this.db.content.store.first(
+        toContentFileArguments(file, url, folder),
       );
       return written === null ? null : this.fetch(written.id);
     });

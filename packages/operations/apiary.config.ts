@@ -45,7 +45,7 @@ export default defineConfig({
       {
         name: "content",
         description:
-          "The pages written in the admin and the folders they are filed in, each addressed by its path.",
+          "The documents of the content, the articles written in the admin and the files uploaded to it, and the folders they are filed in, each addressed by its path.",
       },
       {
         name: "site",
@@ -78,7 +78,7 @@ export default defineConfig({
       {
         name: "upload",
         description:
-          "An endpoint that takes a picture: its body is a form (`multipart/form-data`), with the image as its `file`.",
+          "An endpoint that takes a file, a picture or a file of the content: its body is a form (`multipart/form-data`), with the file as its `file`.",
       },
     ],
     components: {

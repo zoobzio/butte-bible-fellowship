@@ -8,6 +8,7 @@ import { AUTH, makeApp } from "./app";
 import { makeAuth } from "./auth";
 import { readConfig } from "./config";
 import { connect, prepare } from "./database";
+import { makeLocalFiles } from "./files";
 import { makeLocalPictures } from "./pictures";
 
 /** Where `pnpm dev` listens: the origin of a request, where none is set. */
@@ -46,6 +47,10 @@ const start = async (): Promise<Running> => {
       ? {
           pictures: makeLocalPictures(
             fileURLToPath(new URL("../.data/avatars", import.meta.url)),
+            config.origin ?? LOCAL,
+          ),
+          files: makeLocalFiles(
+            fileURLToPath(new URL("../.data/files", import.meta.url)),
             config.origin ?? LOCAL,
           ),
         }

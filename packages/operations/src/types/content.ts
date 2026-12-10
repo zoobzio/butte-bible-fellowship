@@ -7,6 +7,7 @@ import type {
   ContentRecord,
   ContentRecords,
   ContentResource,
+  FileBody,
   FolderBody,
   FolderRecord,
   FolderRecords,
@@ -43,11 +44,16 @@ export type FoldersQuery = Pick<ContentQuery, "q" | "sort" | "direction">;
 
 /**
  * What a path of the content names: a folder, by its id, the top having
- * none, or a document, by its.
+ * none, or a document, by its, with the media type that says what kind of
+ * document it is, an article or a file. One that is built in is `locked`,
+ * and is neither written, moved nor removed: one of the site's own assets
+ * that no row stands over, or a folder of them. With no row of its own,
+ * its id is below zero; a folder of the assets that something is filed in
+ * has one, and its id.
  */
 export type Located =
-  | { kind: "folder"; id?: number }
-  | { kind: "document"; id: number };
+  | { kind: "folder"; id?: number; locked?: true }
+  | { kind: "document"; id: number; mime: string; locked?: true };
 
 /**
  * The pages of the content, each by its id. What a write is refused over
@@ -73,6 +79,17 @@ export interface DocumentsProvider {
    */
   create(
     body: ContentBody,
+    folder?: number,
+  ): Promise<ContentRecord | ContentRefusal | null>;
+
+  /**
+   * A file, kept as a new document in the folder named, or at the top: the
+   * file as it was uploaded, which names it, and the URL the store reads
+   * it at. Refused when its name is taken there, or that folder is gone.
+   */
+  store(
+    file: File,
+    url: string,
     folder?: number,
   ): Promise<ContentRecord | ContentRefusal | null>;
 
@@ -187,17 +204,33 @@ export interface ContentProvider {
   ): Promise<ContentRecord | FolderRecord>;
 
   /**
+   * A file, uploaded to the folder the path names: kept in the store, and
+   * a new document made of it there, named by the file's own name, which
+   * is its title too, of its media type and its size. A file the content then refuses
+   * is dropped from the store again.
+   *
+   * @throws ContentNotFound when the path names no folder.
+   * @throws NameTaken when the file's name is in use beside it. An asset's
+   *   own name is not: the file stands over the asset, which shows again
+   *   once the file is removed.
+   * @throws FolderGone when the folder went as it was written to.
+   */
+  upload(path: ContentLocation, file: File): Promise<ContentRecord>;
+
+  /**
    * What the path names, written anew where it stands: a document's
    * metadata, or a folder's name. Either may change the last step of its
-   * own path. The top is neither, and is not written.
+   * own path: an article's to another slug, a file's to any name that is
+   * one step of a path, which is then its title too. The top is neither, and is not written.
    *
    * @throws ContentNotFound when the path names nothing, or the top.
    * @throws BadRequestException when the body is not one of what it names.
+   * @throws ContentLocked when what it names is built in.
    * @throws NameTaken when the name is in use beside it.
    */
   update(
     path: ContentLocation,
-    body: ContentBody | FolderBody,
+    body: ContentBody | FileBody | FolderBody,
   ): Promise<ContentRecord | FolderRecord>;
 
   /**
@@ -206,6 +239,7 @@ export interface ContentProvider {
    * @throws ContentNotFound when the first names nothing, or the top.
    * @throws FolderGone when the second names no folder.
    * @throws NameTaken when the name is in use there.
+   * @throws ContentLocked when what it names is built in.
    * @throws MoveRefused when a folder would be moved under itself.
    */
   move(
@@ -214,17 +248,21 @@ export interface ContentProvider {
   ): Promise<ContentRecord | FolderRecord>;
 
   /**
-   * What is written on the document a path names, on its own.
+   * What is written on the article a path names, on its own.
    *
    * @throws ContentNotFound when the path names nothing.
    * @throws NotADocument when it names a folder.
+   * @throws ContentLocked when what it names is built in.
+   * @throws NotAnArticle when it names a file.
    */
   write(path: ContentLocation, article: ContentArticle): Promise<ContentRecord>;
 
   /**
    * Removes what a path names: a document, or a folder that holds nothing.
+   * A file removed is dropped from the store it was kept in.
    *
    * @throws ContentNotFound when the path names nothing, or the top.
+   * @throws ContentLocked when what it names is built in.
    * @throws FolderNotEmpty for a folder with something still in it.
    */
   remove(path: ContentLocation): Promise<void>;

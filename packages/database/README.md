@@ -16,11 +16,11 @@ the seed of which roles there are.
 
 The tables are the site's kinds of data: `about` and `connect`,
 the two pages with a layout of their own, each a table of one row that
-holds whatever its layout shows; `content`, the pages written in the admin, each named by
-its slug with a title, a description and what is written on it, which the
-admin keeps as its content, each filed in one of the `folders` or at the top,
-and each a document of the kind its `mime` says, its media type, an article
-being the site's own, with a `size` in bytes;
+holds whatever its layout shows; `content`, the documents the admin keeps as its content, each named by
+its slug with a title and a description, each filed in one of the `folders` or at the top,
+and each of the kind its `mime` says, its media type, with a `size` in bytes: an article, the site's own
+type, a page written in the admin with what is written on it as its `body`, or a file of any other type,
+uploaded as it is and kept in a store, with where it is read as its `url`;
 `folders`, the content's folders, each named and inside another or at the
 top, however whoever writes it sorts them; `people`, everyone the church
 keeps a row for, each in a `person_role` — pastor, elder, staff, member —
@@ -69,7 +69,7 @@ would not have offered.
 
 ```
 bezoar.config.ts   the kit config: the output directory, the defaults for the rest
-src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes, and the home page's move into the preset's pages
+src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes, the home page's move into the preset's pages, and the content's files
 src/seeds/         the people, the events, the admin's roles and the first admin user, each safe to run again
 src/queries/web/   what the site reads: about, connect, content, staff, events, sermons, appearance
 src/queries/admin/ what the admin app will read and write: the same, in full, the staff as the people they are among
@@ -207,7 +207,8 @@ About Us has. The pages migration makes its row too.
 
 `web.content.fetch` is a page written in the admin, by its slug, with
 its title, description and body, and `web.content.list` the slug of
-every one. `admin.content` has `list`, `fetch`, `create`, `update` and
+every one: both read the articles alone, a file of the content being no
+page of the site. `admin.content` has `list`, `fetch`, `create`, `update` and
 `delete`, by `id`, and `body`, what is written on the page, on its own:
 `create` and `update` write the metadata — the slug, the title and the
 description — and leave the body alone, and `create` takes the `folder_id`
@@ -221,7 +222,17 @@ site's own type for the tree the admin's editor writes, which the
 content migration gives a row when nothing names
 another. Its `size` is written with what it holds: `body` sets it to the
 bytes of the body as text, zero for none, and whatever writes a document
-of another type writes its size. Its `list` is not a page of a search, as the others'
+of another type writes its size. `store` is that write: a file, kept as a
+new document, with its `mime`, its `size` and the `url` the store it was
+put in reads it at, filed in a folder from the start as `create` files a
+page. The files migration keeps a document one or the other
+(`content_kept`): an article has no `url`, and a file has one and no
+`body`. It also lets a slug be any one step of a path (`content_slug_step`),
+since a file is named as it was uploaded, and keeps it its own in two
+ways: among all the articles (`content_article_slug`), since the site
+serves an article at its slug alone, and among the documents of one
+folder (`content_folder_slug`), so a file's name is taken only beside it.
+`locate` finds the document of a slug in one folder, with its `mime`. Its `list` is not a page of a search, as the others'
 are: it is every page filed in the folder `folder_id` names, or at the top
 when it is null, and `sort` names `title`, `slug`, `mime`, `size`,
 `created_at` or `updated_at`, the pages by title after any sort; `mime` is

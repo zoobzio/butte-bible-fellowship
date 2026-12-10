@@ -12,18 +12,18 @@ the layer under it: the users of the admin, their roles and scopes, and the
 saved views of its lists, over the tables
 [`@bbf/database`](../database) takes from `@zoobzio/database`.
 
-| Part       | Routes                            | Scope                | Is                                                      |
-| ---------- | --------------------------------- | -------------------- | ------------------------------------------------------- |
-| `people`   | `/people`, `/people/{id}`, …      | `people:*`           | The people of the church, and each one's photo          |
-| `events`   | `/events`, `/events/held`, …      | `events:*`           | The events, and each one's picture                      |
-| `sermons`  | `/sermons`, `/sermons/sync`, …    | `sermons:*`          | The sermons, synced from the YouTube channel            |
-| `content`  | `/content?path=`                  | `content:*`          | The pages written in the admin, and their folders       |
-| `site`     | `/site/about`, `/site/connect`, … | `site:*`             | The pages with a table of their own                     |
-| `pages`    | `/pages`, `/pages/search`, …      | `pages:*`            | The tree of the site's pages, the preset's, held here   |
-| `settings` | `/settings/appearance`            | `settings:*`         | How the site looks over what its theme says             |
-| `views`    | `/views/{surface}`, …             | `views:*`            | The saved views of the caller, in place of the preset's |
-| `users`    | `/users`, `/roles`, …             | `users:*`, `roles:*` | The preset's own                                        |
-| `web`      | `/web/events`, `/web/page`, …     | none                 | What the site reads: what is published, and no more     |
+| Part       | Routes                            | Scope                | Is                                                                       |
+| ---------- | --------------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| `people`   | `/people`, `/people/{id}`, …      | `people:*`           | The people of the church, and each one's photo                           |
+| `events`   | `/events`, `/events/held`, …      | `events:*`           | The events, and each one's picture                                       |
+| `sermons`  | `/sermons`, `/sermons/sync`, …    | `sermons:*`          | The sermons, synced from the YouTube channel                             |
+| `content`  | `/content?path=`                  | `content:*`          | The articles written in the admin, the files uploaded, and their folders |
+| `site`     | `/site/about`, `/site/connect`, … | `site:*`             | The pages with a table of their own                                      |
+| `pages`    | `/pages`, `/pages/search`, …      | `pages:*`            | The tree of the site's pages, the preset's, held here                    |
+| `settings` | `/settings/appearance`            | `settings:*`         | How the site looks over what its theme says                              |
+| `views`    | `/views/{surface}`, …             | `views:*`            | The saved views of the caller, in place of the preset's                  |
+| `users`    | `/users`, `/roles`, …             | `users:*`, `roles:*` | The preset's own                                                         |
+| `web`      | `/web/events`, `/web/page`, …     | none                 | What the site reads: what is published, and no more                      |
 
 A read is `:read` and a write `:write`. The site's endpoints ask for no
 caller.
@@ -97,9 +97,16 @@ const apiary = makeApiary(bundle).register(
 );
 ```
 
-Every other contract has a class here. `PicturesContract` is filled with
-Vercel Blob, and a server with no Blob store registers a store of its own
-in its place. `YoutubeContract` is filled with the church's channel, read
+Every other contract has a class here. `PicturesContract` and
+`FilesContract`, the store of the pictures and that of the content's
+files, are each filled with Vercel Blob, and a server with no Blob store
+registers a store of its own in the place of each. `AssetsContract`, the
+site's own assets, is filled with the list `@bbf/assets` builds
+(`@bbf/assets/manifest.json`): the content shows them under its own rows, each at
+its own path on the site, each record and folder `locked`, and
+answers a write of any with `content_locked`, a 403. A file uploaded to an
+asset's path is read in its place, and removed, leaves the asset read there
+again; a folder of the assets is added to as any folder is. `YoutubeContract` is filled with the church's channel, read
 with no key.
 
 ## What differs from the routes a Nuxt app serves
@@ -112,6 +119,7 @@ places. A client of the API follows these:
   `{ type, title, status, detail, code }`, as `application/problem+json`.
   `code` is what to branch on: `person_not_found`, `name_taken`,
   `folder_gone`, `folder_not_empty`, `move_refused`, `not_a_document`,
+  `not_an_article`,
   `content_not_found`, `event_not_found`, `sermon_not_found`, and those of
   open-apiary and of the preset.
 - **A list that still stands is `null`, with a 200**, where Nitro answered
@@ -123,7 +131,16 @@ places. A client of the API follows these:
   open-apiary has no catch-all. The path is written as the address writes
   it, its steps between slashes, each encoded as part of a URL.
 
-An upload is an endpoint that takes a form, with the image as its `file`,
+A file of the content is uploaded to `POST /content/file`, the folder it
+is kept in the `path` of the query: of any media type, 4 MB at most. It
+is put in the store first and a document made of it, named by the file's
+own name with what an address would misread written as hyphens; a file
+the content then refuses, its name taken beside it, is dropped from the
+store again, as a file is when its document is removed. `PUT /content`
+renames it to any one step of a path, where an article keeps to a slug,
+and `PATCH /content` writes nothing on it: `not_an_article`.
+
+An upload is an endpoint that takes a form, with the file as its `file`,
 and is tagged `upload`. The OpenAPI document lists its body as
 `multipart/form-data`, and a request with any other body is a 415.
 
@@ -139,7 +156,7 @@ apiary.config.ts       the preset, the security scheme, the OpenAPI info
 src/                   the API, in the layout the kit fixes
   endpoints/           one file for each part, each endpoint a named export
   providers/           one class in each file, over its contract
-  contracts/           the contracts: the admin's, the site's, the database, the pictures
+  contracts/           the contracts: the admin's, the site's, the database, the pictures, the files
   exceptions/          what a client tells apart, each a class with a code
   types/               the interface of each contract
   utils/               the plain functions under the providers

@@ -4,20 +4,12 @@
     "description": "The title of the page that browses the documents by folder, and the name of the top of the content in the trail of folders over them."
   },
   "description": {
-    "defaultMessage": "Documents, organized in folders.",
-    "description": "The line under the title of the page that browses the content: what it holds. The site's own pages are not among the documents: they are under Site."
+    "defaultMessage": "Documents and files, organized in folders.",
+    "description": "The line under the title of the page that browses the content: what it holds, the documents written in the admin and the files uploaded to it. The site's own pages are not among them: they are under Site."
   },
   "allView": {
     "defaultMessage": "All content",
     "description": "The name of the view of the content's browser that the admin starts with: every folder and document of the folder that is open, in their own order, with nothing searched for. Shown as the first tab over the browser, beside the views a user has saved."
-  },
-  "new": {
-    "defaultMessage": "New document",
-    "description": "The button that opens the form of a new document, and the title of that form's dialog."
-  },
-  "newDescription": {
-    "defaultMessage": "Created in the current folder. You can add content after saving.",
-    "description": "The line under the title of the dialog that adds a new document: where the document is filed, and that its content is added after it is saved."
   },
   "notFound": {
     "defaultMessage": "Folder or document not found",
@@ -74,5 +66,57 @@
   "moveHere": {
     "defaultMessage": "Move here",
     "description": "The button that puts what was picked up down in the folder that is open."
+  },
+  "upload": {
+    "defaultMessage": "Upload files",
+    "description": "The button over the content's browser that picks files of the computer to upload to the folder that is open."
+  },
+  "uploading": {
+    "defaultMessage": "Uploading…",
+    "description": "What the upload button reads while the files picked are being uploaded."
+  },
+  "uploadFailed": {
+    "defaultMessage": "{name}: {reason}",
+    "description": "One file that could not be uploaded, among the errors shown over the content's browser. `name` is the file's name, `reason` is what went wrong with it."
+  },
+  "file": {
+    "defaultMessage": "File",
+    "description": "The tab of a file's own page in the admin, which holds its metadata and shows the file."
+  },
+  "fileName": {
+    "defaultMessage": "File name",
+    "description": "The label of the field for a file's name, which is all a file is called by."
+  },
+  "fileNameHint": {
+    "defaultMessage": "The name of the file in its folder, with its extension.",
+    "description": "The hint under the field for a file's name: what the name is."
+  },
+  "preview": {
+    "defaultMessage": "Preview",
+    "description": "The name of the panel of a file's page that shows the file itself: an image, a recording or a PDF, or that there is nothing to show."
+  },
+  "noPreview": {
+    "defaultMessage": "This type of file can’t be shown here.",
+    "description": "What the panel of a file's page says in place of the file, for a file of a media type the browser has no way to show."
+  },
+  "open": {
+    "defaultMessage": "Open file",
+    "description": "The link on a file's page that opens the file itself in a new tab, at the address it is kept at."
+  },
+  "copyLink": {
+    "defaultMessage": "Copy link",
+    "description": "The button on a file's page that copies the address the file is kept at, to link to it from elsewhere."
+  },
+  "linkCopied": {
+    "defaultMessage": "Link copied",
+    "description": "What the copy button of a file's page reads once the file's address is copied."
+  },
+  "updated": {
+    "defaultMessage": "Uploaded",
+    "description": "The label, on a file's page, of the day and time the file was uploaded."
+  },
+  "name": {
+    "defaultMessage": "Name",
+    "description": "The heading of the first column of the content's browser: what a document is called in its folder, a file's name or an article's slug, which links to its page."
   }
 }

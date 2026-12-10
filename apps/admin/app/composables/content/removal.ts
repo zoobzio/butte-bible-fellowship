@@ -1,5 +1,6 @@
 import type { ContentRecord } from "@bbf/schema/types";
 
+import { ARTICLE_MIME } from "@bbf/schema";
 import { ref, useNuxtApp, useRouter } from "#imports";
 import { useApi } from "~/composables/api";
 import { browse } from "~/constants/content";
@@ -24,7 +25,13 @@ export const useContentRemoval = (
 
   const destroy = async () => {
     if (removing.value) return;
-    if (!globalThis.confirm($t.admin.editor.confirm({ name: record.title }))) {
+    if (
+      !globalThis.confirm(
+        $t.admin.editor.confirm({
+          name: record.mime === ARTICLE_MIME ? record.title : record.slug,
+        }),
+      )
+    ) {
       return;
     }
     error.value = null;

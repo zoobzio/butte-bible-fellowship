@@ -25,7 +25,7 @@ near AS (
 -- Sorted by the column `sort` names in `direction`, a null last either
 -- way, and then in the admin's own order, by title, which is all there is
 -- to it with `sort` null and nothing searched for.
-SELECT id, folder_id, mime, slug, title, description, body, size, created_at, updated_at
+SELECT id, folder_id, mime, slug, title, description, body, size, url, created_at, updated_at
 FROM content, typed
 WHERE folder_id IS NOT DISTINCT FROM :folder_id::bigint
   AND (typed.pattern IS NULL

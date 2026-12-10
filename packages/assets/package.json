@@ -4,6 +4,11 @@
   "type": "module",
   "exports": {
     "./package.json": "./package.json",
+    "./manifest.json": "./.output/manifest.json",
     "./*": "./src/*"
+  },
+  "scripts": {
+    "build": "node scripts/manifest.mjs",
+    "prepare": "node scripts/manifest.mjs"
   }
 }

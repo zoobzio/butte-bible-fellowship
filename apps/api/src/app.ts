@@ -5,6 +5,7 @@ import type { Caller } from "open-apiary";
 import bundle from "@bbf/operations";
 import {
   ConnectionContract,
+  FilesContract,
   PicturesContract,
 } from "@bbf/operations/contracts";
 import document from "@bbf/operations/openapi.json" with { type: "json" };
@@ -12,6 +13,7 @@ import { createApiaryRouter, toH3Route } from "@open-apiary/h3";
 import { createApp, createError, createRouter, defineEventHandler } from "h3";
 import { makeApiary } from "open-apiary";
 
+import { FILES_ROUTE, type makeLocalFiles } from "./files";
 import { PICTURES_ROUTE, type makeLocalPictures } from "./pictures";
 import { UPLOAD, refuseOversize } from "./uploads";
 
@@ -37,6 +39,12 @@ export interface AppOptions {
    * for a server with no Blob store to write to.
    */
   pictures?: ReturnType<typeof makeLocalPictures>;
+
+  /**
+   * The content's files kept on this machine, in place of the store of
+   * the API, as the pictures are.
+   */
+  files?: ReturnType<typeof makeLocalFiles>;
 }
 
 /**
@@ -44,7 +52,7 @@ export interface AppOptions {
  * `@bbf/operations`, with the one contract the package leaves open filled:
  * the database, which the server connects to.
  */
-export const makeEngine = ({ connection, pictures }: AppOptions) => {
+export const makeEngine = ({ connection, pictures, files }: AppOptions) => {
   const apiary = makeApiary(bundle, { document }).register(
     ConnectionContract,
     class {
@@ -54,6 +62,9 @@ export const makeEngine = ({ connection, pictures }: AppOptions) => {
   );
   if (pictures !== undefined) {
     apiary.register(PicturesContract, pictures.LocalPictures);
+  }
+  if (files !== undefined) {
+    apiary.register(FilesContract, files.LocalFiles);
   }
   return apiary;
 };
@@ -65,7 +76,7 @@ export const makeEngine = ({ connection, pictures }: AppOptions) => {
  * contract of the API has no class; with the document, it also serves
  * `/api/openapi.json` and `/api/docs`. What the server adds is ahead of
  * it: the sign-in, the limit of the size of an upload, and the pictures
- * kept on this machine.
+ * and the content's files kept on this machine.
  */
 export const makeApp = (
   options: AppOptions,
@@ -79,6 +90,9 @@ export const makeApp = (
   }
   if (options.pictures !== undefined) {
     router.get(`${PICTURES_ROUTE}/:name`, options.pictures.handler);
+  }
+  if (options.files !== undefined) {
+    router.get(`${FILES_ROUTE}/:key/:name`, options.files.handler);
   }
   for (const entry of apiary.endpoints) {
     if (entry.tags.includes(UPLOAD)) {

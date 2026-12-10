@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { hast } from "./hast";
-import { slug } from "./slug";
+import { STEP_ERROR, isStep } from "./path";
 
 /**
  * The media type of an article: the site's own, for the tree the admin's
@@ -20,6 +20,33 @@ export const mime = z
     examples: [ARTICLE_MIME, "image/png", "application/pdf"],
   });
 
+/**
+ * The media type a file is kept as when whoever uploads it names none: one
+ * of no kind in particular, which is only ever downloaded.
+ */
+export const FILE_MIME = "application/octet-stream";
+
+/** The longest a file's name may be, as a file system would have it. */
+export const FILE_NAME_LENGTH = 255;
+
+export const fileName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(FILE_NAME_LENGTH)
+  .refine((name) => isStep(name), { error: STEP_ERROR })
+  .meta({
+    description:
+      "What a file is called, its extension with it, and what names it in its path: its own among the folders and documents beside it, without a slash, a backslash, a question mark, a hash or a percent sign, and neither . nor ..",
+    examples: ["Bulletin 2026-12-06.pdf"],
+  });
+
+/** What marks a document or a folder as built in, on its record. */
+export const locked = z.literal(true).optional().meta({
+  description:
+    "Set, it is built in: one of the site's own assets that nothing was uploaded over, or a folder of them, which the content shows and nothing writes, moves or removes. Left out, it is the admin's to change.",
+});
+
 /** How much a document, or all that is under a folder, holds: its bytes. */
 export const documentSize = z
   .int()
@@ -28,16 +55,13 @@ export const documentSize = z
 
 export const contentRecord = z
   .object({
-    id: z
-      .int()
-      .positive()
-      .meta({
-        description: "What names it to the admin: its row's number.",
-        examples: [1],
-      }),
+    id: z.int().meta({
+      description:
+        "What names it to the admin: its row's number. Below zero, it is built in, and has no row.",
+      examples: [1],
+    }),
     folder: z
       .int()
-      .positive()
       .optional()
       .meta({
         description:
@@ -45,10 +69,14 @@ export const contentRecord = z
         examples: [1],
       }),
     mime,
-    slug: slug.meta({
-      description: "What the page is called in its address: /<slug>.",
-      examples: ["about-us"],
-    }),
+    slug: z
+      .string()
+      .refine((name) => isStep(name), { error: STEP_ERROR })
+      .meta({
+        description:
+          "What names it in its path, its own among what is beside it. An article's is a slug, lowercase words joined by hyphens, which the site serves it at: /<slug>. A file's is its name, its extension with it.",
+        examples: ["about-us", "Bulletin 2026-12-06.pdf"],
+      }),
     title: z.string().meta({
       description: "What the browser's tab and search engines show.",
       examples: ["About Us – Butte Bible Fellowship"],
@@ -66,8 +94,20 @@ export const contentRecord = z
     }),
     size: documentSize.meta({
       description:
-        "How much it holds, in bytes: of an article, what is written on it, none when nothing is.",
+        "How much it holds, in bytes: of an article, what is written on it, none when nothing is; of a file, the file.",
     }),
+    url: z
+      .union([z.url(), z.string().regex(/^\/[^/]/)])
+      .optional()
+      .meta({
+        description:
+          "Where a file is read: in the store it is kept in, or, for one that is built in, its path on the site itself, from the root. Left out, the document is an article, and what is written on it is its body.",
+        examples: [
+          "https://example.public.blob.vercel-storage.com/content/Bulletin-x7Yq.pdf",
+          "/images/church.jpg",
+        ],
+      }),
+    locked,
     createdAt: z.iso.datetime().meta({
       description: "When its row was written.",
       examples: ["2026-10-17T18:00:00.000Z"],
@@ -80,11 +120,11 @@ export const contentRecord = z
   .meta({
     id: "ContentRecord",
     description:
-      "A page written in the admin, as the admin reads it: every column of its row. Its title and description are what a page's front matter carried.",
+      "A document of the content, as the admin reads it: every column of its row. It is an article written in the admin, whose title and description are what a page's front matter carried, or a file uploaded to it, of whatever media type it has, or one of the site's own assets, which is built in.",
   });
 
 export const contentRecords = z.array(contentRecord).meta({
   id: "ContentRecords",
   description:
-    "The pages filed in one folder, or at the top, as the admin lists them: by title.",
+    "The documents filed in one folder, or at the top, as the admin lists them: by title.",
 });

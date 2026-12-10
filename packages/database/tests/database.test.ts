@@ -12,6 +12,9 @@ import { seeds } from "../.output/seeds.mjs";
 
 let db: Awaited<ReturnType<typeof makeTestBezoar<typeof contract>>>;
 
+/** The media type of an article, which a document is unless it is a file. */
+const ARTICLE = "application/vnd.bbf.article+json";
+
 const refusal = (call: Promise<unknown>): Promise<string> =>
   call.then(
     () => "accepted",
@@ -38,7 +41,7 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 describe("the build", () => {
-  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, and the home page's move into the pages", () => {
+  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, and the content's files", () => {
     expect(
       migrations.map((migration) => [
         "source" in migration ? migration.source : undefined,
@@ -57,6 +60,7 @@ describe("the build", () => {
       [undefined, "appearance"],
       [undefined, "changes"],
       [undefined, "home_blocks"],
+      [undefined, "files"],
     ]);
   });
 
@@ -122,14 +126,14 @@ describe("the build", () => {
       "web.sermons.list",
       "web.staff.list",
     ]);
-    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(47);
+    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(48);
     expect(
       names
         .filter((name) => !/^(admin|web)\./.test(name))
         .map((name) => name.split(".")[0])
         .filter((group, at, groups) => groups.indexOf(group) === at),
     ).toEqual(["identities", "pages", "users", "views"]);
-    expect(names).toHaveLength(96);
+    expect(names).toHaveLength(97);
   });
 });
 
@@ -928,7 +932,12 @@ describe("admin.content", () => {
   it("is a document of whatever media type it is given, written as one is served", async () => {
     const made = await db.build
       .insertInto("content")
-      .values({ slug: "bulletin", title: "Bulletin", mime: "application/pdf" })
+      .values({
+        slug: "bulletin",
+        title: "Bulletin",
+        mime: "application/pdf",
+        url: "https://files.test/bulletin.pdf",
+      })
       .returning(["id", "mime"])
       .executeTakeFirstOrThrow();
     expect(made.mime).toBe("application/pdf");
@@ -941,7 +950,12 @@ describe("admin.content", () => {
       await expect(
         db.build
           .insertInto("content")
-          .values({ slug: "refused", title: "Refused", mime })
+          .values({
+            slug: "refused",
+            title: "Refused",
+            mime,
+            url: "https://files.test/refused",
+          })
           .execute(),
         mime,
       ).rejects.toThrow(/content_mime_check/);
@@ -953,7 +967,152 @@ describe("admin.content", () => {
       await refusal(
         db.admin.content.create({ slug: "welcome", title: "Another welcome" }),
       ),
-    ).toMatch(/content_slug_key/);
+    ).toMatch(/content_article_slug/);
+  });
+
+  describe("a file", () => {
+    const PDF = "application/pdf";
+    const bulletin = {
+      slug: "Bulletin 2026-12-06.pdf",
+      title: "Bulletin 2026-12-06",
+      mime: PDF,
+      size: 2048,
+      url: "https://files.test/content/Bulletin-x7Yq.pdf",
+    };
+
+    it("is kept as a document of its own media type, with its size and where it is read, and nothing written on it", async () => {
+      const made = await db.admin.content.store.first(bulletin);
+      expect(made).toMatchObject({ slug: bulletin.slug });
+      expect(
+        await db.admin.content.fetch.first({ id: made!.id }),
+      ).toMatchObject({
+        folder_id: null,
+        mime: PDF,
+        slug: bulletin.slug,
+        title: bulletin.title,
+        description: null,
+        body: null,
+        size: 2048,
+        url: bulletin.url,
+      });
+      // The admin lists it among the documents, and finds it by its type.
+      expect(await slugs({ mime_is: PDF })).toEqual([bulletin.slug]);
+      expect(await slugs({ q: "bulletin" })).toEqual([bulletin.slug]);
+      await db.admin.content.delete({ id: made!.id });
+    });
+
+    it("is no page of the site: the web reads the articles alone", async () => {
+      const made = await db.admin.content.store.first({
+        ...bulletin,
+        slug: "bulletin",
+      });
+      expect(await db.web.content.fetch.first({ slug: "bulletin" })).toBeNull();
+      expect((await db.web.content.list()).map((row) => row.slug)).toEqual(
+        WRITTEN,
+      );
+      await db.admin.content.delete({ id: made!.id });
+    });
+
+    it("is a file or an article, never both and never neither", async () => {
+      // An article has no file.
+      await expect(
+        db.build
+          .insertInto("content")
+          .values({ slug: "kept", title: "Kept", url: bulletin.url })
+          .execute(),
+      ).rejects.toThrow(/content_kept/);
+      // A file has one, and nothing is written on it.
+      await expect(
+        db.build
+          .insertInto("content")
+          .values({ slug: "kept", title: "Kept", mime: PDF })
+          .execute(),
+      ).rejects.toThrow(/content_kept/);
+      const made = await db.admin.content.store.first(bulletin);
+      expect(
+        await constraint(
+          db.admin.content.body({ id: made!.id, body: article }),
+        ),
+      ).toBe("content_kept");
+      await db.admin.content.delete({ id: made!.id });
+    });
+
+    it("has its name to itself among what is beside it alone, where an article's slug is its own among all the articles", async () => {
+      const folder = await db.admin.folders.create.first({ name: "2026" });
+      const top = await db.admin.content.store.first(bulletin);
+      // The same name again, in another folder: another file.
+      const filed = await db.admin.content.store.first({
+        ...bulletin,
+        folder_id: folder!.id,
+      });
+      expect(filed).not.toBeNull();
+      // Beside the first, it is refused.
+      expect(await constraint(db.admin.content.store(bulletin))).toBe(
+        "content_folder_slug",
+      );
+      // A file may go by an article's slug, where it is not beside it: the
+      // site reads the article at that slug, and never the file.
+      const named = await db.admin.content.store.first({
+        ...bulletin,
+        slug: "welcome",
+        folder_id: folder!.id,
+      });
+      expect(named).not.toBeNull();
+      expect(
+        await constraint(
+          db.admin.content.store({ ...bulletin, slug: "welcome" }),
+        ),
+      ).toBe("content_folder_slug");
+      // An article's slug is still taken wherever the article is filed.
+      expect(
+        await constraint(
+          db.admin.content.create({
+            slug: "welcome",
+            title: "Welcome again",
+            folder_id: folder!.id,
+          }),
+        ),
+      ).toBe("content_article_slug");
+
+      for (const made of [top, filed, named]) {
+        await db.admin.content.delete({ id: made!.id });
+      }
+      await db.admin.folders.delete({ id: folder!.id });
+    });
+
+    it("is named by one step of a path, as a folder is", async () => {
+      for (const slug of [
+        "",
+        "a/b",
+        "a\\b",
+        "what?",
+        "#1",
+        "100%",
+        ".",
+        "..",
+      ]) {
+        expect(
+          await constraint(db.admin.content.store({ ...bulletin, slug })),
+          slug,
+        ).toBe("content_slug_step");
+      }
+    });
+
+    it("counts toward the folders above it by its size", async () => {
+      const folder = await db.admin.folders.create.first({ name: "Bulletins" });
+      const made = await db.admin.content.store.first({
+        ...bulletin,
+        folder_id: folder!.id,
+      });
+      expect(
+        await db.admin.folders.fetch.first({ id: folder!.id }),
+      ).toMatchObject({ size: 2048, count: 1 });
+      await db.admin.content.delete({ id: made!.id });
+      expect(
+        await db.admin.folders.fetch.first({ id: folder!.id }),
+      ).toMatchObject({ size: 0, count: 0 });
+      await db.admin.folders.delete({ id: folder!.id });
+    });
   });
 
   it("lists the pages filed in one folder, or at the top, sorted", async () => {
@@ -1790,9 +1949,9 @@ describe("the content's paths", () => {
         folder_id: folder!.id,
         slug: "getting-started",
       }),
-    ).toEqual({ id: filed!.id });
+    ).toEqual({ id: filed!.id, mime: ARTICLE });
     expect(await db.admin.content.locate.first({ slug: "at-the-top" })).toEqual(
-      { id: top!.id },
+      { id: top!.id, mime: ARTICLE },
     );
     // A document is found where it is filed, and nowhere else.
     expect(

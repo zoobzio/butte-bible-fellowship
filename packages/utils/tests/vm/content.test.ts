@@ -3,7 +3,7 @@ import type { ContentRecord } from "@bbf/schema/types";
 import { contentBody, contentForm } from "@bbf/schema";
 import { describe, expect, it } from "vitest";
 
-import { toContentBody, toContentForm } from "../../src/vm/content";
+import { toContentBody, toContentForm, toFileBody } from "../../src/vm/content";
 
 const STAMPS = {
   id: 7,
@@ -64,5 +64,17 @@ describe("toContentBody", () => {
         description: "   ",
       }),
     ).toEqual({ slug: "about-us", title: "About Us", description: undefined });
+  });
+});
+
+describe("toFileBody", () => {
+  it("is a file's form as a body writes it: its name trimmed, and no title", () => {
+    expect(
+      toFileBody({ slug: " Bulletin.pdf ", description: " Sunday’s. " }),
+    ).toEqual({ slug: "Bulletin.pdf", description: "Sunday’s." });
+    expect(toFileBody({ slug: "b.pdf", description: "  " })).toEqual({
+      slug: "b.pdf",
+      description: undefined,
+    });
   });
 });

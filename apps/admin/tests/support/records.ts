@@ -84,6 +84,43 @@ export const ABOUT: ContentRecord = {
   updatedAt: "2026-10-17T18:00:00.000Z",
 };
 
+/** A file of the content: a PDF, as it was uploaded. */
+export const BULLETIN: ContentRecord = {
+  id: 7,
+  mime: "application/pdf",
+  slug: "Bulletin 2026-12-06.pdf",
+  title: "Bulletin 2026-12-06.pdf",
+  size: 1536,
+  url: "https://files.test/content/Bulletin-x7Yq.pdf",
+  createdAt: "2026-12-06T18:00:00.000Z",
+  updatedAt: "2026-12-06T18:00:00.000Z",
+};
+
+/** A file the browser can show as a picture. */
+export const LOGO: ContentRecord = {
+  id: 8,
+  mime: "image/png",
+  slug: "logo.png",
+  title: "logo.png",
+  description: "The church's mark.",
+  size: 4096,
+  url: "https://files.test/content/logo-k2Lm.png",
+  createdAt: "2026-12-06T18:00:00.000Z",
+  updatedAt: "2026-12-06T18:00:00.000Z",
+};
+
+/** A file the browser has no way to show. */
+export const ARCHIVE: ContentRecord = {
+  id: 9,
+  mime: "application/zip",
+  slug: "photos.zip",
+  title: "photos.zip",
+  size: 3 * 1024 * 1024,
+  url: "https://files.test/content/photos-p9Qr.zip",
+  createdAt: "2026-12-06T18:00:00.000Z",
+  updatedAt: "2026-12-06T18:00:00.000Z",
+};
+
 /** A folder at the top of the content, which holds the one inside it. */
 export const NOTES: FolderRecord = {
   id: 2,
@@ -92,6 +129,44 @@ export const NOTES: FolderRecord = {
   size: 4096,
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-18T09:30:00.000Z",
+};
+
+/** A folder of the site's own assets, at the top, which is built in. */
+export const ASSETS: FolderRecord = {
+  id: -1,
+  name: "images",
+  count: 1,
+  locked: true,
+  size: 3000,
+  createdAt: "2026-12-01T18:00:00.000Z",
+  updatedAt: "2026-12-01T18:00:00.000Z",
+};
+
+/** One of the site's own assets: a picture, read at its path on the site. */
+export const CHURCH: ContentRecord = {
+  id: -1,
+  folder: -1,
+  mime: "image/jpeg",
+  slug: "church.jpg",
+  title: "church.jpg",
+  size: 3000,
+  url: "/images/church.jpg",
+  locked: true,
+  createdAt: "2026-12-01T18:00:00.000Z",
+  updatedAt: "2026-12-01T18:00:00.000Z",
+};
+
+/** One of the site's own assets that stands at the top, in no folder. */
+export const FAVICON: ContentRecord = {
+  id: -2,
+  mime: "image/x-icon",
+  slug: "favicon.ico",
+  title: "favicon.ico",
+  size: 50,
+  url: "/favicon.ico",
+  locked: true,
+  createdAt: "2026-12-01T18:00:00.000Z",
+  updatedAt: "2026-12-01T18:00:00.000Z",
 };
 
 /** A folder inside it, which holds nothing. */

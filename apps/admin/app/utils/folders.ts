@@ -48,8 +48,9 @@ export const parentOf = (path: readonly string[]): string[] =>
  * A folder as the browser lists it, in the folder at `path`: named by its
  * name, which is its step of the path, with how many folders and documents
  * it holds itself, and under the documents' columns what all that is under
- * it comes to: how much it holds, and when the last of it was changed. Its
- * link is its own page, where it is browsed.
+ * it comes to: how much it holds, and when the last of it was changed. One
+ * that is built in carries its mark there too, under no column, for the
+ * page to know it by. Its link is its own page, where it is browsed.
  */
 export const toBrowserFolder = (
   record: FolderRecord,
@@ -58,7 +59,11 @@ export const toBrowserFolder = (
   key: record.name,
   label: record.name,
   count: record.count,
-  values: { size: record.size, updatedAt: record.updatedAt },
+  values: {
+    size: record.size,
+    updatedAt: record.updatedAt,
+    ...(record.locked ? { locked: true as const } : {}),
+  },
   link: { to: browse([...path, record.name]) },
 });
 

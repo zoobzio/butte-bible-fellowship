@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ARTICLE_MIME, fileName } from "../models/content";
 import { hast } from "../models/hast";
 import { contentLocation } from "../models/path";
 import { slug } from "../models/slug";
@@ -67,6 +68,41 @@ export const contentBody = z
       "A page's metadata as it is written, what its front matter carried: what creating one takes, and what updating one replaces. What is written on the page is written on its own.",
   });
 
+export const fileBody = z
+  .object({
+    slug: fileName,
+    description: contentBody.shape.description.meta({
+      description: "What the file is, in a line, for whoever browses to it.",
+      examples: ["The bulletin handed out on December 6."],
+    }),
+  })
+  .meta({
+    id: "FileBody",
+    description:
+      "A file's metadata as it is written: its name, which is all it is called by, and its description. It has no title of its own: its name is its title. The file itself is as it was uploaded.",
+  });
+
+/**
+ * The most a file of the content may hold: 4 MB. A file is uploaded
+ * through the API, and a request to the function that hosts it carries no
+ * more than a little over this.
+ */
+export const CONTENT_FILE_SIZE = 4 * 1024 * 1024;
+
+/** What is said of a file the content cannot keep. */
+const CONTENT_FILE_ERROR =
+  "That file can’t be uploaded. Choose a file of 4 MB or less.";
+
+export const contentFile = z
+  .file()
+  .min(1, { error: "That file is empty." })
+  .max(CONTENT_FILE_SIZE, { error: CONTENT_FILE_ERROR })
+  .refine((file) => file.type !== ARTICLE_MIME, { error: CONTENT_FILE_ERROR })
+  .meta({
+    description:
+      "A file to keep in the content, of any media type but an article's own: 4 MB at most, and not empty. It is kept under its own name, as its media type says it is.",
+  });
+
 export const contentEntry = z
   .discriminatedUnion("kind", [
     contentBody.extend({ kind: z.literal("document") }),
@@ -110,6 +146,16 @@ export const contentForm = z
       "A page's metadata as the admin's form holds it: the body, with the title trimmed.",
   });
 
+export const fileForm = z
+  .object({
+    slug: fileName,
+    description: contentForm.shape.description,
+  })
+  .meta({
+    description:
+      "A file's metadata as the admin's form holds it: its name, and its description.",
+  });
+
 export const contentArticle = z
   .object({
     body: hast.optional().meta({
@@ -128,5 +174,5 @@ export const contentPatch = z
   .meta({
     id: "ContentPatch",
     description:
-      "One part of what a path names, written on its own: where it is, a document's or a folder's, or what is written on a document.",
+      "One part of what a path names, written on its own: where it is, a document's or a folder's, or what is written on an article.",
   });

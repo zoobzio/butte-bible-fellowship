@@ -43,6 +43,7 @@ const STAMPS = {
   folder_id: null,
   mime: "application/vnd.bbf.article+json",
   size: 512,
+  url: null,
   created_at: new Date("2026-10-17T18:00:00.000Z"),
   updated_at: new Date("2026-10-18T09:30:00.000Z"),
 };
@@ -76,6 +77,22 @@ describe("toContentRecord", () => {
     expect(record.description).toBeUndefined();
     expect(record.body).toBeUndefined();
     expect(contentRecord.safeParse(record).success).toBe(true);
+  });
+
+  it("carries where a file is read, with its own media type", () => {
+    const record = toContentRecord({
+      ...BARE,
+      ...STAMPS,
+      slug: "Bulletin.pdf",
+      mime: "application/pdf",
+      url: "https://files.test/content/Bulletin-x7Yq.pdf",
+    });
+    expect(record).toMatchObject({
+      slug: "Bulletin.pdf",
+      mime: "application/pdf",
+      url: "https://files.test/content/Bulletin-x7Yq.pdf",
+    });
+    expect(contentRecord.parse(record)).toEqual(record);
   });
 
   it("refuses a body the schema would not accept", () => {

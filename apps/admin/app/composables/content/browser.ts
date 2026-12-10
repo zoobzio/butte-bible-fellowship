@@ -1,7 +1,11 @@
 import type { ContentRecord, ContentResource } from "@bbf/schema/types";
 
 import type { Api, QueryOf } from "~/types/api";
-import type { BrowserFetch, BrowserRefresh } from "~/types/content";
+import type {
+  BrowserFetch,
+  BrowserFolder,
+  BrowserRefresh,
+} from "~/types/content";
 
 import { contentResource } from "@bbf/schema";
 import {
@@ -81,11 +85,21 @@ export const useFolderRefresh =
  * names the columns, the actions and the root from the prose as the
  * browser is built in setup, in the visitor's locale.
  *
+ * What is built in, each of the site's own assets nothing was uploaded
+ * over and the folders they are in, each marked on its record, is read and
+ * never written: a move, a rename or a removal asked of it leaves no
+ * request, and it is left out of the ones selected to remove. The page
+ * hides the ways to ask, and the API refuses all the same.
+ *
  * The browser syncs: each poll asks for the open folder with the mark it
  * was last read at, and the API answers only where the content has changed
  * since, with the folder as it now stands, which lands without the browser
  * loading.
  */
+/** Whether a folder the browser lists is built in: its record's own mark. */
+const builtIn = (folder: BrowserFolder<ContentRecord>): boolean =>
+  folder.values?.locked === true;
+
 export const useContentBrowser = createBrowser<ContentRecord>("content", {
   ...CONTENT_BROWSER,
   fetch: useFolderFetch(),
@@ -100,10 +114,11 @@ export const useContentBrowser = createBrowser<ContentRecord>("content", {
     move: {
       label: "admin.content.move",
       action: (record) => {
+        if (record.locked) return;
         useContentRequests().value.held = {
           kind: "document",
           path: [...useContentBrowser().pathKeys, record.slug],
-          name: record.title,
+          name: record.slug,
         };
       },
     },
@@ -112,12 +127,14 @@ export const useContentBrowser = createBrowser<ContentRecord>("content", {
     rename: {
       label: "admin.content.rename",
       action: (asked) => {
+        if (builtIn(asked)) return;
         useContentRequests().value.renaming = asked;
       },
     },
     move: {
       label: "admin.content.move",
       action: (asked) => {
+        if (builtIn(asked)) return;
         useContentRequests().value.held = {
           kind: "folder",
           path: [...useContentBrowser().pathKeys, asked.key],
@@ -129,6 +146,7 @@ export const useContentBrowser = createBrowser<ContentRecord>("content", {
       label: "admin.editor.delete",
       icon: "remove",
       action: (asked) => {
+        if (builtIn(asked)) return;
         useContentRequests().value.removing = asked;
       },
     },
@@ -137,9 +155,16 @@ export const useContentBrowser = createBrowser<ContentRecord>("content", {
     remove: {
       label: "admin.editor.delete",
       action: (selected, folders) => {
+        const browser = useContentBrowser();
+        const fixed = new Set([
+          ...browser.files
+            .filter((file) => file.locked)
+            .map((file) => file.slug),
+          ...browser.folders.filter(builtIn).map((folder) => folder.key),
+        ]);
         useContentRequests().value.removingSelected = {
-          documents: [...selected],
-          folders: [...folders],
+          documents: [...selected].filter((key) => !fixed.has(key)),
+          folders: [...folders].filter((key) => !fixed.has(key)),
         };
       },
     },

@@ -58,6 +58,7 @@ src/database.ts   the connection: a service for each role, and the startup work
 src/auth.ts       the sign-in of the admin, and the caller of a request
 src/uploads.ts    the limit of the size of an upload, ahead of its route
 src/pictures.ts   the pictures kept on this machine, in development
+src/files.ts      the content's files kept on this machine, in development
 src/app.ts        the engine, the h3 app and its routers
 src/function.ts   the function: the app, started once, behind one handler
 scripts/build.mjs the build of the function, for a deployment
@@ -93,7 +94,11 @@ holds it.
 
 Ahead of the router of open-apiary are the routes the server adds: the
 sign-in, the limit of the size of each endpoint tagged `upload`, and, in development with no Blob
-store, the pictures kept in `.data`, at `/api/avatars`.
+store, the pictures kept in `.data`, at `/api/avatars`, and the content's
+files, at `/api/files`. A file read there is read under the admin's
+origin, so only what cannot carry a script, an image, a recording, a PDF
+or plain text, is shown in place: anything else is handed over as a
+download.
 
 ## Behind the admin
 

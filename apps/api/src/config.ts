@@ -35,8 +35,8 @@ export interface Config {
   sessionSecret: string;
 
   /**
-   * Whether the pictures are kept on this machine and served from here:
-   * so in development with no Blob store to write to.
+   * Whether the pictures and the content's files are kept on this machine
+   * and served from here: so in development with no Blob store to write to.
    */
   localPictures: boolean;
 }

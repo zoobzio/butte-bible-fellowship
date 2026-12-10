@@ -142,4 +142,19 @@ describe("a write", () => {
     expect(sent.type).toBe("image/png");
     expect(sent.size).toBe(3);
   });
+
+  it("uploads a file of the content to the folder its path names", async () => {
+    const { sdk, requests } = make(() => json({ id: 1 }));
+    const file = new File(["%PDF"], "Bulletin.pdf", {
+      type: "application/pdf",
+    });
+    await sdk.content.upload({ query: { path: "Bulletins" }, body: { file } });
+    const [request] = requests;
+    expect(request!.method).toBe("POST");
+    expect(new URL(request!.url).pathname).toMatch(/\/content\/file$/);
+    expect(new URL(request!.url).searchParams.get("path")).toBe("Bulletins");
+    const sent = (await request!.formData()).get("file") as File;
+    expect(sent.name).toBe("Bulletin.pdf");
+    expect(sent.type).toBe("application/pdf");
+  });
 });

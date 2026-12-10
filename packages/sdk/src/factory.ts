@@ -55,6 +55,8 @@ export const createSdk = client({
   content: {
     get: op("get", "/content").with(...read),
     create: op("post", "/content").with(...write),
+    /** Uploads a file to the folder the `path` names. */
+    upload: op("post", "/content/file", FORM).with(...upload),
     update: op("put", "/content").with(...write),
     /** Writes a document, or moves a document or a folder. */
     write: op("patch", "/content").with(...write),

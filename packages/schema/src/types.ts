@@ -13,6 +13,8 @@ import type {
   contentPath,
   contentQuery,
   contentSort,
+  fileBody,
+  fileForm,
 } from "./input/content";
 import type {
   eventArticle,
@@ -227,6 +229,10 @@ export type ContentQuery = z.infer<typeof contentQuery>;
 export type ContentBody = z.infer<typeof contentBody>;
 
 export type ContentForm = z.infer<typeof contentForm>;
+
+export type FileBody = z.infer<typeof fileBody>;
+
+export type FileForm = z.infer<typeof fileForm>;
 
 export type ContentArticle = z.infer<typeof contentArticle>;
 

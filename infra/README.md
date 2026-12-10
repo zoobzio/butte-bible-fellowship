@@ -86,8 +86,11 @@ home page's hero image, to a public Vercel Blob store,
 the record's row; the site shows the picture by that URL. The store is
 connected to the API project alone, which is what gives it
 `BLOB_READ_WRITE_TOKEN`: the site only reads, and the admin uploads through
-the API. A `pnpm dev` with no token keeps the pictures in the API's own
-`.data` instead, and serves them itself.
+the API. The files of the content are kept in the same store, under
+`content/`, each uploaded through the API as the pictures are, and read
+by the URL its document's row holds. A `pnpm dev` with no token keeps the
+pictures and the files in the API's own `.data` instead, and serves them
+itself.
 
 ## Setup
 

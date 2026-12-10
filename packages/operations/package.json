@@ -42,6 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@bbf/assets": "workspace:*",
     "@bbf/database": "workspace:*",
     "@bbf/schema": "workspace:*",
     "@bbf/utils": "workspace:*",

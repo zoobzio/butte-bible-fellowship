@@ -3,12 +3,12 @@ import type { useContentBrowser } from "~/composables/content/browser";
 import type { useContentViews } from "~/composables/content/views";
 
 import { Browser, Dialog, Icon, NuxtLink, Views } from "#components";
-import { computed, ref, useHead, useNuxtApp } from "#imports";
+import { computed, ref, useHead, useNuxtApp, useTemplateRef } from "#imports";
 
-import ContentEditor from "~/components/ContentEditor.vue";
 import FolderEditor from "~/components/FolderEditor.vue";
 import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import { useContentTasks } from "~/composables/content/tasks";
+import { useContentUpload } from "~/composables/content/upload";
 import { browse } from "~/constants/content";
 </script>
 
@@ -58,19 +58,12 @@ const {
 } = useContentTasks(browser);
 
 /*
- * A new document, or a new folder, is written in a dialog over the browser, and
- * made in the folder that is open. Its form is drawn only while it is open,
- * so each opening starts blank; a document saved leads on to its own page, and
- * a folder saved shuts the dialog on the folder listed afresh.
+ * A new folder is named in a dialog over the browser, and made in the
+ * folder that is open. Its form is drawn only while it is open, so each
+ * opening starts blank; a folder saved shuts the dialog on the folder
+ * listed afresh.
  */
-const adding = ref<"document" | "folder" | null>(null);
-
-const posting = computed({
-  get: () => adding.value === "document",
-  set: (open) => {
-    adding.value = open ? "document" : null;
-  },
-});
+const adding = ref<"folder" | null>(null);
 
 /* One dialog holds a folder's form: a new folder's, or one being renamed. */
 const naming = computed({
@@ -86,14 +79,40 @@ const named = async () => {
   adding.value = null;
   await renamed();
 };
+
+/*
+ * Files are how the content is added to, so uploading is the page's first
+ * action: to the folder that is open, as many as are picked at once, of
+ * any kind. One named as an asset of the site's is, in the folder that
+ * asset is in, is shown in its place from then on. The button opens the computer's own file picker,
+ * whose input is out of sight. What is picked is let go of as it is taken,
+ * so the same file picked again is a change again.
+ */
+const picker = useTemplateRef<HTMLInputElement>("picker");
+const { uploading, error: unkept, upload } = useContentUpload(browser);
+
+/* The picker stays shut while an upload is under way. */
+const pick = () => {
+  if (!uploading.value) picker.value?.click();
+};
+
+const picked = async () => {
+  const input = picker.value;
+  if (!input) return;
+  const files = [...(input.files ?? [])];
+  input.value = "";
+  await upload(files);
+};
 </script>
 
 <template>
   <PageHeader
     :title="$t.admin.content.title()"
     :description="$t.admin.content.description()"
-    :action="$t.admin.content.new()"
-    @action="adding = 'document'"
+    :action="
+      uploading ? $t.admin.content.uploading() : $t.admin.content.upload()
+    "
+    @action="pick"
   >
     <template #actions>
       <button
@@ -103,6 +122,15 @@ const named = async () => {
       >
         {{ $t.admin.content.newFolder() }}
       </button>
+      <input
+        ref="picker"
+        type="file"
+        class="content-upload-input"
+        multiple
+        hidden
+        :aria-label="$t.admin.content.upload()"
+        @change="picked"
+      />
     </template>
   </PageHeader>
   <div v-if="held" class="content-move" role="status">
@@ -122,38 +150,36 @@ const named = async () => {
     </button>
   </div>
   <p v-if="error" class="content-error" role="alert">{{ error }}</p>
+  <p v-if="unkept" class="content-error" role="alert">{{ unkept }}</p>
   <Views :service="views" />
-  <Browser :service="browser" :pt="pt">
-    <template #folder="{ folder }">
-      <NuxtLink
-        :to="browse([...here, folder.key])"
-        class="f-button f-data-browser-folder-btn"
-      >
-        <Icon name="folder" aria-hidden="true" />
-        <span class="f-span">{{ folder.label }}</span>
-      </NuxtLink>
-    </template>
-    <template #cell:title="{ row }">
-      <NuxtLink :to="browse([...here, row.slug])" class="f-anchor">
-        {{ row.title }}
-      </NuxtLink>
-    </template>
-  </Browser>
-  <Dialog
-    v-model:open="posting"
-    :title="$t.admin.content.new()"
-    :description="$t.admin.content.newDescription()"
-  >
-    <button
-      type="button"
-      class="content-new-close"
-      :aria-label="$t.admin.editor.cancel()"
-      @click="posting = false"
-    >
-      <Icon name="x" aria-hidden="true" />
-    </button>
-    <ContentEditor :record="null" :folder="here" />
-  </Dialog>
+  <!--
+    The site's own assets stand among the content, a file uploaded over
+    one in its place. A row of one nothing stands over, or of a folder of
+    them, is marked as built in, and shows no way to change it.
+  -->
+  <div class="content-browser">
+    <Browser :service="browser" :pt="pt">
+      <template #folder="{ folder }">
+        <NuxtLink
+          :to="browse([...here, folder.key])"
+          class="f-button f-data-browser-folder-btn"
+          :data-built-in="folder.values?.locked || undefined"
+        >
+          <Icon name="folder" aria-hidden="true" />
+          <span class="f-span">{{ folder.label }}</span>
+        </NuxtLink>
+      </template>
+      <template #cell:slug="{ row }">
+        <NuxtLink
+          :to="browse([...here, row.slug])"
+          class="f-anchor"
+          :data-built-in="row.locked || undefined"
+        >
+          {{ row.slug }}
+        </NuxtLink>
+      </template>
+    </Browser>
+  </div>
   <Dialog
     v-model:open="naming"
     :title="

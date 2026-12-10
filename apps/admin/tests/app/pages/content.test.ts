@@ -12,6 +12,7 @@ import { navigateTo, setRoutePath, useRouter } from "#imports";
 import ContentBody from "~/components/ContentBody.vue";
 import ContentDocument from "~/components/ContentDocument.vue";
 import ContentEditor from "~/components/ContentEditor.vue";
+import ContentFile from "~/components/ContentFile.vue";
 import ContentFolder from "~/components/ContentFolder.vue";
 import ContentMenu from "~/components/ContentMenu.vue";
 import FolderEditor from "~/components/FolderEditor.vue";
@@ -19,14 +20,32 @@ import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import Page from "~/pages/content/[...path].vue";
 import { browse } from "~/constants/content";
-import { HOME, ABOUT, NOTES, ROMANS } from "#test/support/records";
+import {
+  HOME,
+  ABOUT,
+  ARCHIVE,
+  ASSETS,
+  BULLETIN,
+  CHURCH,
+  FAVICON,
+  LOGO,
+  NOTES,
+  ROMANS,
+} from "#test/support/records";
 import { head } from "#test/support/head";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
 
 type Request = { method?: string; query?: Record<string, unknown> };
 
-/** What one folder holds: the folders inside it, and the documents filed in it. */
-type Held = { folders?: FolderRecord[]; documents?: ContentRecord[] };
+/**
+ * What one folder holds: the folders inside it, and the documents filed in
+ * it, and, where the API answers with one, the folder's own record.
+ */
+type Held = {
+  folder?: FolderRecord;
+  folders?: FolderRecord[];
+  documents?: ContentRecord[];
+};
 
 /** The folders under the top, each by its path as an address spells it. */
 type Inside = Record<string, Held>;
@@ -54,6 +73,7 @@ const NOTES_PATH = "Sermon%20notes";
 /** A folder as the API answers with it: what it holds. */
 const folder = (held: Held) => ({
   kind: "folder" as const,
+  ...(held.folder === undefined ? {} : { folder: held.folder }),
   folders: held.folders ?? [],
   files: held.documents ?? [],
 });
@@ -138,7 +158,6 @@ const go = async (from: Mounted, ...path: string[]) => {
 
 /** The titles of the page's own dialogs: the views have theirs too. */
 const DIALOGS = {
-  document: "New document",
   folder: "New folder",
 };
 
@@ -186,7 +205,7 @@ const browserOf = (wrapper: Mounted) =>
   wrapper.findComponent(Browser).props("service");
 
 describe("content page", () => {
-  it("heads the content browser with the ways to a new document and a new folder, the top asked for in one request", async () => {
+  it("heads the content browser with the ways to upload files and to a new folder, the top asked for in one request", async () => {
     const { wrapper, fetch } = await mountContent({
       folders: [NOTES],
       documents: [HOME, ABOUT],
@@ -194,8 +213,8 @@ describe("content page", () => {
     expect(wrapper.findComponent(ContentFolder).exists()).toBe(true);
     expect(wrapper.findComponent(PageHeader).props()).toEqual({
       title: "Content",
-      description: "Documents, organized in folders.",
-      action: "New document",
+      description: "Documents and files, organized in folders.",
+      action: "Upload files",
     });
     expect(wrapper.find("button.content-new-folder").text()).toBe("New folder");
     const browser = wrapper.findComponent(Browser);
@@ -220,7 +239,7 @@ describe("content page", () => {
     expect(head()).toEqual({ title: "Content" });
   });
 
-  it("lists the folders first, each with what it holds, then the documents, each title the way to its page", async () => {
+  it("lists the folders first, each with what it holds, then the documents, each name the way to its page", async () => {
     const { wrapper } = await mountContent({
       folders: [NOTES],
       documents: [HOME, ABOUT],
@@ -233,10 +252,7 @@ describe("content page", () => {
       "/content/index",
       "/content/about-us",
     ]);
-    expect(links.map((link) => link.text())).toEqual([
-      "Butte Bible Fellowship",
-      "About Us",
-    ]);
+    expect(links.map((link) => link.text())).toEqual(["index", "about-us"]);
     expect(
       wrapper
         .findAll(
@@ -244,7 +260,6 @@ describe("content page", () => {
         )
         .map((cell) => cell.text()),
     ).toEqual([
-      "Butte Bible Fellowship",
       "index",
       "application/vnd.bbf.article+json",
       "2 kB",
@@ -259,11 +274,9 @@ describe("content page", () => {
         `${FOLDER} .f-td:not(.f-data-browser-select, .f-data-browser-actions)`,
       )
       .map((cell) => cell.text());
-    // Its name, nothing under the slug or the type, then
-    // its size and the day.
+    // Its name, nothing under the type, then its size and the day.
     expect(cells).toEqual([
       "Sermon notes",
-      "",
       "",
       "4 kB",
       expect.stringContaining("Oct 18, 2026"),
@@ -314,7 +327,7 @@ describe("content page", () => {
     ]);
     expect(
       wrapper.findAll(`${POST} a.f-anchor`).map((link) => link.text()),
-    ).toEqual(["About Us"]);
+    ).toEqual(["about-us"]);
     expect(navigateTo).not.toHaveBeenCalled();
   });
 
@@ -374,7 +387,7 @@ describe("content page", () => {
     });
     expect(
       wrapper.findAll(`${POST} a.f-anchor`).map((link) => link.text()),
-    ).toEqual(["Butte Bible Fellowship"]);
+    ).toEqual(["index"]);
     expect(navigateTo).not.toHaveBeenCalled();
   });
 
@@ -427,7 +440,7 @@ describe("content page", () => {
     );
   });
 
-  it("offers a search of the open folder: its text, and the title, the slug, the media type and the day last changed, each by the operators the API answers", async () => {
+  it("offers a search of the open folder: its text, and the name, the media type and the day last changed, each by the operators the API answers", async () => {
     const { wrapper } = await mountContent({ documents: [HOME] });
     expect(
       wrapper.find(".f-data-browser-search .f-autocomplete-input").exists(),
@@ -437,13 +450,8 @@ describe("content page", () => {
       text: { label: "Search", open: '"', close: '"' },
     });
     // The size is sorted by, and filtered by nothing.
-    expect(Object.keys(query.fields)).toEqual([
-      "title",
-      "slug",
-      "mime",
-      "updatedAt",
-    ]);
-    for (const key of ["title", "slug", "mime"]) {
+    expect(Object.keys(query.fields)).toEqual(["slug", "mime", "updatedAt"]);
+    for (const key of ["slug", "mime"]) {
       expect(query.fields[key].operators, key).toEqual([
         "contains",
         "not contains",
@@ -484,7 +492,7 @@ describe("content page", () => {
     expect(fetch.mock.calls).toEqual([
       ["/api/content", { query: { path: NOTES_PATH, q: "fellowship" } }],
     ]);
-    query.setDraft("Title: butte");
+    query.setDraft("Name: butte");
     query.submit();
     query.add({
       kind: "filter",
@@ -497,7 +505,7 @@ describe("content page", () => {
       query: {
         path: NOTES_PATH,
         q: "fellowship",
-        titleContains: "butte",
+        slugContains: "butte",
         updatedAtOnOrAfter: "2026-10-01",
       },
     });
@@ -570,12 +578,12 @@ describe("content page", () => {
     const browser = browserOf(wrapper);
     expect(
       browser.sortableColumns.map((column: { key: string }) => column.key),
-    ).toEqual(["title", "slug", "mime", "size", "updatedAt"]);
+    ).toEqual(["slug", "mime", "size", "updatedAt"]);
     const trigger = wrapper.find(".f-data-browser-toolbar button");
     await trigger.trigger("pointerdown", { button: 0, ctrlKey: false });
     await trigger.trigger("click");
     await flushPromises();
-    await pick("Slug");
+    await pick("Name");
     expect(fetch).toHaveBeenLastCalledWith("/api/content", {
       query: { sort: "slug", direction: "asc" },
     });
@@ -788,114 +796,6 @@ describe("content views", () => {
     expect(ids(views)).toEqual(["all"]);
     expect(views.stale).toMatchObject([{ id: IMAGES.id, name: "Images" }]);
     expect(views.drifted).toBe(false);
-  });
-});
-
-describe("new document dialog", () => {
-  const open = async (top: Held = { documents: [HOME] }) => {
-    const mounted = await mountContent(top, { "Sermon notes": {} }, ABOUT);
-    await mounted.wrapper.find("button.page-header-action").trigger("click");
-    await flushPromises();
-    return mounted;
-  };
-
-  it("stays shut until a new document is asked for", async () => {
-    const { wrapper } = await mountContent({ documents: [HOME] });
-    expect(dialogOf(wrapper, DIALOGS.document).props("open")).toBe(false);
-    expect(dialogOf(wrapper, DIALOGS.folder).props("open")).toBe(false);
-    expect(wrapper.findComponent(ContentEditor).exists()).toBe(false);
-    expect(wrapper.findComponent(FolderEditor).exists()).toBe(false);
-    expect(document.body.querySelector(".f-dialog-content")).toBeNull();
-  });
-
-  it("opens the editor on no record, over the browser, named and described", async () => {
-    const { wrapper } = await open();
-    const dialog = dialogOf(wrapper, DIALOGS.document);
-    expect(dialog.props()).toMatchObject({
-      open: true,
-      title: "New document",
-      description:
-        "Created in the current folder. You can add content after saving.",
-    });
-    const content = document.body.querySelector(".f-dialog-content")!;
-    expect(content.getAttribute("role")).toBe("dialog");
-    expect(content.querySelector(".f-dialog-title")?.textContent?.trim()).toBe(
-      "New document",
-    );
-    expect(dialog.findComponent(ContentEditor).props("record")).toBeNull();
-    expect(wrapper.findComponent(Browser).exists()).toBe(true);
-    expect(head()).toEqual({ title: "Content" });
-  });
-
-  it("shuts from its corner, and opens blank the next time", async () => {
-    const { wrapper } = await open();
-    const editor = wrapper.findComponent(ContentEditor);
-    await editor.find("#content-title").setValue("Membership");
-    // The dialog is drawn on the body, outside the page's own element.
-    const close = document.body.querySelector<HTMLButtonElement>(
-      ".f-dialog-content .content-new-close",
-    )!;
-    expect(close.getAttribute("aria-label")).toBe("Cancel");
-    close.click();
-    await flushPromises();
-    expect(dialogOf(wrapper, DIALOGS.document).props("open")).toBe(false);
-    expect(wrapper.findComponent(ContentEditor).exists()).toBe(false);
-    await wrapper.find("button.page-header-action").trigger("click");
-    await flushPromises();
-    const title = wrapper.findComponent(ContentEditor).find("#content-title");
-    expect((title.element as HTMLInputElement).value).toBe("");
-  });
-
-  it("writes the document at the top and leads on to its own page", async () => {
-    const { wrapper, fetch } = await open();
-    const editor = wrapper.findComponent(ContentEditor);
-    expect(editor.props("folder")).toEqual([]);
-    await editor.find("#content-title").setValue("About Us");
-    await editor.find("#content-slug").setValue("about-us");
-    await editor.find("form").trigger("submit");
-    await vi.waitFor(() =>
-      expect(useRouter().push).toHaveBeenCalledWith("/content/about-us"),
-    );
-    expect(writes(fetch)).toEqual([
-      [
-        "/api/content",
-        {
-          query: {},
-          method: "POST",
-          body: { kind: "document", slug: "about-us", title: "About Us" },
-        },
-      ],
-    ]);
-  });
-
-  it("files the document in the folder that is open, at the folder's path", async () => {
-    at("Sermon notes");
-    const { wrapper, fetch } = await mountContent(
-      { folders: [NOTES] },
-      { "Sermon notes": {} },
-      ABOUT,
-    );
-    await wrapper.find("button.page-header-action").trigger("click");
-    await flushPromises();
-    const editor = wrapper.findComponent(ContentEditor);
-    expect(editor.props("folder")).toEqual(["Sermon notes"]);
-    await editor.find("#content-title").setValue("About Us");
-    await editor.find("#content-slug").setValue("about-us");
-    await editor.find("form").trigger("submit");
-    await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
-    expect(writes(fetch)[0]).toEqual([
-      "/api/content",
-      {
-        query: { path: NOTES_PATH },
-        method: "POST",
-        body: { kind: "document", slug: "about-us", title: "About Us" },
-      },
-    ]);
-    await vi.waitFor(() =>
-      expect(useRouter().push).toHaveBeenCalledWith(
-        "/content/Sermon%20notes/about-us",
-      ),
-    );
   });
 });
 
@@ -1127,7 +1027,7 @@ describe("moving", () => {
     const bar = wrapper.find(".content-move");
     expect(bar.attributes("role")).toBe("status");
     expect(bar.find(".content-move-text").text()).toBe(
-      "Moving Butte Bible Fellowship. Open the destination folder, then choose Move here.",
+      "Moving index. Open the destination folder, then choose Move here.",
     );
     // Where it already is, is nowhere to put it.
     expect(dropOf(wrapper).text()).toBe("Move here");
@@ -1136,7 +1036,7 @@ describe("moving", () => {
     // It is held across the pages: the next folder's still shows it.
     const notes = await go(wrapper, "Sermon notes");
     expect(notes.find(".content-move-text").text()).toBe(
-      "Moving Butte Bible Fellowship. Open the destination folder, then choose Move here.",
+      "Moving index. Open the destination folder, then choose Move here.",
     );
     expect(dropOf(notes).attributes("disabled")).toBeUndefined();
     await dropOf(notes).trigger("click");
@@ -1741,5 +1641,400 @@ describe("a document's page", () => {
       "The server is away.",
     ]);
     expect(page.save.attributes("disabled")).toBeUndefined();
+  });
+});
+
+describe("uploading", () => {
+  const pdf = (name = "Bulletin.pdf", size = 4) =>
+    new File([new Uint8Array(size)], name, { type: "application/pdf" });
+
+  /** Picks files in the page's file picker, as the computer's own does. */
+  const choose = async (wrapper: Mounted, files: File[]) => {
+    const input = wrapper.find<HTMLInputElement>("input.content-upload-input");
+    Object.defineProperty(input.element, "files", {
+      value: files,
+      configurable: true,
+    });
+    await input.trigger("change");
+    await flushPromises();
+  };
+
+  /** The files the API was sent, each with the path it was sent to. */
+  const sent = (fetch: ReturnType<typeof api>) =>
+    writes(fetch).map(([path, request]) => {
+      const { method, query, body } = request as Request & { body: FormData };
+      return [path, method, query, (body.get("file") as File).name];
+    });
+
+  it("offers the way to upload files as the page's first action, its picker out of sight and open to any kind, many at once", async () => {
+    const { wrapper } = await mountContent({ folders: [NOTES] });
+    const button = wrapper.find("button.page-header-action");
+    expect(button.text()).toBe("Upload files");
+    const input = wrapper.find("input.content-upload-input");
+    expect(input.attributes()).toMatchObject({ type: "file", hidden: "" });
+    expect(input.attributes("multiple")).toBeDefined();
+    expect(input.attributes("accept")).toBeUndefined();
+    const click = vi.spyOn(input.element as HTMLInputElement, "click");
+    await button.trigger("click");
+    expect(click).toHaveBeenCalledOnce();
+  });
+
+  it("sends each file picked to the top on its own, as a form, and lists the top afresh", async () => {
+    const { wrapper, fetch } = await mountContent({}, {}, BULLETIN);
+    const before = reads(fetch).length;
+    await choose(wrapper, [pdf("One.pdf"), pdf("Two.pdf")]);
+    expect(sent(fetch)).toEqual([
+      ["/api/content/file", "POST", {}, "One.pdf"],
+      ["/api/content/file", "POST", {}, "Two.pdf"],
+    ]);
+    expect(reads(fetch)).toHaveLength(before + 1);
+    expect(wrapper.find(".content-error").exists()).toBe(false);
+    expect(wrapper.find("button.page-header-action").text()).toBe(
+      "Upload files",
+    );
+  });
+
+  it("uploads to the folder that is open, at the folder's path", async () => {
+    at("Sermon notes");
+    const { wrapper, fetch } = await mountContent(
+      { folders: [NOTES] },
+      { "Sermon notes": {} },
+      BULLETIN,
+    );
+    await choose(wrapper, [pdf()]);
+    expect(sent(fetch)).toEqual([
+      ["/api/content/file", "POST", { path: NOTES_PATH }, "Bulletin.pdf"],
+    ]);
+  });
+
+  it("sends nothing of a file too large or empty, names it with what is wrong, and uploads the rest", async () => {
+    const { wrapper, fetch } = await mountContent({}, {}, BULLETIN);
+    await choose(wrapper, [
+      pdf("Large.pdf", 4 * 1024 * 1024 + 1),
+      pdf("Empty.pdf", 0),
+      pdf("Fine.pdf"),
+    ]);
+    expect(sent(fetch)).toEqual([
+      ["/api/content/file", "POST", {}, "Fine.pdf"],
+    ]);
+    const error = wrapper.find(".content-error");
+    expect(error.attributes("role")).toBe("alert");
+    expect(error.text()).toBe(
+      "Large.pdf: That file can’t be uploaded. Choose a file of 4 MB or less. Empty.pdf: That file is empty.",
+    );
+  });
+
+  it("says why a file was not kept, and clears it on the next upload", async () => {
+    const { wrapper, fetch } = await mountContent({}, {}, BULLETIN);
+    fetch.mockRejectedValueOnce({
+      status: 409,
+      data: { detail: "That name is already in use" },
+    });
+    await choose(wrapper, [pdf()]);
+    expect(wrapper.find(".content-error").text()).toBe(
+      "Bulletin.pdf: That name is already in use",
+    );
+    await choose(wrapper, [pdf("Other.pdf")]);
+    expect(wrapper.find(".content-error").exists()).toBe(false);
+  });
+
+  it("lets go of what was picked, so the same file picked again is sent again", async () => {
+    const { wrapper, fetch } = await mountContent({}, {}, BULLETIN);
+    const input = wrapper.find<HTMLInputElement>("input.content-upload-input");
+    await choose(wrapper, [pdf()]);
+    expect(input.element.value).toBe("");
+    await choose(wrapper, [pdf()]);
+    expect(sent(fetch)).toHaveLength(2);
+  });
+
+  it("does nothing when the picker is shut with nothing picked", async () => {
+    const { wrapper, fetch } = await mountContent({});
+    await choose(wrapper, []);
+    expect(writes(fetch)).toEqual([]);
+  });
+});
+
+describe("what is built in", () => {
+  const CONTENT: [Held, Inside] = [
+    { folders: [ASSETS, NOTES], documents: [FAVICON, HOME] },
+    { images: { folder: ASSETS, documents: [CHURCH] } },
+  ];
+
+  const browserOf = (wrapper: Mounted) =>
+    wrapper.findComponent(Browser).props("service");
+
+  it("marks each row of the site's assets at the top, a folder's or a file's, and no other", async () => {
+    const { wrapper } = await mountContent(...CONTENT);
+    const folders = wrapper.findAll("a.f-data-browser-folder-btn");
+    expect(folders.map((row) => row.attributes("data-built-in"))).toEqual([
+      "true",
+      undefined,
+    ]);
+    const files = wrapper.findAll(`${POST} .f-td > a.f-anchor`);
+    expect(
+      files.map((row) => [row.text(), row.attributes("data-built-in")]),
+    ).toEqual([
+      ["favicon.ico", "true"],
+      ["index", undefined],
+    ]);
+    expect(wrapper.findComponent(PageHeader).props("action")).toBe(
+      "Upload files",
+    );
+  });
+
+  it("leaves no request of a rename, a move or a removal asked of one, and keeps them out of the ones removed together", async () => {
+    const { wrapper, fetch } = await mountContent(...CONTENT);
+    const browser = browserOf(wrapper);
+    const [assets] = browser.folders;
+    for (const action of ["rename", "move", "remove"]) {
+      browser.runFolderAction(action, assets!);
+    }
+    browser.runAction("move", FAVICON);
+    await flushPromises();
+    expect(wrapper.findComponent(FolderEditor).exists()).toBe(false);
+    expect(wrapper.find(".content-move").exists()).toBe(false);
+    const confirm = vi.fn(() => true);
+    vi.stubGlobal("confirm", confirm);
+    browser.toggleFolder(assets!.key);
+    browser.toggleRow(FAVICON.slug);
+    browser.runBulkAction("remove");
+    await flushPromises();
+    expect(confirm.mock.calls).toEqual([]);
+    // Selected with one of the admin's own, that one alone is asked about.
+    browser.toggleRow(HOME.slug);
+    browser.runBulkAction("remove");
+    await flushPromises();
+    expect(confirm.mock.calls).toEqual([
+      ["Delete 1 item? This cannot be undone."],
+    ]);
+    expect(writes(fetch)).toEqual([
+      ["/api/content", { query: { path: "index" }, method: "DELETE" }],
+    ]);
+  });
+
+  it("browses a folder of them as any folder, each asset nothing stands over marked and no other", async () => {
+    at("images");
+    // A file uploaded over one of the assets, beside one that is bare.
+    const OVER: ContentRecord = { ...LOGO, slug: "tulips.jpg" };
+    const { wrapper } = await mountContent(CONTENT[0], {
+      images: { folder: ASSETS, documents: [CHURCH, OVER] },
+    });
+    expect(wrapper.findComponent(PageHeader).props("action")).toBe(
+      "Upload files",
+    );
+    expect(wrapper.find("button.content-new-folder").exists()).toBe(true);
+    expect(wrapper.find("input.content-upload-input").exists()).toBe(true);
+    const files = wrapper.findAll(`${POST} .f-td > a.f-anchor`);
+    expect(
+      files.map((row) => [row.text(), row.attributes("data-built-in")]),
+    ).toEqual([
+      ["church.jpg", "true"],
+      ["tulips.jpg", undefined],
+    ]);
+    const browser = browserOf(wrapper);
+    browser.runAction("move", CHURCH);
+    await flushPromises();
+    expect(wrapper.find(".content-move").exists()).toBe(false);
+    browser.runAction("move", OVER);
+    await flushPromises();
+    expect(wrapper.find(".content-move").exists()).toBe(true);
+  });
+
+  it("uploads a file to a folder of them, over an asset of its name or beside them", async () => {
+    at("images");
+    const { wrapper, fetch } = await mountContent(...CONTENT);
+    const input = wrapper.find<HTMLInputElement>("input.content-upload-input");
+    Object.defineProperty(input.element, "files", {
+      value: [new File(["x"], "church.jpg")],
+      configurable: true,
+    });
+    await input.trigger("change");
+    await flushPromises();
+    expect(writes(fetch)).toMatchObject([
+      ["/api/content/file", { query: { path: "images" }, method: "POST" }],
+    ]);
+  });
+
+  it("shows one of the assets on its page, its form there to read and not to write in, with no way to change or remove it", async () => {
+    at("images", "church.jpg");
+    const { wrapper } = await mountContent(...CONTENT);
+    const page = wrapper.findComponent(ContentFile);
+    expect(page.props("record")).toEqual(CHURCH);
+    const editor = page.findComponent(ContentEditor);
+    const fields = editor.findAll("input, textarea");
+    expect(
+      fields.map((field) => [
+        (field.element as HTMLInputElement).value,
+        field.attributes("disabled"),
+        field.attributes("readonly"),
+      ]),
+    ).toEqual([
+      ["church.jpg", "", ""],
+      ["", "", ""],
+    ]);
+    expect(editor.find("button.record-form-save").exists()).toBe(false);
+    expect(wrapper.findComponent(ContentMenu).exists()).toBe(false);
+    expect(wrapper.findComponent(SaveBar).exists()).toBe(false);
+    expect(page.find("img.content-file-image").attributes("src")).toBe(
+      "/images/church.jpg",
+    );
+    expect(page.find("a.content-file-open").attributes("href")).toBe(
+      "/images/church.jpg",
+    );
+  });
+});
+
+describe("a file's page", () => {
+  /** A PDF and a picture at the top, and an archive filed in the notes. */
+  const CONTENT: [Held, Inside] = [
+    { folders: [NOTES], documents: [HOME, BULLETIN, LOGO] },
+    { "Sermon notes": { documents: [ARCHIVE] } },
+  ];
+
+  const mountFile = async (path: string[], answer?: unknown) => {
+    at(...path);
+    return mountContent(CONTENT[0], CONTENT[1], answer);
+  };
+
+  it("shows the file the address names, in place of an article's editor, under a header that names it", async () => {
+    const { wrapper, fetch } = await mountFile([BULLETIN.slug]);
+    expect(wrapper.findComponent(ContentFile).props()).toEqual({
+      record: BULLETIN,
+      folder: [],
+    });
+    expect(wrapper.findComponent(ContentDocument).exists()).toBe(false);
+    expect(wrapper.findComponent(ContentBody).exists()).toBe(false);
+    expect(wrapper.findComponent(Editor).exists()).toBe(false);
+    expect(reads(fetch)).toEqual([
+      ["/api/content", { query: { path: "Bulletin%202026-12-06.pdf" } }],
+    ]);
+    const header = wrapper.findComponent(PageHeader);
+    expect(header.props()).toMatchObject({
+      title: "Bulletin 2026-12-06.pdf",
+      back: { label: "Content", to: "/content", icon: "chevron-left" },
+      tabs: [{ label: "File" }],
+    });
+    expect(header.findComponent(ContentMenu).props()).toEqual({
+      record: BULLETIN,
+      folder: [],
+    });
+    expect(head()).toEqual({ title: "Bulletin 2026-12-06.pdf" });
+  });
+
+  it("is an article's page still for an article", async () => {
+    const { wrapper } = await mountFile(["index"]);
+    expect(wrapper.findComponent(ContentDocument).exists()).toBe(true);
+    expect(wrapper.findComponent(ContentFile).exists()).toBe(false);
+  });
+
+  it("shows a PDF in a frame, named by its name", async () => {
+    const { wrapper } = await mountFile([BULLETIN.slug]);
+    const frame = wrapper.find(".content-file-frame");
+    expect(frame.attributes("data-shown")).toBe("pdf");
+    expect(frame.find("iframe").attributes()).toMatchObject({
+      src: BULLETIN.url,
+      title: "Bulletin 2026-12-06.pdf",
+    });
+  });
+
+  it("shows an image as a picture, described by its name", async () => {
+    const { wrapper } = await mountFile([LOGO.slug]);
+    const frame = wrapper.find(".content-file-frame");
+    expect(frame.attributes("data-shown")).toBe("image");
+    expect(frame.find("img").attributes()).toMatchObject({
+      src: LOGO.url,
+      alt: "logo.png",
+    });
+    expect(wrapper.findComponent(PageHeader).props("description")).toBe(
+      "The church's mark.",
+    );
+  });
+
+  it("says so of a file it cannot show, and leads back to the folder it is filed in", async () => {
+    const { wrapper } = await mountFile(["Sermon notes", ARCHIVE.slug]);
+    const frame = wrapper.find(".content-file-frame");
+    expect(frame.attributes("data-shown")).toBe("none");
+    expect(frame.find("img, iframe, audio, video").exists()).toBe(false);
+    expect(frame.text()).toBe("This type of file can’t be shown here.");
+    expect(wrapper.findComponent(PageHeader).props("back")).toEqual({
+      label: "Sermon notes",
+      to: IN_NOTES,
+      icon: "chevron-left",
+    });
+  });
+
+  it("says what kind of file it is, how much it holds and when it was uploaded, in the church's time", async () => {
+    const { wrapper } = await mountFile([BULLETIN.slug]);
+    const facts = wrapper
+      .findAll(".content-file-fact")
+      .map((fact) => [fact.find("dt").text(), fact.find("dd").text()]);
+    expect(facts).toEqual([
+      ["Type", "application/pdf"],
+      ["Size", "1.5 kB"],
+      ["Uploaded", "Dec 6, 2026, 10:00 AM"],
+    ]);
+  });
+
+  it("links to the file where it is kept, in a tab of its own, and copies that address", async () => {
+    const { wrapper } = await mountFile([BULLETIN.slug]);
+    expect(wrapper.find("a.content-file-open").attributes()).toMatchObject({
+      href: BULLETIN.url,
+      target: "_blank",
+      rel: "noopener",
+    });
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    const copy = wrapper.find("button.content-file-copy");
+    expect(copy.text()).toBe("Copy link");
+    await copy.trigger("click");
+    await flushPromises();
+    expect(writeText).toHaveBeenCalledWith(BULLETIN.url);
+    expect(copy.text()).toBe("Link copied");
+  });
+
+  it("edits the file by its name, any step of a path, and its description, with no title to write", async () => {
+    const renamed = {
+      ...BULLETIN,
+      slug: "December 6.pdf",
+      title: "December 6.pdf",
+    };
+    const { wrapper, fetch } = await mountFile([BULLETIN.slug], renamed);
+    const editor = wrapper.findComponent(ContentEditor);
+    expect(editor.find("label[for=content-slug]").text()).toContain(
+      "File name",
+    );
+    expect(
+      (editor.find("#content-slug").element as HTMLInputElement).value,
+    ).toBe("Bulletin 2026-12-06.pdf");
+    expect(editor.find("#content-title").exists()).toBe(false);
+    await editor.find("#content-slug").setValue("December 6.pdf");
+    await editor.find("#content-description").setValue("Sunday’s.");
+    await wrapper.findComponent(SaveBar).vm.$emit("save");
+    await vi.waitFor(() => expect(writes(fetch)).toHaveLength(1));
+    expect(writes(fetch)[0]).toEqual([
+      "/api/content",
+      {
+        query: { path: "Bulletin%202026-12-06.pdf" },
+        method: "PUT",
+        body: { slug: "December 6.pdf", description: "Sunday’s." },
+      },
+    ]);
+    await vi.waitFor(() =>
+      expect(useRouter().replace).toHaveBeenCalledWith(
+        "/content/December%206.pdf",
+      ),
+    );
+    expect(wrapper.findComponent(PageHeader).props("title")).toBe(
+      "December 6.pdf",
+    );
+  });
+
+  it("refuses a name that is no step of a path, before anything is asked", async () => {
+    const { wrapper, fetch } = await mountFile([BULLETIN.slug]);
+    const editor = wrapper.findComponent(ContentEditor);
+    await editor.find("#content-slug").setValue("2026/Bulletin.pdf");
+    await wrapper.findComponent(SaveBar).vm.$emit("save");
+    await flushPromises();
+    expect(writes(fetch)).toEqual([]);
   });
 });

@@ -99,13 +99,38 @@ in a form on the left, over its table of contents, and what is written on
 it in an editor on the right, the site's own blocks — an `invite-card` —
 kept as they are through an edit.
 
-Content is the pages written in the admin, rows of the `content` table,
-each named by its slug with a title, a description and what is written on
-it: a collection of documents. The admin's Content section browses them
-by folder, each filed in one of the folders made there or at the top, and
-each opens on a page of its own. One with no layout of its own is served at `/<slug>` by
-`app/pages/[page].vue`, as it is written. The database holds none until
-one is written.
+Content is where all the church keeps for its site lives: rows of the
+`content` table, each a document named by its slug with a title and a
+description, filed in one of the folders made in the admin or at the top.
+A document is of one of two kinds, which its media type says. An article
+is written in the admin, in its editor, and is a page of the site: one
+with no layout of its own is served at `/<slug>` by `app/pages/[page].vue`,
+as it is written. A file is uploaded as it is, of any kind — a PDF, a
+picture, a spreadsheet, a recording — 4 MB at most, and kept whole in the
+Blob store the pictures are kept in, its row holding the URL it is read
+at; its slug is the name it was uploaded with, which is its own among what
+is beside it, so every folder may hold a `logo.png`, and is all it is
+called by: a file has no title of its own, and its row's is its name. The
+admin's Content section lists each document by that name, browses both by
+folder, uploads as many files at once as are
+picked to the folder that is open, and opens each on a page of its own:
+an article in its editor, a file shown where the browser can show one of
+its kind, with its link to copy. The database holds none until one is
+written or uploaded.
+
+Under what the database holds are the files of `packages/assets` — the
+`images` folder, the `css` folder, the favicon — as `@bbf/assets` listed
+them when it was built, each where it is on the site, so the content's
+path to one is its URL (`/images/church.jpg`). They are built in: each is
+browsed, shown and linked to as any file is, and none is renamed, moved
+or removed. The admin offers no way to, and the API answers a write of
+one with a 403. What changes them is a change to the repository. A file
+uploaded to the path of one stands over it: the content shows the upload
+in the asset's place, as the admin's own to change, and the asset again
+once the upload is removed. A folder of theirs is added to as any folder
+is, and is itself neither renamed, moved nor removed. The site still
+serves the asset at that URL, whatever stands over it in the content:
+serving the two as one is for a CDN the repository does not have yet.
 
 Events and Sermons are none of these: each is its own layout over the events
 and the sermons the API serves, and its title is a message of

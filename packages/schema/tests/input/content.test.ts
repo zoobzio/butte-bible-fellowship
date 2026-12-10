@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 
+import { ARTICLE_MIME } from "../../src/models/content";
 import {
+  CONTENT_FILE_SIZE,
   CONTENT_SORT_KEYS,
   contentArticle,
   contentBody,
   contentEntry,
+  contentFile,
   contentForm,
+  fileBody,
+  fileForm,
   contentMove,
   contentPatch,
   contentPath,
@@ -268,6 +273,62 @@ describe("contentForm", () => {
     expect(contentForm.shape.description.safeParse(undefined).success).toBe(
       true,
     );
+  });
+});
+
+describe("fileBody", () => {
+  it("is a file's metadata: its name, which is all it is called by, and its description", () => {
+    const file = { slug: "Bulletin 2026-12-06.pdf", description: "Sunday’s." };
+    expect(fileBody.parse(file)).toEqual(file);
+    expect(fileBody.parse({ slug: "b.pdf" })).toEqual({ slug: "b.pdf" });
+    expect(contentBody.safeParse(file).success).toBe(false);
+  });
+
+  it("carries no title: one written with it is dropped", () => {
+    expect(fileBody.parse({ slug: "b.pdf", title: "B" })).toEqual({
+      slug: "b.pdf",
+    });
+  });
+
+  it("needs a name that is one step of a path", () => {
+    expect(fileBody.safeParse({ slug: "a/b.pdf" }).success).toBe(false);
+    expect(fileBody.safeParse({ description: "B" }).success).toBe(false);
+  });
+});
+
+describe("fileForm", () => {
+  it("is the form of a file's metadata: its name and its description, and no title", () => {
+    expect(Object.keys(fileForm.shape)).toEqual(["slug", "description"]);
+    expect(Object.keys(contentForm.shape)).toContain("title");
+    expect(fileForm.shape.slug.safeParse("Bulletin.pdf").success).toBe(true);
+    expect(fileForm.shape.slug.safeParse("a/b").success).toBe(false);
+  });
+});
+
+describe("contentFile", () => {
+  const file = (size: number, type = "application/pdf") =>
+    new File([new Uint8Array(size)], "bulletin.pdf", { type });
+
+  it("is a file of any media type, or of none it names", () => {
+    for (const type of ["application/pdf", "image/png", "text/csv", ""]) {
+      expect(contentFile.safeParse(file(8, type)).success, type).toBe(true);
+    }
+  });
+
+  it("is not empty, and holds 4 MB at most", () => {
+    expect(contentFile.safeParse(file(0)).success).toBe(false);
+    expect(contentFile.safeParse(file(CONTENT_FILE_SIZE)).success).toBe(true);
+    expect(contentFile.safeParse(file(CONTENT_FILE_SIZE + 1)).success).toBe(
+      false,
+    );
+  });
+
+  it("is never an article: that is written in the admin, and not uploaded", () => {
+    expect(contentFile.safeParse(file(8, ARTICLE_MIME)).success).toBe(false);
+  });
+
+  it("is a file, and nothing that only names one", () => {
+    expect(contentFile.safeParse("bulletin.pdf").success).toBe(false);
   });
 });
 

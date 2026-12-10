@@ -34,23 +34,37 @@ const { form, error, dirty, saving, save, reset } = useContentEditor(
  * on, when there is one: the form hands itself in and keeps no button. A
  * new record, in its dialog, saves from the form's own. The metadata is
  * written last of the record's parts: a slug changed moves the page to
- * another path, which the rest is written at.
+ * another path, which the rest is written at. One that is built in is
+ * never saved: its form hands nothing in, and keeps no button either.
  */
+const locked = record?.locked === true;
+
 const held =
   record !== null &&
+  !locked &&
   useDraft({ dirty, open: dirty, saving, error, save, reset, last: true });
 
 const title = useId();
 
 /*
  * The browser's own checks stay off: the schema's are the ones shown. The
- * form of a page that exists is named by the heading over it.
+ * form of a page that exists is named by the heading over it. The fields
+ * of one that is built in, disabled by the form, are read-only as well.
  */
 const pt = {
   form: {
     novalidate: true,
     ...(record === null ? {} : { "aria-labelledby": title }),
   },
+  ...(locked
+    ? {
+        fields: {
+          title: { input: { readonly: true } },
+          slug: { input: { readonly: true } },
+          description: { textarea: { readonly: true } },
+        },
+      }
+    : {}),
 };
 </script>
 
@@ -61,7 +75,7 @@ const pt = {
     </h2>
     <Form :service="form" :pt="pt">
       <template #footer="{ settings }">
-        <template v-if="!held">
+        <template v-if="!held && !locked">
           <p v-if="error" class="record-form-error" role="alert">
             {{ error }}
           </p>

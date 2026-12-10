@@ -1,19 +1,16 @@
 import { z } from "zod";
 
-import { documentSize } from "./content";
+import { documentSize, locked } from "./content";
 
 export const folderRecord = z
   .object({
-    id: z
-      .int()
-      .positive()
-      .meta({
-        description: "What names it to the admin: its row's number.",
-        examples: [1],
-      }),
+    id: z.int().meta({
+      description:
+        "What names it to the admin: its row's number. Below zero, it is built in, and has no row.",
+      examples: [1],
+    }),
     parent: z
       .int()
-      .positive()
       .optional()
       .meta({
         description:
@@ -32,6 +29,7 @@ export const folderRecord = z
           "How many folders and pages it holds itself, what those hold not counted.",
         examples: [3],
       }),
+    locked,
     size: documentSize.meta({
       description:
         "How much all that is under it holds, in bytes: every document filed in it or in a folder under it, however deep.",

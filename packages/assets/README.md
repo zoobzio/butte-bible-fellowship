@@ -30,8 +30,18 @@ src/css/form.css       Foundation's data form: the column of fields, their label
 A file's path under `src/` is its URL: `src/images/tulips.jpg` is served at
 `/images/tulips.jpg`, which is how a page refers to it.
 
-Nothing is built. The web app serves `src/` as public assets from
+The apps serve `src/` as public assets, from the Nuxt layer's
 `nuxt.config.ts`.
+
+One thing is built: `pnpm build` runs `scripts/manifest.mjs`, which lists
+every file under `src/` — its path, its size, its media type — in
+`.output/manifest.json`, exported as `@bbf/assets/manifest.json`. The API
+reads it to show the assets in the admin's content, at the top and each
+at its own path, read-only. A file or folder added at the top of `src/`
+takes its name there, which nothing the admin keeps at the top may then
+have. A file added to `src/` is there after the next build; a kind
+of file the script does not know by its extension is listed as
+`application/octet-stream`, so add its media type to the script's `TYPES`.
 
 The favicon is `@bbf/icons`' `src/logo.svg` — the mark, drawn in
 `currentColor` — in the palette's `primary-500` (`#367eff`) over a white

@@ -667,6 +667,9 @@ importers:
 
   packages/operations:
     dependencies:
+      '@bbf/assets':
+        specifier: workspace:*
+        version: link:../assets
       '@bbf/database':
         specifier: workspace:*
         version: link:../database

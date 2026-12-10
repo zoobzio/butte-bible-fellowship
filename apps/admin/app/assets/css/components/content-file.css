@@ -1,0 +1,143 @@
+/*
+ * A file on its own page: the file itself in a frame, where the browser
+ * can show one of its kind, over what is known of it and the ways to it.
+ */
+.content-file {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* The heading reads as the labels of the form beside it do. */
+.content-file-title {
+  display: block;
+  margin: 0;
+  font: var(--type-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
+  color: var(--on-surface-muted);
+}
+
+.content-file-title::before {
+  content: none;
+}
+
+.content-file-frame {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 12rem;
+  overflow: hidden;
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-md);
+  background: var(--surface-container);
+}
+
+/* A picture is shown whole, never larger than it is or than the screen. */
+.content-file-image,
+.content-file-video {
+  display: block;
+  max-width: 100%;
+  max-height: 70dvh;
+}
+
+.content-file-audio {
+  width: min(100%, 32rem);
+  margin: var(--space-6);
+}
+
+.content-file-pdf {
+  display: block;
+  width: 100%;
+  height: 70dvh;
+  border: 0;
+}
+
+/* Nothing to show: a mark for a file, and that it cannot be shown. */
+.content-file-none {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--on-surface-muted);
+  text-align: center;
+}
+
+.content-file-none svg {
+  display: block;
+  width: var(--space-8);
+  height: var(--space-8);
+  opacity: 0.6;
+}
+
+/* What is known of the file, a fact beside the next. */
+.content-file-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+}
+
+.content-file-fact {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.content-file-fact dt {
+  font: var(--type-label);
+  font-variant-caps: all-small-caps;
+  letter-spacing: calc(var(--type-label-letter-spacing) * 2);
+  color: var(--on-surface-muted);
+}
+
+.content-file-fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The ways to the file: open it, or copy where it is kept. */
+.content-file-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.content-file-open,
+.content-file-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-full);
+  background: transparent;
+  color: var(--on-surface);
+  font: var(--type-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--type-label-letter-spacing);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.content-file-open {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.content-file-copy:hover {
+  color: var(--on-surface-high-contrast);
+  border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+}
+
+.content-file-copy svg {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+}

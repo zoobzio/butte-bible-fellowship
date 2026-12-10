@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   ARTICLE_MIME,
+  FILE_NAME_LENGTH,
   contentRecord,
   contentRecords,
+  fileName,
   mime,
 } from "../../src/models/content";
 
@@ -113,13 +115,53 @@ describe("contentRecord", () => {
     expect(contentRecord.safeParse({ ...BARE, size: 1.5 }).success).toBe(false);
   });
 
-  it("rejects a slug that would not do in an address", () => {
-    expect(contentRecord.safeParse({ ...BARE, slug: "About Us" }).success).toBe(
+  it("is named by one step of a path: an article's slug, or a file's name", () => {
+    for (const slug of ["about-us", "About Us", "Bulletin 2026-12-06.pdf"]) {
+      expect(contentRecord.parse({ ...BARE, slug }).slug).toBe(slug);
+    }
+    for (const slug of ["", "events/extra", "what?", "100%", "#1", ".."]) {
+      expect(contentRecord.safeParse({ ...BARE, slug }).success, slug).toBe(
+        false,
+      );
+    }
+  });
+
+  it("is a file where it carries the URL the file is read at, and an article where it carries none", () => {
+    const file = {
+      ...BARE,
+      mime: "application/pdf",
+      slug: "Bulletin.pdf",
+      url: "https://files.test/content/Bulletin-x7Yq.pdf",
+    };
+    expect(contentRecord.parse(file)).toEqual(file);
+    expect(contentRecord.parse(BARE).url).toBeUndefined();
+    expect(
+      contentRecord.safeParse({ ...file, url: "Bulletin.pdf" }).success,
+    ).toBe(false);
+  });
+
+  it("is built in where it is marked locked: no row's, its id below zero, read at its path on the site", () => {
+    const asset = {
+      ...BARE,
+      id: -3,
+      folder: -2,
+      mime: "image/jpeg",
+      slug: "church.jpg",
+      url: "/images/church.jpg",
+      locked: true,
+    };
+    expect(contentRecord.parse(asset)).toEqual(asset);
+    expect(contentRecord.parse(BARE).locked).toBeUndefined();
+    expect(contentRecord.safeParse({ ...asset, locked: false }).success).toBe(
       false,
     );
-    expect(
-      contentRecord.safeParse({ ...BARE, slug: "events/extra" }).success,
-    ).toBe(false);
+    for (const url of [
+      "//elsewhere.test/church.jpg",
+      "/",
+      "images/church.jpg",
+    ]) {
+      expect(contentRecord.safeParse({ ...asset, url }).success).toBe(false);
+    }
   });
 
   it("rejects a body that is not a tree, and carries no hero", () => {
@@ -138,7 +180,36 @@ describe("contentRecords", () => {
     expect(contentRecords.parse(filed)).toEqual(filed);
     expect(contentRecords.parse([])).toEqual([]);
     expect(contentRecords.safeParse([{ id: 1 }]).success).toBe(false);
-    expect(contentRecords.safeParse([{ ...BARE, folder: 0 }]).success).toBe(
+    expect(contentRecords.safeParse([{ ...BARE, folder: 1.5 }]).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("fileName", () => {
+  it("is a file's name, its extension with it, trimmed", () => {
+    expect(fileName.parse(" Bulletin 2026-12-06.pdf ")).toBe(
+      "Bulletin 2026-12-06.pdf",
+    );
+    expect(fileName.parse("logo")).toBe("logo");
+  });
+
+  it("is one step of a path, and no longer than a name may be", () => {
+    for (const name of [
+      "",
+      "  ",
+      "a/b",
+      "a\\b",
+      "what?",
+      "#1",
+      "100%",
+      ".",
+      "..",
+    ]) {
+      expect(fileName.safeParse(name).success, name).toBe(false);
+    }
+    expect(fileName.safeParse("a".repeat(FILE_NAME_LENGTH)).success).toBe(true);
+    expect(fileName.safeParse("a".repeat(FILE_NAME_LENGTH + 1)).success).toBe(
       false,
     );
   });

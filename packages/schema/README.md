@@ -22,7 +22,7 @@ src/models/      what the API answers with: one file per kind of thing
   about.ts       About Us as the admin reads it
   blocks.ts      the blocks a page of the site is made of and the kinds a page is made as, a block answered, and a page as the site draws it
   connect.ts     the connect page as the admin reads it, and its front matter as the site reads it
-  content.ts     a page written in the admin as the admin reads it, and the pages of one folder
+  content.ts     a document of the content as the admin reads it, an article or a file, and the documents of one folder
   document.ts    a page as the site renders it: the tree of what is written, its front matter in it
   folder.ts      a folder of the content as the admin reads it, and the folders of one level
   link.ts        where a link leads: a path of the site, or a web address
@@ -37,7 +37,7 @@ src/models/      what the API answers with: one file per kind of thing
 src/input/       what a request carries, one file per group of endpoints
   about.ts       About Us: the metadata and the body of a write
   connect.ts     the connect page: the metadata and the body of a write
-  content.ts     the pages written in the admin: the id of one, the query of a folder's, the metadata and the body of a write, and where one is filed
+  content.ts     the documents of the content: the query of a folder's, the metadata and the body of a write, where one is filed, and a file as it is uploaded
   folder.ts      the content's folders: the id of one, the query of a level's, the name of a write, and where one is
   event.ts       the events: the path of one, the query of the list, the body of a write
   person.ts      the people: the id of one, the query of the list, the body of a write
@@ -92,8 +92,17 @@ a new page's metadata and the folder it is made in. A folder of the content
 follows: `folderBody` is its name, `folderPlacement` the folder it is
 inside, and `folderDraft` a new one's name and where it is made. A page is a document
 of the kind its `mime` says, a media type, since the content is to hold
-the site's static assets beside its pages: no write names it yet, and one
-is made an article, `ARTICLE_MIME`, the site's own type. Its `size`, in bytes, is the database's to write, with what
+the site's static assets beside its pages: a page is made an article,
+`ARTICLE_MIME`, the site's own type, and a file is of the type it is
+uploaded as, `FILE_MIME` where it names none. `contentFile` is a file as
+it is uploaded, of any type but an article's, not empty and
+`CONTENT_FILE_SIZE` at most, 4 MB; `fileName` is what it is called, one
+step of a path, and `fileBody` and `fileForm` are its metadata: that name
+and a description, with no title, a file's name being its title.
+A record with a `url` is a file, read there. One marked `locked` is built
+in, one of the site's own assets that nothing was uploaded over, or a
+folder of them: an asset's id is below zero, and its `url` is its path on
+the site, which is its path in the content too. Its `size`, in bytes, is the database's to write, with what
 the document holds, and a folder's `size` and `updatedAt` are of all that
 is under it. The two pages with a table of
 their own are written the same way, without an id or a slug: `aboutBody`,

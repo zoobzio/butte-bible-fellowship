@@ -25,7 +25,7 @@
 }
 
 /*
- * The way to a new folder, beside the way to a new document and second to it:
+ * The way to a new folder, beside the way to upload files and second to it:
  * outlined where that one is filled. What a move puts down or lets go of
  * is dressed the same.
  */
@@ -89,6 +89,16 @@
 .content-move-drop:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/*
+ * What is built in has no way to be changed: the row of one of the site's
+ * own assets, or of a folder of them, shows no menu and nothing to select
+ * it by. The cells stay, so the columns do not move.
+ */
+.content-browser .f-tr:has([data-built-in]) .f-data-browser-actions > *,
+.content-browser .f-tr:has([data-built-in]) .f-data-browser-select > * {
+  visibility: hidden;
 }
 
 .content-error {

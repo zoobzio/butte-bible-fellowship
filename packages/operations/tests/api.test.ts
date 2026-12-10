@@ -2,7 +2,9 @@
 // service for each of its roles, each endpoint called by its id. The tests
 // read the build, so build before you test.
 import type { Caller, Log } from "open-apiary";
+import type { AssetsProvider } from "../src/types/assets";
 import type { FeedVideo } from "../src/types/feed";
+import type { FileStore } from "../src/types/files";
 import type { PictureStore } from "../src/types/pictures";
 import type { YoutubeProvider } from "../src/types/sermons";
 
@@ -10,7 +12,9 @@ import { LogContract, UnfilledContractsError, makeApiary } from "open-apiary";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  AssetsContract,
   ConnectionContract,
+  FilesContract,
   PicturesContract,
   YoutubeContract,
 } from "../.output/contracts.mjs";
@@ -37,6 +41,33 @@ class MemoryPictures implements PictureStore {
   async remove(url: string) {
     kept.delete(url);
   }
+}
+
+/** The content's files the store of the tests holds, by the URL of each. */
+const filed = new Set<string>();
+
+/** A store of the tests for the content's files: URLs, and no file. */
+class MemoryFiles implements FileStore {
+  private count = 0;
+  async put(name: string) {
+    const url = `https://files.test/content/${++this.count}/${encodeURIComponent(name)}`;
+    filed.add(url);
+    return url;
+  }
+  async remove(url: string) {
+    filed.delete(url);
+  }
+}
+
+/** The site's own assets, as the tests have them: two folders and a file beside them. */
+class MemoryAssets implements AssetsProvider {
+  readonly at = "2026-12-01T18:00:00.000Z";
+  readonly files = [
+    { path: "css/base.css", size: 200, mime: "text/css" },
+    { path: "favicon.ico", size: 50, mime: "image/x-icon" },
+    { path: "images/church.jpg", size: 3000, mime: "image/jpeg" },
+    { path: "images/tulips.jpg", size: 1000, mime: "image/jpeg" },
+  ];
 }
 
 /** What the channel of the tests lists. */
@@ -84,6 +115,8 @@ beforeAll(async () => {
     },
   );
   api.register(PicturesContract, MemoryPictures);
+  api.register(FilesContract, MemoryFiles);
+  api.register(AssetsContract, MemoryAssets);
   api.register(YoutubeContract, FakeYoutube);
   api.register(LogContract, QuietLog);
   const [user] = await db.owner.users.list();
@@ -105,6 +138,7 @@ describe("the build", () => {
         "GET /people",
         "GET /events/held",
         "PATCH /content",
+        "POST /content/file",
         "PUT /site/about",
         "PUT /settings/appearance",
         "POST /sermons/sync",
@@ -147,6 +181,7 @@ describe("the build", () => {
     expect(uploads.sort()).toEqual([
       "patchEventsByIdImage",
       "patchPeopleByIdAvatar",
+      "postContentFile",
     ]);
   });
 });
@@ -352,6 +387,492 @@ describe("the content", () => {
     expect(mismatched.status).toBe(400);
 
     for (const path of ["what-we-believe", "Notes"]) {
+      expect((await call("deleteContent", { query: { path } })).status).toBe(
+        204,
+      );
+    }
+  });
+});
+
+describe("the content's files", () => {
+  const pdf = (name = "Bulletin 2026-12-06.pdf", type = "application/pdf") =>
+    new File([new Uint8Array([37, 80, 68, 70])], name, { type });
+
+  const upload = (file: File, path?: string) =>
+    call("postContentFile", {
+      ...(path === undefined ? {} : { query: { path } }),
+      form: { file },
+    });
+
+  it("keeps a file uploaded to a folder as a document of its own type, named by its own name", async () => {
+    await call("postContent", { body: { kind: "folder", name: "Bulletins" } });
+    const made = await upload(pdf(), "Bulletins");
+    expect(made.status).toBe(201);
+    expect(made.body).toMatchObject({
+      slug: "Bulletin 2026-12-06.pdf",
+      title: "Bulletin 2026-12-06.pdf",
+      mime: "application/pdf",
+      size: 4,
+    });
+    const { url } = made.body as { url: string };
+    expect(filed.has(url)).toBe(true);
+
+    const listed = await call("getContent", { query: { path: "Bulletins" } });
+    expect(listed.body).toMatchObject({
+      folder: { name: "Bulletins", size: 4, count: 1 },
+      files: [{ slug: "Bulletin 2026-12-06.pdf", url }],
+    });
+    const read = await call("getContent", {
+      query: { path: "Bulletins/Bulletin%202026-12-06.pdf" },
+    });
+    expect(read.body).toMatchObject({
+      kind: "document",
+      record: { mime: "application/pdf", url },
+    });
+  });
+
+  it("takes a file of any kind, one of none it names as of no kind in particular, and names it as one step of a path", async () => {
+    const made = await upload(new File(["a,b"], "50% of #1?.csv"));
+    expect(made.body).toMatchObject({
+      slug: "50- of -1-.csv",
+      title: "50- of -1-.csv",
+      mime: "application/octet-stream",
+    });
+    const removed = await call("deleteContent", {
+      query: { path: encodeURIComponent("50- of -1-.csv") },
+    });
+    expect(removed.status).toBe(204);
+  });
+
+  it("refuses a name already taken beside it, a folder that is not there, and what is no file to keep, and keeps nothing of any", async () => {
+    const kept = filed.size;
+    const taken = await upload(pdf(), "Bulletins");
+    expect(taken.body).toMatchObject({ status: 409, code: "name_taken" });
+
+    // A folder beside it has the name too.
+    const beside = await upload(pdf("Bulletins"));
+    expect(beside.body).toMatchObject({ status: 409, code: "name_taken" });
+
+    const nowhere = await upload(pdf(), "Nowhere");
+    expect(nowhere.body).toMatchObject({
+      status: 404,
+      code: "content_not_found",
+    });
+
+    const empty = await upload(new File([], "empty.pdf"));
+    expect(empty.status).toBe(400);
+    const article = await upload(
+      pdf("article.json", "application/vnd.bbf.article+json"),
+    );
+    expect(article.status).toBe(400);
+    const large = await upload(
+      new File([new Uint8Array(4 * 1024 * 1024 + 1)], "large.bin"),
+    );
+    expect(large.status).toBe(400);
+
+    expect(filed.size).toBe(kept);
+  });
+
+  it("holds the same name again in another folder", async () => {
+    const top = await upload(pdf());
+    expect(top.status).toBe(201);
+    expect(
+      (
+        await call("deleteContent", {
+          query: { path: "Bulletin%202026-12-06.pdf" },
+        })
+      ).status,
+    ).toBe(204);
+  });
+
+  it("writes a file's name, any step of a path, which is its title too, and nothing on it", async () => {
+    const path = "Bulletins/Bulletin%202026-12-06.pdf";
+    const renamed = await call("putContent", {
+      query: { path },
+      body: { slug: "December 6.pdf", description: "The order of service." },
+    });
+    expect(renamed.body).toMatchObject({
+      slug: "December 6.pdf",
+      title: "December 6.pdf",
+      description: "The order of service.",
+      mime: "application/pdf",
+    });
+
+    const written = await call("patchContent", {
+      query: { path: "Bulletins/December%206.pdf" },
+      body: { body: { type: "root", children: [] } },
+    });
+    expect(written.body).toMatchObject({ status: 409, code: "not_an_article" });
+  });
+
+  it("holds an article to a slug and a title all the same", async () => {
+    await call("postContent", {
+      body: { kind: "document", slug: "giving", title: "Giving" },
+    });
+    const named = await call("putContent", {
+      query: { path: "giving" },
+      body: { slug: "Giving.pdf", title: "Giving" },
+    });
+    expect(named.status).toBe(400);
+    const untitled = await call("putContent", {
+      query: { path: "giving" },
+      body: { slug: "giving" },
+    });
+    expect(untitled.status).toBe(400);
+    await call("deleteContent", { query: { path: "giving" } });
+  });
+
+  it("is no page of the site", async () => {
+    await call("putContent", {
+      query: { path: "Bulletins/December%206.pdf" },
+      body: { slug: "bulletin", title: "Bulletin" },
+    });
+    const read = await call(
+      "getWebContentBySlug",
+      { path: { slug: "bulletin" } },
+      null,
+    );
+    expect(read.status).toBe(404);
+  });
+
+  it("moves a file as any document, and drops it from the store when it is removed", async () => {
+    const moved = await call("patchContent", {
+      query: { path: "Bulletins/bulletin" },
+      body: { parent: [] },
+    });
+    expect(moved.status).toBe(200);
+    const { url } = moved.body as { url: string };
+    expect(filed.has(url)).toBe(true);
+
+    expect(
+      (await call("deleteContent", { query: { path: "bulletin" } })).status,
+    ).toBe(204);
+    expect(filed.has(url)).toBe(false);
+    expect(
+      (await call("deleteContent", { query: { path: "Bulletins" } })).status,
+    ).toBe(204);
+    expect(filed.size).toBe(0);
+  });
+
+  it("asks the scope that writes the content", async () => {
+    const reader = { scopes: ["content:read"], user: admin.user };
+    expect(
+      (await call("postContentFile", { form: { file: pdf() } }, reader)).status,
+    ).toBe(403);
+  });
+});
+
+describe("the site's assets in the content", () => {
+  const read = (path?: string, query: Record<string, string> = {}) =>
+    call("getContent", {
+      query: { ...query, ...(path === undefined ? {} : { path }) },
+    });
+
+  type Listing = {
+    folders: { id: number; name: string }[];
+    files: { id: number; slug: string }[];
+  };
+
+  it("heads the top with the assets' folders and files, each locked, where they are on the site", async () => {
+    await call("postContent", { body: { kind: "folder", name: "Mine" } });
+    const top = (await read()).body as Listing;
+    expect(top.folders).toMatchObject([
+      { name: "css", count: 1, size: 200, locked: true },
+      { name: "images", count: 2, size: 4000, locked: true },
+      { name: "Mine" },
+    ]);
+    expect(top.folders[2]).not.toHaveProperty("locked");
+    expect(top.files[0]).toMatchObject({
+      slug: "favicon.ico",
+      title: "favicon.ico",
+      mime: "image/x-icon",
+      size: 50,
+      url: "/favicon.ico",
+      locked: true,
+    });
+    expect(top.files[0]).not.toHaveProperty("folder");
+    const searched = (await read(undefined, { q: "imag" })).body as Listing;
+    expect(searched.folders.map((folder) => folder.name)).toEqual(["images"]);
+    expect(searched.files).toEqual([]);
+  });
+
+  it("lists a folder of the assets as any folder, each file read at its path on the site", async () => {
+    const images = await read("images");
+    expect(images.body).toMatchObject({
+      kind: "folder",
+      folder: {
+        name: "images",
+        locked: true,
+        updatedAt: "2026-12-01T18:00:00.000Z",
+      },
+      folders: [],
+      files: [
+        { slug: "church.jpg", url: "/images/church.jpg", locked: true },
+        { slug: "tulips.jpg", url: "/images/tulips.jpg", locked: true },
+      ],
+    });
+    const top = (await read()).body as Listing;
+    const ids = [
+      ...top.folders.slice(0, 2),
+      top.files[0]!,
+      ...(images.body as Listing).files,
+    ].map((entry) => entry.id);
+    expect(ids.every((id) => id < 0)).toBe(true);
+  });
+
+  it("searches, filters and sorts a folder of the assets", async () => {
+    const slugs = async (query: Record<string, string>) =>
+      ((await read("images", query)).body as Listing).files.map(
+        (file) => file.slug,
+      );
+    expect(await slugs({ q: "TULIP" })).toEqual(["tulips.jpg"]);
+    expect(await slugs({ sort: "size" })).toEqual(["tulips.jpg", "church.jpg"]);
+    expect(await slugs({ sort: "title", direction: "desc" })).toEqual([
+      "tulips.jpg",
+      "church.jpg",
+    ]);
+    expect(await slugs({ slugStartsWith: "ch" })).toEqual(["church.jpg"]);
+    expect(await slugs({ mimeNotContains: "image/" })).toEqual([]);
+    expect(await slugs({ updatedAtOn: "2026-12-01" })).toHaveLength(2);
+    expect(await slugs({ updatedAtBefore: "2026-12-01" })).toEqual([]);
+  });
+
+  it("reads one asset as a document, and nothing where the path names none", async () => {
+    const one = await read("images/church.jpg");
+    expect(one.body).toMatchObject({
+      kind: "document",
+      record: {
+        slug: "church.jpg",
+        mime: "image/jpeg",
+        url: "/images/church.jpg",
+        locked: true,
+      },
+    });
+    for (const path of ["images/none.jpg", "Images", "favicon.ico/x"]) {
+      expect((await read(path)).status, path).toBe(404);
+    }
+  });
+
+  it("refuses every write of what is built in", async () => {
+    const refused = await Promise.all([
+      call("putContent", {
+        query: { path: "images" },
+        body: { name: "pictures" },
+      }),
+      call("putContent", {
+        query: { path: "favicon.ico" },
+        body: { slug: "mark.ico" },
+      }),
+      call("patchContent", {
+        query: { path: "images/church.jpg" },
+        body: { parent: [] },
+      }),
+      call("patchContent", {
+        query: { path: "css" },
+        body: { parent: ["Mine"] },
+      }),
+      call("patchContent", {
+        query: { path: "favicon.ico" },
+        body: { body: { type: "root", children: [] } },
+      }),
+      call("deleteContent", { query: { path: "favicon.ico" } }),
+      call("deleteContent", { query: { path: "css" } }),
+    ]);
+    for (const answer of refused) {
+      expect(answer.body).toMatchObject({
+        status: 403,
+        code: "content_locked",
+      });
+    }
+    expect(filed.size).toBe(0);
+  });
+
+  it("shows a file uploaded over an asset in its place, and the asset again once it is removed", async () => {
+    const jpg = (name: string) =>
+      new File([new Uint8Array([1, 2])], name, { type: "image/jpeg" });
+    const over = await call("postContentFile", {
+      query: { path: "images" },
+      form: { file: jpg("church.jpg") },
+    });
+    expect(over.status).toBe(201);
+    const { url } = over.body as { url: string };
+    expect(url).toMatch(/^https:\/\/files\.test\//);
+    expect(over.body).not.toHaveProperty("locked");
+
+    // The folder is one folder still: built in, with the file among the assets.
+    const images = (await read("images")).body as Listing & {
+      folder: Record<string, unknown>;
+    };
+    expect(images.folder).toMatchObject({
+      name: "images",
+      locked: true,
+      count: 2,
+      size: 1002,
+    });
+    expect(images.files).toMatchObject([
+      { slug: "church.jpg", url, size: 2 },
+      { slug: "tulips.jpg", url: "/images/tulips.jpg", locked: true },
+    ]);
+    expect(images.files[0]).not.toHaveProperty("locked");
+    const top = (await read()).body as Listing;
+    expect(top.folders).toMatchObject([
+      { name: "css", locked: true },
+      { name: "images", locked: true, count: 2, size: 1002 },
+      { name: "Mine" },
+    ]);
+    expect((await read("images/church.jpg")).body).toMatchObject({
+      record: { slug: "church.jpg", url },
+    });
+
+    // Once more is a name taken, as beside any file.
+    const again = await call("postContentFile", {
+      query: { path: "images" },
+      form: { file: jpg("church.jpg") },
+    });
+    expect(again.body).toMatchObject({ status: 409, code: "name_taken" });
+
+    // It is the admin's own: written, and removed, which shows the asset again.
+    const written = await call("putContent", {
+      query: { path: "images/church.jpg" },
+      body: { slug: "church.jpg", description: "Ours" },
+    });
+    expect(written.body).toMatchObject({ description: "Ours", url });
+    const removed = await call("deleteContent", {
+      query: { path: "images/church.jpg" },
+    });
+    expect(removed.status).toBe(204);
+    expect(filed.has(url)).toBe(false);
+    expect((await read("images/church.jpg")).body).toMatchObject({
+      record: { url: "/images/church.jpg", locked: true },
+    });
+    expect((await read("images")).body).toMatchObject({
+      folder: { name: "images", locked: true, count: 2, size: 4000 },
+      files: [{ slug: "church.jpg", locked: true }, { slug: "tulips.jpg" }],
+    });
+    const gone = await call("deleteContent", {
+      query: { path: "images/church.jpg" },
+    });
+    expect(gone.body).toMatchObject({ status: 403, code: "content_locked" });
+  });
+
+  it("stands a file over an asset at the top, and one renamed or moved to its path", async () => {
+    const ico = new File([new Uint8Array([1])], "favicon.ico", {
+      type: "image/x-icon",
+    });
+    const over = await call("postContentFile", { form: { file: ico } });
+    expect(over.status).toBe(201);
+    const top = (await read()).body as Listing & {
+      files: Record<string, unknown>[];
+    };
+    expect(top.files.filter((file) => file.slug === "favicon.ico")).toEqual([
+      expect.objectContaining({ url: (over.body as { url: string }).url }),
+    ]);
+    // Renamed away, it is a file like any other, and the asset shows again.
+    const renamed = await call("putContent", {
+      query: { path: "favicon.ico" },
+      body: { slug: "tulips.jpg" },
+    });
+    expect(renamed.status).toBe(200);
+    expect((await read("favicon.ico")).body).toMatchObject({
+      record: { url: "/favicon.ico", locked: true },
+    });
+    // Moved to where an asset is, it stands over that one.
+    const moved = await call("patchContent", {
+      query: { path: "tulips.jpg" },
+      body: { parent: ["images"] },
+    });
+    expect(moved.status).toBe(200);
+    expect((await read("images/tulips.jpg")).body).toMatchObject({
+      record: { url: (over.body as { url: string }).url },
+    });
+    expect((await read("tulips.jpg")).status).toBe(404);
+    const removed = await call("deleteContent", {
+      query: { path: "images/tulips.jpg" },
+    });
+    expect(removed.status).toBe(204);
+    expect(filed.size).toBe(0);
+  });
+
+  it("adds to a folder of the assets as to any folder", async () => {
+    const png = new File([new Uint8Array([1])], "new.png", {
+      type: "image/png",
+    });
+    const made = await Promise.all([
+      call("postContentFile", { query: { path: "css" }, form: { file: png } }),
+      call("postContent", {
+        query: { path: "images" },
+        body: { kind: "folder", name: "Staff" },
+      }),
+    ]);
+    expect(made.map((answer) => answer.status)).toEqual([201, 201]);
+    expect((await read("css")).body).toMatchObject({
+      folder: { name: "css", locked: true, count: 2, size: 201 },
+      files: [
+        { slug: "base.css", locked: true },
+        { slug: "new.png", size: 1 },
+      ],
+    });
+    expect((await read("images")).body).toMatchObject({
+      folder: { locked: true, count: 3 },
+      folders: [{ name: "Staff" }],
+    });
+    const moved = await call("patchContent", {
+      query: { path: "css/new.png" },
+      body: { parent: ["images", "Staff"] },
+    });
+    expect(moved.status).toBe(200);
+    for (const path of ["images/Staff/new.png", "images/Staff"]) {
+      expect((await call("deleteContent", { query: { path } })).status).toBe(
+        204,
+      );
+    }
+    // The folders are the assets' still, with a row each now or none.
+    const kept = await Promise.all(
+      ["css", "images"].map((path) =>
+        call("deleteContent", { query: { path } }),
+      ),
+    );
+    for (const answer of kept) {
+      expect(answer.body).toMatchObject({ code: "content_locked" });
+    }
+    expect((await read("css")).body).toMatchObject({
+      folder: { locked: true, count: 1, size: 200 },
+    });
+  });
+
+  it("keeps a folder or an article off an asset's name, and a file off a folder of theirs", async () => {
+    const file = new File([new Uint8Array([1])], "images", {
+      type: "image/png",
+    });
+    const taken = await Promise.all([
+      call("postContent", { body: { kind: "folder", name: "images" } }),
+      call("postContent", { body: { kind: "folder", name: "favicon.ico" } }),
+      call("postContent", {
+        body: { kind: "document", slug: "css", title: "CSS" },
+      }),
+      call("postContentFile", { form: { file } }),
+      call("putContent", { query: { path: "Mine" }, body: { name: "images" } }),
+    ]);
+    for (const answer of taken) {
+      expect(answer.body).toMatchObject({ status: 409, code: "name_taken" });
+    }
+    expect(filed.size).toBe(0);
+    // A name is the assets' as it is written, and under a folder it is anyone's.
+    const other = await call("postContent", {
+      body: { kind: "folder", name: "Images" },
+    });
+    expect(other.status).toBe(201);
+    const inside = await call("postContent", {
+      query: { path: "Mine" },
+      body: { kind: "folder", name: "images" },
+    });
+    expect(inside.status).toBe(201);
+    const moved = await call("patchContent", {
+      query: { path: "Mine/images" },
+      body: { parent: [] },
+    });
+    expect(moved.body).toMatchObject({ status: 409, code: "name_taken" });
+    for (const path of ["Mine/images", "Mine", "Images"]) {
       expect((await call("deleteContent", { query: { path } })).status).toBe(
         204,
       );
