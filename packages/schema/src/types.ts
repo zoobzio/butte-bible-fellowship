@@ -92,7 +92,12 @@ import type {
   siteContent,
 } from "./models/blocks";
 import type { connectPage, connectRecord } from "./models/connect";
-import type { contentRecord, contentRecords, mime } from "./models/content";
+import type {
+  contentRecord,
+  contentRecords,
+  mime,
+  storedFile,
+} from "./models/content";
 import type {
   churchEvent,
   churchEvents,
@@ -219,6 +224,8 @@ export type Mime = z.infer<typeof mime>;
 export type ContentRecord = z.infer<typeof contentRecord>;
 
 export type ContentRecords = z.infer<typeof contentRecords>;
+
+export type StoredFile = z.infer<typeof storedFile>;
 
 export type ContentPath = z.infer<typeof contentPath>;
 

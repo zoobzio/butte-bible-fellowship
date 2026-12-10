@@ -2,9 +2,11 @@ import type {
   Appearance,
   ChurchEvent,
   ConnectDocument,
+  ContentLocation,
   PageDocument,
   Sermon,
   StaffMember,
+  StoredFile,
 } from "@bbf/schema/types";
 
 /**
@@ -56,4 +58,14 @@ export interface SiteProvider {
    * @throws ContentNotFound when no page goes by the slug.
    */
   page(slug: string): Promise<PageDocument>;
+
+  /**
+   * The file of the content a path names, the folders it is filed under
+   * and last its own name: what kind of file it is, and where its store
+   * keeps it, for whoever serves it at that path. One of the site's own
+   * assets is no file of the store, and is not found here.
+   *
+   * @throws ContentNotFound when the path names no file: nothing, a folder, or an article.
+   */
+  file(path: ContentLocation): Promise<StoredFile>;
 }

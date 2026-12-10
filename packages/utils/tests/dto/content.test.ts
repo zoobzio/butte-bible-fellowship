@@ -1,7 +1,11 @@
-import { contentRecord, page } from "@bbf/schema";
+import { contentRecord, page, storedFile } from "@bbf/schema";
 import { describe, expect, it } from "vitest";
 
-import { toContentDocument, toContentRecord } from "../../src/dto/content";
+import {
+  toContentDocument,
+  toContentRecord,
+  toStoredFile,
+} from "../../src/dto/content";
 
 const heading = (tagName: string, value: string, properties = {}) => ({
   type: "element",
@@ -138,5 +142,23 @@ describe("toContentDocument", () => {
       data: { matter: { title: "Membership" } },
       children: [],
     });
+  });
+});
+
+describe("toStoredFile", () => {
+  it("is a file as whoever serves it reads it: its kind, its size, where it is kept, its date as text", () => {
+    const file = toStoredFile({
+      mime: "application/pdf",
+      size: 2048,
+      url: "https://files.test/content/Bulletin-x7Yq.pdf",
+      updated_at: new Date("2026-10-18T09:30:00.000Z"),
+    });
+    expect(file).toEqual({
+      mime: "application/pdf",
+      size: 2048,
+      url: "https://files.test/content/Bulletin-x7Yq.pdf",
+      updatedAt: "2026-10-18T09:30:00.000Z",
+    });
+    expect(storedFile.parse(file)).toEqual(file);
   });
 });

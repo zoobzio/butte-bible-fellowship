@@ -208,7 +208,12 @@ About Us has. The pages migration makes its row too.
 `web.content.fetch` is a page written in the admin, by its slug, with
 its title, description and body, and `web.content.list` the slug of
 every one: both read the articles alone, a file of the content being no
-page of the site. `admin.content` has `list`, `fetch`, `create`, `update` and
+page of the site. `web.content.file` is a file by its path, `path` its
+steps as a JSON array, the names of the folders it is filed under and last
+its own: its media type, its size, where its store keeps it and when it
+was last changed, or nothing where the path names no file, an article
+among what is none. It walks the folders as the admin does, so the `web`
+role reads a folder's name and where it is, and no other column of one. `admin.content` has `list`, `fetch`, `create`, `update` and
 `delete`, by `id`, and `body`, what is written on the page, on its own:
 `create` and `update` write the metadata — the slug, the title and the
 description — and leave the body alone, and `create` takes the `folder_id`

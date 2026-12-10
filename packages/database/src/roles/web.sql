@@ -3,6 +3,11 @@
 -- are all read, as is how the site looks.
 GRANT SELECT ON events, sermons, content, about, connect, appearance TO web;
 
+-- A file of the content is read at its path, the names of the folders it
+-- is filed under and last its own: the site walks the folders to find it,
+-- and reads no more of one than its name and where it is.
+GRANT SELECT (id, parent_id, name) ON folders TO web;
+
 -- The pages of the site, the tree the preset keeps: the site reads the
 -- ones that are on it, through the preset's queries of the published,
 -- which leave out a draft and every page under one.

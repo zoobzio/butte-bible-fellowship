@@ -20,7 +20,7 @@ the admin makes is on the site at once. That Postgres is gone when the API
 stops. To keep what is written, run them over a database in Docker:
 
 ```sh
-make dev          # Postgres, the site at :3000, the admin at :3001 and the API at :3002, detached
+make dev          # Postgres, the site at :3000, the admin at :3001, the API at :3002 and the CDN at :3003, detached
 make logs         # follow their output; `make up` runs them in the foreground
 make psql         # a shell on the database
 make down         # stop; `make reset` also drops the database
@@ -37,6 +37,13 @@ the API's `BEZOAR_DRIVER` and `BEZOAR_URL`:
 ```sh
 BEZOAR_DRIVER=pg BEZOAR_URL=postgres://postgres:postgres@localhost:5432/bbf pnpm dev
 ```
+
+The content's files and the site's assets are each read at their path
+from the CDN, `http://localhost:3003`: a file uploaded to `Bulletins` in
+the admin's content is at `http://localhost:3003/Bulletins/<its name>`,
+and the asset `images/church.jpg` at
+`http://localhost:3003/images/church.jpg`. [`apps/cdn`](apps/cdn) says how
+it finds them.
 
 Signing in to the admin is the API's to do: Google's OAuth client, the
 session's secret and the admin's origin are set in `apps/api/.env`, as

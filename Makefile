@@ -6,7 +6,7 @@ help: ## Show available commands
 install: ## Install dependencies
 	pnpm install
 
-dev: install ## Start Postgres, the site, the admin app and the API in Docker, detached
+dev: install ## Start Postgres, the site, the admin app, the API and the CDN in Docker, detached
 	docker compose up --build -d
 
 build: ## Build the app
@@ -18,7 +18,7 @@ generate: ## Generate the static site
 preview: ## Preview the production build
 	pnpm preview
 
-up: install ## Start Postgres, the site, the admin app and the API in Docker, in the foreground
+up: install ## Start Postgres, the site, the admin app, the API and the CDN in Docker, in the foreground
 	docker compose up --build
 
 logs: ## Follow the Docker environment's logs

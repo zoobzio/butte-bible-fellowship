@@ -9,6 +9,7 @@ import {
   contentEntry,
   contentFile,
   contentForm,
+  fileAddress,
   fileBody,
   fileForm,
   contentMove,
@@ -50,6 +51,17 @@ describe("contentPath", () => {
     expect(contentPath.safeParse({ slug: "About Us" }).success).toBe(false);
     expect(contentPath.safeParse({ slug: "events/extra" }).success).toBe(false);
     expect(contentPath.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("fileAddress", () => {
+  it("is the path of a file, as an address writes it", () => {
+    const address = { path: "Bulletins/Bulletin%202026-12-06.pdf" };
+    expect(fileAddress.parse(address)).toEqual(address);
+  });
+
+  it("names a path: a file is at none of the top's", () => {
+    expect(fileAddress.safeParse({}).success).toBe(false);
   });
 });
 

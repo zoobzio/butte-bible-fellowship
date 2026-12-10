@@ -5,6 +5,8 @@ export type ContentRow = Row<Contract, "web.content.fetch">;
 
 export type ContentRecordRow = Row<Contract, "admin.content.fetch">;
 
+export type StoredFileRow = Row<Contract, "web.content.file">;
+
 export type AboutRow = Row<Contract, "web.about.fetch">;
 
 export type AboutRecordRow = Row<Contract, "admin.about.fetch">;

@@ -44,6 +44,17 @@ for the pages with a table of their own, and `/web/content/{slug}` for a
 page written in the admin, which the site addresses by its slug alone,
 wherever the admin has it filed.
 
+A file of the content is no page, and the site addresses it by its path.
+`GET /web/file?path=` answers the path with the file there, the names of
+the folders it is filed under and last its own: its media type, its size,
+and where its store keeps it. It is what whoever serves the content's
+files at their paths asks, to read each from the store: a file keeps its
+path's address however the store's own address of it changes. A path that
+names nothing, a folder, or an article is a 404, `content_not_found`, and
+so is one of the site's own assets, which no store keeps: an asset is
+served from where it is built, and a file uploaded over one is found here
+in its place.
+
 A page of the tree, the home page at its root, is served as what it is
 made of. `GET /web/page?path=` is the published page at the path, as the
 preset's `GET /published/page` answers with it, and under `entries` each

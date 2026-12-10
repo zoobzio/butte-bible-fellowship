@@ -163,9 +163,14 @@ export const createSdk = client({
     blocks: {
       answer: op("post", "/web/blocks").with(...search),
     },
-    /** A page written in the admin, by its slug, as the document the site renders. */
+    /**
+     * A page written in the admin, by its slug, as the document the site
+     * renders, and a file of the content, by the `path` of its query, as
+     * where its store keeps it.
+     */
     content: {
       get: op("get", "/web/content/{slug}").with(...read),
+      file: op("get", "/web/file").with(...read),
     },
   },
 });

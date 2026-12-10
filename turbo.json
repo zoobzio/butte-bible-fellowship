@@ -32,6 +32,10 @@
       "dependsOn": ["^build"],
       "outputs": [".vercel/output/**"]
     },
+    "@bbf/cdn#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".vercel/output/**"]
+    },
     "@bbf/admin#typecheck": {
       "dependsOn": ["^build"],
       "outputs": []

@@ -70,5 +70,19 @@ services:
       - path: apps/api/.env
         required: false
 
+  cdn:
+    <<: *app
+    command: pnpm --filter @bbf/cdn dev --host 0.0.0.0
+    ports:
+      - "3003:3003"
+    environment:
+      # The CDN holds no content: it asks the API what file is at a path.
+      API_HOST: http://api:3002/api
+      # A file the API keeps itself is addressed under the admin's origin,
+      # which is the browser's: here it is read from the API.
+      PUBLIC_ORIGIN: http://localhost:3001
+    depends_on:
+      - api
+
 volumes:
   pgdata:

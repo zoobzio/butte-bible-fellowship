@@ -1,0 +1,29 @@
+{
+  "name": "@bbf/cdn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env node_modules/listhen/bin/listhen.mjs --watch --port 3003 src/function.ts",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bbf/assets": "workspace:*",
+    "@bbf/schema": "workspace:*",
+    "@bbf/sdk": "workspace:*",
+    "openapi-press": "catalog:"
+  },
+  "devDependencies": {
+    "@bbf/toolbox": "workspace:*",
+    "@parcel/watcher": "catalog:",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "listhen": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

@@ -880,6 +880,96 @@ describe("the site's assets in the content", () => {
   });
 });
 
+describe("the files the site reads", () => {
+  const pdf = (name: string) =>
+    new File([new Uint8Array([37, 80, 68, 70])], name, {
+      type: "application/pdf",
+    });
+
+  const at = (path: string) => call("getWebFile", { query: { path } }, null);
+
+  it("answers a path with the file there, and where its store keeps it, with no caller asked", async () => {
+    await call("postContent", { body: { kind: "folder", name: "Handouts" } });
+    await call("postContent", {
+      query: { path: "Handouts" },
+      body: { kind: "folder", name: "2026" },
+    });
+    const made = await call("postContentFile", {
+      query: { path: "Handouts/2026" },
+      form: { file: pdf("Order of service.pdf") },
+    });
+    const { url, updatedAt } = made.body as { url: string; updatedAt: string };
+
+    const read = await at("Handouts/2026/Order%20of%20service.pdf");
+    expect(read.status).toBe(200);
+    expect(read.body).toEqual({
+      mime: "application/pdf",
+      size: 4,
+      url,
+      updatedAt,
+    });
+  });
+
+  it("follows a file as it is renamed and moved, its store's address of it the same", async () => {
+    const made = await call("postContentFile", {
+      form: { file: pdf("Draft.pdf") },
+    });
+    const { url } = made.body as { url: string };
+    await call("putContent", {
+      query: { path: "Draft.pdf" },
+      body: { slug: "Final.pdf" },
+    });
+    await call("patchContent", {
+      query: { path: "Final.pdf" },
+      body: { parent: ["Handouts"] },
+    });
+
+    expect((await at("Draft.pdf")).status).toBe(404);
+    expect((await at("Final.pdf")).status).toBe(404);
+    expect((await at("Handouts/Final.pdf")).body).toMatchObject({ url });
+
+    await call("deleteContent", { query: { path: "Handouts/Final.pdf" } });
+    expect((await at("Handouts/Final.pdf")).status).toBe(404);
+  });
+
+  it("answers 404 where a path names no file: nothing, a folder, an article, or an asset no store keeps", async () => {
+    await call("postContent", {
+      body: { kind: "document", slug: "handbook", title: "Handbook" },
+    });
+    for (const path of [
+      "nowhere.pdf",
+      "Handouts",
+      "Handouts/2026",
+      "Nowhere/Order%20of%20service.pdf",
+      "handbook",
+      "images/church.jpg",
+      "favicon.ico",
+    ]) {
+      const missing = await at(path);
+      expect(missing.status, path).toBe(404);
+      expect(missing.body, path).toMatchObject({ code: "content_not_found" });
+    }
+  });
+
+  it("reads a file uploaded over an asset, at the asset's path", async () => {
+    const made = await call("postContentFile", {
+      query: { path: "images" },
+      form: { file: pdf("church.jpg") },
+    });
+    const { url } = made.body as { url: string };
+    expect((await at("images/church.jpg")).body).toMatchObject({ url });
+    await call("deleteContent", { query: { path: "images/church.jpg" } });
+    expect((await at("images/church.jpg")).status).toBe(404);
+  });
+
+  it("refuses a path that could name nothing, and a request with none", async () => {
+    for (const path of ["a/../b", "100%"]) {
+      expect((await at(path)).status, path).toBe(400);
+    }
+    expect((await call("getWebFile", {}, null)).status).toBe(400);
+  });
+});
+
 describe("the pages the site reads", () => {
   it("serves a page written in the admin by its slug alone, wherever it is filed", async () => {
     await call("postContent", { body: { kind: "folder", name: "Filed" } });

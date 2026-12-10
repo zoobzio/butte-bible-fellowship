@@ -14,6 +14,14 @@ export const contentPath = z.object({
   }),
 });
 
+export const fileAddress = z.object({
+  path: z.string().meta({
+    description:
+      "The path of a file of the content: the names of the folders it is filed under from the top down, and last its own name, between slashes, each encoded as part of a URL.",
+    examples: ["Bulletins/Bulletin%202026-12-06.pdf"],
+  }),
+});
+
 export const CONTENT_SORT_KEYS = [
   "title",
   "slug",

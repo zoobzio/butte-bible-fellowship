@@ -12,12 +12,14 @@ import {
   drawnPage,
   eventPath,
   eventsQuery,
+  fileAddress,
   pageDocument,
   sermon,
   sermonPath,
   sermons,
   sermonsQuery,
   staffMembers,
+  storedFile,
 } from "@bbf/schema";
 import { pageAddress } from "@zoobzio/schema/wire";
 import { BadRequestException, NotFoundException, apiary } from "open-apiary";
@@ -25,6 +27,7 @@ import { BadRequestException, NotFoundException, apiary } from "open-apiary";
 import { DrawnPagesContract, SiteContract } from "../contracts/web";
 import { ContentNotFound } from "../exceptions/content";
 import { EventNotFound, SermonNotFound } from "../exceptions/records";
+import { toLocation } from "../utils/paths";
 
 /** How the site looks over what its theme says, as the site reads it. */
 export const getWebAppearance = apiary
@@ -126,6 +129,26 @@ export const getWebContentBySlug = apiary
     summary: "Get a page by its slug, as the site renders it",
     description:
       "A page written in the admin as a document: the tree of what is written on it, every heading with an id, and its title and description as its front matter. The slug alone names it, whatever folder the admin has it filed in. It asks for no caller.",
+  });
+
+/**
+ * A file of the content, by its path: what whoever serves the content's
+ * files at their paths asks, to learn where the store keeps one. A path
+ * that could name nothing is a bad request.
+ */
+export const getWebFile = apiary
+  .GET("/web/file", { query: fileAddress }, storedFile)
+  .handle((ctx, input) => {
+    const path = toLocation(input.query.path);
+    if (path === undefined) throw new BadRequestException("Invalid path");
+    return ctx.resolve(SiteContract).file(path);
+  })
+  .withExceptions(BadRequestException, ContentNotFound)
+  .withTags("web")
+  .withSpec({
+    summary: "Get the file at a path of the content",
+    description:
+      "The file of the content `path` names, the names of the folders it is filed under and last its own: its media type, its size, and where its store keeps it, which is where to read it. A path that names nothing, a folder, or an article, which is a page and read by its slug, is a 404, and so is one of the site's own assets, which no store keeps. It asks for no caller.",
   });
 
 /**

@@ -1,8 +1,8 @@
-import type { ContentRecord } from "@bbf/schema/types";
+import type { ContentRecord, StoredFile } from "@bbf/schema/types";
 
 import { hast } from "@bbf/schema";
 
-import type { ContentRecordRow, ContentRow } from "../types";
+import type { ContentRecordRow, ContentRow, StoredFileRow } from "../types";
 import type { ContentDocument } from "./document";
 
 import { toDocument } from "./document";
@@ -30,3 +30,15 @@ export const toContentDocument = (row: ContentRow): ContentDocument =>
     { title: row.title, description: row.description ?? undefined },
     row.body,
   );
+
+/**
+ * A file as whoever serves it at its path reads it: its kind, its size
+ * and where its store keeps it. A file's row holds where it is read: the
+ * database keeps no file without.
+ */
+export const toStoredFile = (row: StoredFileRow): StoredFile => ({
+  mime: row.mime,
+  size: row.size,
+  url: row.url!,
+  updatedAt: row.updated_at.toISOString(),
+});

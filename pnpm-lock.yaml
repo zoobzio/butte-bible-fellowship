@@ -428,6 +428,43 @@ importers:
         specifier: 'catalog:'
         version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@26.2.0)(@vitest/coverage-v8@5.0.3)(happy-dom@20.11.6)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  apps/cdn:
+    dependencies:
+      '@bbf/assets':
+        specifier: workspace:*
+        version: link:../../packages/assets
+      '@bbf/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      '@bbf/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      openapi-press:
+        specifier: 'catalog:'
+        version: 0.1.3
+    devDependencies:
+      '@bbf/toolbox':
+        specifier: workspace:*
+        version: link:../../packages/toolbox
+      '@parcel/watcher':
+        specifier: 'catalog:'
+        version: 2.6.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.2.0
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
+      listhen:
+        specifier: 'catalog:'
+        version: 1.10.1(@parcel/watcher@2.6.0)(srvx@1.0.5)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@26.2.0)(@vitest/coverage-v8@5.0.3)(happy-dom@20.11.6)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))
+
   apps/web:
     dependencies:
       '@bbf/assets':

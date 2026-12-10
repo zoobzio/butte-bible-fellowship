@@ -128,3 +128,27 @@ export const contentRecords = z.array(contentRecord).meta({
   description:
     "The documents filed in one folder, or at the top, as the admin lists them: by title.",
 });
+
+export const storedFile = z
+  .object({
+    mime,
+    size: documentSize.meta({
+      description: "How much the file holds, in bytes.",
+    }),
+    url: z.url().meta({
+      description:
+        "Where the file is read in the store it is kept in. It is the store's own address of it, which changes when the file is replaced: whoever serves the file at its path reads it here.",
+      examples: [
+        "https://example.public.blob.vercel-storage.com/content/Bulletin-x7Yq.pdf",
+      ],
+    }),
+    updatedAt: z.iso.datetime().meta({
+      description: "When its row was last changed.",
+      examples: ["2026-10-17T18:00:00.000Z"],
+    }),
+  })
+  .meta({
+    id: "StoredFile",
+    description:
+      "A file of the content, as whoever serves it at its path reads it: what kind of file it is, how much it holds, and where its store keeps it.",
+  });

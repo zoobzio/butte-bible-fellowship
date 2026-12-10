@@ -1,3 +1,4 @@
+import type { ContentLocation } from "@bbf/schema/types";
 import type { Resolver } from "open-apiary";
 import type { WebDatabase } from "../types/database";
 import type { SiteProvider } from "../types/web";
@@ -10,6 +11,7 @@ import {
   toContentDocument,
   toSermon,
   toStaffMember,
+  toStoredFile,
 } from "@bbf/utils";
 import { NotFoundException } from "open-apiary";
 
@@ -80,5 +82,13 @@ export default class PublishedSite implements SiteProvider {
     const row = await this.db.content.fetch.first({ slug });
     if (row === null) throw new ContentNotFound("Page not found");
     return toContentDocument(row);
+  }
+
+  async file(path: ContentLocation) {
+    const row = await this.db.content.file.first({
+      path: JSON.stringify(path),
+    });
+    if (row === null) throw new ContentNotFound("File not found");
+    return toStoredFile(row);
   }
 }

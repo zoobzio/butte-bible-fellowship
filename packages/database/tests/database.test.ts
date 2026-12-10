@@ -117,6 +117,7 @@ describe("the build", () => {
       "web.appearance.fetch",
       "web.connect.fetch",
       "web.content.fetch",
+      "web.content.file",
       "web.content.list",
       "web.events.fetch",
       "web.events.list",
@@ -133,7 +134,7 @@ describe("the build", () => {
         .map((name) => name.split(".")[0])
         .filter((group, at, groups) => groups.indexOf(group) === at),
     ).toEqual(["identities", "pages", "users", "views"]);
-    expect(names).toHaveLength(97);
+    expect(names).toHaveLength(98);
   });
 });
 
@@ -1011,6 +1012,54 @@ describe("admin.content", () => {
         WRITTEN,
       );
       await db.admin.content.delete({ id: made!.id });
+    });
+
+    it("is read by the site at its path, the folders it is filed under and its own name", async () => {
+      const at = (...path: string[]) =>
+        db.web.content.file.first({ path: JSON.stringify(path) });
+      const year = await db.admin.folders.create.first({ name: "2026" });
+      const month = await db.admin.folders.create.first({
+        name: "December",
+        parent_id: year!.id,
+      });
+      const top = await db.admin.content.store.first(bulletin);
+      const filed = await db.admin.content.store.first({
+        ...bulletin,
+        folder_id: month!.id,
+        size: 4096,
+        url: "https://files.test/content/Bulletin-k2Pd.pdf",
+      });
+
+      // At the top its name alone is its path, and under folders theirs
+      // lead to it: each path its own file.
+      const read = await at(bulletin.slug);
+      expect(read).toEqual({
+        mime: PDF,
+        size: 2048,
+        url: bulletin.url,
+        updated_at: expect.any(Date),
+      });
+      expect(await at("2026", "December", bulletin.slug)).toMatchObject({
+        size: 4096,
+        url: "https://files.test/content/Bulletin-k2Pd.pdf",
+      });
+
+      // A path short of the file, past it, through a folder that is not
+      // there, or of no steps at all names no file.
+      expect(await at("2026", bulletin.slug)).toBeNull();
+      expect(await at("December", bulletin.slug)).toBeNull();
+      expect(await at("2026", "December")).toBeNull();
+      expect(await at("2026", "December", bulletin.slug, "more")).toBeNull();
+      expect(await at("2025", "December", bulletin.slug)).toBeNull();
+      expect(await at()).toBeNull();
+      // An article is no file, though a path names it.
+      expect(await at(WRITTEN[0]!)).toBeNull();
+
+      await db.admin.content.delete({ id: top!.id });
+      await db.admin.content.delete({ id: filed!.id });
+      expect(await at(bulletin.slug)).toBeNull();
+      await db.admin.folders.delete({ id: month!.id });
+      await db.admin.folders.delete({ id: year!.id });
     });
 
     it("is a file or an article, never both and never neither", async () => {
@@ -3326,12 +3375,15 @@ describe("roles", () => {
           /^(admin\.)?pages\.(branch|fetch|mark|tree|published\.\w+)$/.test(
             name,
           ) ||
+          // Of a folder, web reads its name and where it is, which is
+          // all a walk of a path reads: its totals and its dates are not.
+          name === "admin.folders.walk" ||
           (/^(admin|web)\./.test(name) &&
             !name.startsWith("admin.folders.") &&
             !name.startsWith("admin.changes.") &&
             // The people's private columns are not web's to read.
             !name.startsWith("admin.people.") &&
-            /\.(batch|fetch|list|locate|upcoming|weekly)$/.test(name)),
+            /\.(batch|fetch|file|list|locate|upcoming|weekly)$/.test(name)),
       ),
     );
     expect(
@@ -3439,6 +3491,21 @@ describe("roles", () => {
     expect(
       await web.web.events.fetch.first({ slug: "prayer-meeting" }),
     ).not.toBeNull();
+  });
+
+  it("lets web walk the folders to a file, by their names and no more of them", async () => {
+    expect(
+      await web.web.content.file.first({ path: JSON.stringify(["nope.pdf"]) }),
+    ).toBeNull();
+    expect(
+      await web.build.selectFrom("folders").select(["id", "name"]).execute(),
+    ).toEqual([]);
+    await expect(
+      web.build.selectFrom("folders").select("created_at").execute(),
+    ).rejects.toThrow(/permission denied for table folders/);
+    await expect(
+      web.build.deleteFrom("folders").where("name", "=", "2026").execute(),
+    ).rejects.toThrow(/permission denied for table folders/);
   });
 
   it("refuses a write of a page as web, by name and in the database", async () => {

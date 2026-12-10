@@ -7,6 +7,7 @@ import {
   contentRecords,
   fileName,
   mime,
+  storedFile,
 } from "../../src/models/content";
 
 const BODY = {
@@ -212,5 +213,24 @@ describe("fileName", () => {
     expect(fileName.safeParse("a".repeat(FILE_NAME_LENGTH + 1)).success).toBe(
       false,
     );
+  });
+});
+
+describe("storedFile", () => {
+  const FILE = {
+    mime: "application/pdf",
+    size: 2048,
+    url: "https://files.test/content/Bulletin-x7Yq.pdf",
+    updatedAt: "2026-10-18T09:30:00.000Z",
+  };
+
+  it("is a file as whoever serves it reads it: its kind, its size and where its store keeps it", () => {
+    expect(storedFile.parse(FILE)).toEqual(FILE);
+  });
+
+  it("is read in a store, and not at a path of the site", () => {
+    for (const url of ["/images/church.jpg", "", undefined]) {
+      expect(storedFile.safeParse({ ...FILE, url }).success, url).toBe(false);
+    }
   });
 });
