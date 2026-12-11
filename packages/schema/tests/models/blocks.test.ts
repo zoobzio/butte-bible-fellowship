@@ -10,6 +10,8 @@ import {
   cardsProps,
   drawnPage,
   eventsBlock,
+  headerBlock,
+  headerProps,
   heroBlock,
   heroProps,
   KINDS,
@@ -30,6 +32,11 @@ const HERO = {
   action: "Learn More",
   link: "/about-us",
   image: "/images/church.jpg",
+};
+
+const HEADER = {
+  title: "About Us",
+  description: "A clean canvas.",
 };
 
 const PROSE = {
@@ -129,6 +136,25 @@ describe("heroBlock", () => {
       image: "",
     };
     expect(heroBlock.parse(empty)).toEqual(empty);
+  });
+});
+
+describe("headerBlock", () => {
+  it("is the title of a page, and what the page says of itself", () => {
+    expect(headerBlock.parse(HEADER)).toEqual(HEADER);
+    expect(headerBlock.parse({ title: "About Us" })).toEqual({
+      title: "About Us",
+    });
+  });
+
+  it("takes a line left out as an empty string, as a form sends one", () => {
+    const empty = { title: "About Us", description: "" };
+    expect(headerBlock.parse(empty)).toEqual(empty);
+  });
+
+  it("is no header without a title", () => {
+    expect(headerBlock.safeParse({}).success).toBe(false);
+    expect(headerBlock.safeParse({ title: "" }).success).toBe(false);
   });
 });
 
@@ -244,6 +270,18 @@ describe("heroProps", () => {
   });
 });
 
+describe("headerProps", () => {
+  it("is what the header draws: a title, and the line under it where it has one", () => {
+    expect(headerProps.parse(HEADER)).toEqual(HEADER);
+    expect(headerProps.parse({ title: "About Us" })).toEqual({
+      title: "About Us",
+    });
+    expect(
+      headerProps.safeParse({ description: "A clean canvas." }).success,
+    ).toBe(false);
+  });
+});
+
 describe("proseProps", () => {
   it("is the tree of what was written", () => {
     const drawn = {
@@ -349,9 +387,10 @@ describe("BLOCKS", () => {
     }
   });
 
-  it("ties the hero and the prose to renderers of their own, the events to the list and the sermons to the cards", () => {
+  it("ties the hero, the header and the prose to renderers of their own, the events to the list and the sermons to the cards", () => {
     expect(BLOCK_TYPES.map((type) => [type, BLOCKS[type].renderer])).toEqual([
       ["hero", "hero"],
+      ["header", "header"],
       ["prose", "prose"],
       ["events", "list"],
       ["sermons", "cards"],
@@ -360,6 +399,10 @@ describe("BLOCKS", () => {
 
   it("reads each block by its payload, and answers it with its renderer's props", () => {
     expect(BLOCKS.hero).toMatchObject({ payload: heroBlock, props: heroProps });
+    expect(BLOCKS.header).toMatchObject({
+      payload: headerBlock,
+      props: headerProps,
+    });
     expect(BLOCKS.prose).toMatchObject({
       payload: proseBlock,
       props: proseProps,
@@ -377,7 +420,13 @@ describe("BLOCKS", () => {
 
 describe("blockType", () => {
   it("is a block the site has, and nothing else", () => {
-    expect(blockType.options).toEqual(["hero", "prose", "events", "sermons"]);
+    expect(blockType.options).toEqual([
+      "hero",
+      "header",
+      "prose",
+      "events",
+      "sermons",
+    ]);
     expect(blockType.safeParse("gallery").success).toBe(false);
   });
 });

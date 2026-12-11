@@ -4,7 +4,6 @@ import type { WebDatabase } from "../types/database";
 import type { SiteProvider } from "../types/web";
 
 import {
-  toAboutDocument,
   toAppearance,
   toChurchEvent,
   toConnectDocument,
@@ -64,12 +63,6 @@ export default class PublishedSite implements SiteProvider {
   async staff() {
     const rows = await this.db.staff.list();
     return rows.map(toStaffMember);
-  }
-
-  async about() {
-    const row = await this.db.about.fetch.first();
-    if (row === null) throw new NotFoundException("Page not found");
-    return toAboutDocument(row);
   }
 
   async connect() {

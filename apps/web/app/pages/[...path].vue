@@ -27,12 +27,20 @@ if (!page.value) {
   });
 }
 
-useHead(() => ({
-  title: page.value?.title,
-  meta: page.value?.description
-    ? [{ name: "description", content: page.value.description }]
-    : [],
-}));
+/*
+ * The tab reads as the other pages' do: the page, then the church. The
+ * home page's title is the site's own, and stands as it is written.
+ */
+useHead(() => {
+  const read = page.value;
+  if (!read) return {};
+  return {
+    title: read.path === "/" ? read.title : `${read.title} – ${$t.site.name()}`,
+    meta: read.description
+      ? [{ name: "description", content: read.description }]
+      : [],
+  };
+});
 </script>
 
 <template>

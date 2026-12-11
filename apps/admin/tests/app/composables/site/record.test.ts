@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ABOUT_PAGE, CONNECT_PAGE } from "#test/support/records";
-import { useAboutRecord, useConnectRecord } from "~/composables/site/record";
+import { CONNECT_PAGE } from "#test/support/records";
+import { useConnectRecord } from "~/composables/site/record";
 
-describe("useAboutRecord", () => {
-  it("reads About Us from the admin's API, which has one", async () => {
-    const fetch = vi.fn(async () => ABOUT_PAGE);
+describe("useConnectRecord", () => {
+  it("reads the connect page from the admin's API, which has one", async () => {
+    const fetch = vi.fn(async () => CONNECT_PAGE);
     vi.stubGlobal("$fetch", fetch);
-    expect((await useAboutRecord()).data.value).toEqual(ABOUT_PAGE);
-    expect(fetch).toHaveBeenCalledWith("/api/site/about", {});
+    expect((await useConnectRecord()).data.value).toEqual(CONNECT_PAGE);
+    expect(fetch).toHaveBeenCalledWith("/api/site/connect", {});
   });
 
   it("reads nothing when the page's row is missing", async () => {
@@ -18,7 +18,7 @@ describe("useAboutRecord", () => {
         throw Object.assign(new Error("404"), { status: 404 });
       }),
     );
-    expect((await useAboutRecord()).data.value).toBeNull();
+    expect((await useConnectRecord()).data.value).toBeNull();
   });
 
   it("passes on what else goes wrong, and refuses what is not the page", async () => {
@@ -28,24 +28,10 @@ describe("useAboutRecord", () => {
         throw new Error("The server is away.");
       }),
     );
-    await expect(useAboutRecord()).rejects.toThrow("The server is away.");
+    await expect(useConnectRecord()).rejects.toThrow("The server is away.");
     vi.stubGlobal(
       "$fetch",
-      vi.fn(async () => ({ updatedAt: ABOUT_PAGE.updatedAt })),
-    );
-    await expect(useAboutRecord()).rejects.toThrow();
-  });
-});
-
-describe("useConnectRecord", () => {
-  it("reads the connect page from the admin's API, and refuses what is not it", async () => {
-    const fetch = vi.fn(async () => CONNECT_PAGE);
-    vi.stubGlobal("$fetch", fetch);
-    expect((await useConnectRecord()).data.value).toEqual(CONNECT_PAGE);
-    expect(fetch).toHaveBeenCalledWith("/api/site/connect", {});
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => ABOUT_PAGE),
+      vi.fn(async () => ({ updatedAt: CONNECT_PAGE.updatedAt })),
     );
     await expect(useConnectRecord()).rejects.toThrow();
   });

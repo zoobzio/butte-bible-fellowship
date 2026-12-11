@@ -8,11 +8,7 @@ import type { EventsProvider } from "../types/events";
 import type { PageBranchesProvider } from "../types/pages";
 import type { PeopleProvider } from "../types/people";
 import type { SermonsProvider, YoutubeProvider } from "../types/sermons";
-import type {
-  AboutProvider,
-  AppearanceProvider,
-  ConnectProvider,
-} from "../types/site";
+import type { AppearanceProvider, ConnectProvider } from "../types/site";
 
 import { apiary } from "open-apiary";
 
@@ -44,9 +40,6 @@ export const FoldersContract = apiary.contract<FoldersProvider>("bbf.folders");
 /** The contract of the site's pages as the admin lists them, a branch at a time. */
 export const PageBranchesContract =
   apiary.contract<PageBranchesProvider>("bbf.pages");
-
-/** The contract of the site's About Us page. */
-export const AboutContract = apiary.contract<AboutProvider>("bbf.about");
 
 /** The contract of the site's connect page. */
 export const ConnectContract = apiary.contract<ConnectProvider>("bbf.connect");

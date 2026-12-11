@@ -1,7 +1,7 @@
 -- Each web query of the sermons must filter to published rows; the events,
--- the content and the pages with a table of their own carry no status, and
+-- the content and the page with a table of its own carry no status, and
 -- are all read, as is how the site looks.
-GRANT SELECT ON events, sermons, content, about, connect, appearance TO web;
+GRANT SELECT ON events, sermons, content, connect, appearance TO web;
 
 -- A file of the content is read at its path, the names of the folders it
 -- is filed under and last its own: the site walks the folders to find it,

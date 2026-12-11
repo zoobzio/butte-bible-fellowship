@@ -88,14 +88,15 @@ saves it; a page written by someone else since it was opened is not
 written over without asking, and the header publishes the page or takes
 it off the site.
 
-About Us and the connect page each have a layout of their
-own, and a table of their own in [`@bbf/database`](packages/database),
-`about` and `connect`, of one row: whatever the layout shows is a
-column of it. Both carry a title, a description and what is written
-on the page, as rich text; the connect page carries how to find and reach
+About Us is a page of that tree too, at `/about-us`: a `header` block, the
+site's own, over a `prose` block of what is written. The connect page
+still has a layout of its own, and a table of its own in
+[`@bbf/database`](packages/database), `connect`, of one row: whatever the
+layout shows is a column of it. It carries a title, a description and what
+is written on the page, as rich text, and how to find and reach
 the church too — its address, which its map is drawn from, its phone
 number, fax number and email, and the hours its office keeps, a line of
-text to a line of the page. The migration that makes each table makes its row, and nothing adds
+text to a line of the page. The migration that makes the table makes its row, and nothing adds
 or removes one after: the structure of a page stays as it is deployed, and
 every word of it is changed on that page's own in the admin,
 at an address under `/pages`, whose first tab, Content, and its only one
@@ -110,9 +111,8 @@ Content is where all the church keeps for its site lives: rows of the
 `content` table, each a document named by its slug with a title and a
 description, filed in one of the folders made in the admin or at the top.
 A document is of one of two kinds, which its media type says. An article
-is written in the admin, in its editor, and is a page of the site: one
-with no layout of its own is served at `/<slug>` by `app/pages/[page].vue`,
-as it is written. A file is uploaded as it is, of any kind — a PDF, a
+is written in the admin, in its editor; the site has no route that
+serves one, its pages being those of its tree. A file is uploaded as it is, of any kind — a PDF, a
 picture, a spreadsheet, a recording — 4 MB at most, and kept whole in the
 Blob store the pictures are kept in, its row holding the URL it is read
 at; its slug is the name it was uploaded with, which is its own among what
@@ -163,11 +163,9 @@ not yet changed, its recording played beside them, and what is written
 about it under that.
 
 The API serves each page as the document a build of Markdown wrote, the
-tree of what is written with its front matter in it: About
-Us and the connect page from their own tables, at `/web/site/…`, and any
-other by its slug from the content, at `/web/content/{slug}`.
-`useAboutPage`, `useConnectPage` and `usePage` ask for one
-through the SDK and check its front matter against [`@bbf/schema`](packages/schema); the connect page's
+tree of what is written with its front matter in it: the connect page
+from its own table, at `/web/site/connect`. `useConnectPage` asks for it
+through the SDK and checks its front matter against [`@bbf/schema`](packages/schema); the connect page's
 carries how to reach the church. A
 page's body renders through the module's `<Prose>`, with the components
 under `app/components/prose/` in place of the elements and blocks they are

@@ -1,13 +1,27 @@
 import type { Sdk } from "@bbf/sdk";
 import type { BlockType } from "@bbf/schema/types";
 import type { Registry } from "@zoobzio/blocks";
-import type {} from "@zoobzio/vue/types/components/blocks";
+import type { BlockRenderers } from "@zoobzio/vue/types/components/blocks";
+import type {} from "#layers/bbf/app/types/blocks";
 
 import { BLOCKS, blockAnswer } from "@bbf/schema";
 import { defineAdapter } from "@zoobzio/blocks";
 import { FORM_FIELD_REGISTRY } from "@zoobzio/form";
 
 import { usePress } from "#imports";
+import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
+
+/**
+ * The renderers the site has of its own, under the keys its blocks name:
+ * what the blocks of a page and the admin's builder are handed, over
+ * Foundation's. A block Foundation has no renderer for is added in three
+ * places: its payload and props in `@bbf/schema`, under `BLOCKS`; its
+ * renderer's key in `types/blocks.ts` and its component here; and its
+ * adapter below.
+ */
+export const SITE_RENDERERS: BlockRenderers = {
+  header: { component: BlockHeader },
+};
 
 /*
  * What a block's form asks for that its schema has no word for: the
@@ -57,6 +71,14 @@ export const useSiteAdapters = (): Registry => {
       draw: { media: "end" },
       fetch: async (payload) =>
         BLOCKS.hero.props.parse(await ask("hero", payload)),
+    }),
+    header: defineAdapter({
+      renderer: BLOCKS.header.renderer,
+      schema: BLOCKS.header.payload,
+      label: "admin.blocks.header",
+      description: "admin.blocks.headerDescription",
+      fetch: async (payload) =>
+        BLOCKS.header.props.parse(await ask("header", payload)),
     }),
     prose: defineAdapter({
       renderer: BLOCKS.prose.renderer,

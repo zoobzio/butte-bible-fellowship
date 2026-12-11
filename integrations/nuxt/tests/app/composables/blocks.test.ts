@@ -3,12 +3,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BLOCKS, BLOCK_TYPES } from "@bbf/schema";
 
 import { useNuxtApp } from "#imports";
-import { useSiteAdapters } from "#layers/bbf/app/composables/blocks";
+import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
+import {
+  SITE_RENDERERS,
+  useSiteAdapters,
+} from "#layers/bbf/app/composables/blocks";
 
 const { $t } = useNuxtApp();
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("SITE_RENDERERS", () => {
+  it("holds the component of each renderer the site has of its own", () => {
+    expect(SITE_RENDERERS).toEqual({ header: { component: BlockHeader } });
+  });
+
+  it("draws every block whose renderer is not one of Foundation's", () => {
+    const foundation = ["prose", "hero", "cards", "list", "embed"];
+    const own = BLOCK_TYPES.map((type) => BLOCKS[type].renderer).filter(
+      (renderer) => !foundation.includes(renderer),
+    );
+    expect(Object.keys(SITE_RENDERERS)).toEqual(own);
+  });
 });
 
 describe("useSiteAdapters", () => {
@@ -42,6 +60,7 @@ describe("useSiteAdapters", () => {
     });
     expect(adapters.sermons!.draw).toEqual({ columns: "3" });
     expect(adapters.prose!.draw).toBeUndefined();
+    expect(adapters.header!.draw).toBeUndefined();
   });
 
   it("asks the API what a block draws, by its type and what is written of it", async () => {
@@ -63,6 +82,7 @@ describe("useSiteAdapters", () => {
   it("asks for each type under its own name", async () => {
     const answers: Record<string, unknown> = {
       hero: { tagline: "Discover" },
+      header: { title: "About Us" },
       prose: { tree: { type: "root", children: [] } },
       events: { items: [] },
       sermons: { items: [] },

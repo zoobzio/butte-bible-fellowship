@@ -41,7 +41,7 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 describe("the build", () => {
-  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, and the content's files", () => {
+  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, the content's files, and About Us's move into the pages", () => {
     expect(
       migrations.map((migration) => [
         "source" in migration ? migration.source : undefined,
@@ -61,6 +61,7 @@ describe("the build", () => {
       [undefined, "changes"],
       [undefined, "home_blocks"],
       [undefined, "files"],
+      [undefined, "about_blocks"],
     ]);
   });
 
@@ -113,7 +114,6 @@ describe("the build", () => {
   it("groups the site's queries by app, reads for the web and CRUD for admin, beside the preset's", () => {
     const names = Object.keys(contract.queries);
     expect(names.filter((name) => name.startsWith("web."))).toEqual([
-      "web.about.fetch",
       "web.appearance.fetch",
       "web.connect.fetch",
       "web.content.fetch",
@@ -127,14 +127,14 @@ describe("the build", () => {
       "web.sermons.list",
       "web.staff.list",
     ]);
-    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(48);
+    expect(names.filter((name) => name.startsWith("admin."))).toHaveLength(45);
     expect(
       names
         .filter((name) => !/^(admin|web)\./.test(name))
         .map((name) => name.split(".")[0])
         .filter((group, at, groups) => groups.indexOf(group) === at),
     ).toEqual(["identities", "pages", "users", "views"]);
-    expect(names).toHaveLength(98);
+    expect(names).toHaveLength(94);
   });
 });
 
@@ -223,39 +223,33 @@ describe("web", () => {
   });
   it("holds no content until the admin writes a page", async () => {
     expect(await db.web.content.list()).toEqual([]);
-    // The pages with a table of their own are not content, and neither are
+    // The pages of the site's tree and the one with a table of its own are not content, and neither are
     // the pages whose words are the interface's.
     for (const slug of ["index", "about-us", "connect", "events", "nope"]) {
       expect(await db.web.content.fetch.first({ slug }), slug).toBeNull();
     }
   });
 
-  it("reads the home page as the root of the pages, and no query of its own", async () => {
-    expect(Object.keys(contract.queries).join()).not.toMatch(/\.home\./);
-    expect(await db.pages.published.tree()).toMatchObject([
+  it("reads the home page as the root of the pages and About Us under it, and no query of their own", async () => {
+    expect(Object.keys(contract.queries).join()).not.toMatch(
+      /\.(home|about)\./,
+    );
+    const tree = await db.pages.published.tree();
+    expect(tree).toMatchObject([
       {
         path: "/",
         parent_id: null,
         title: "Butte Bible Fellowship – The Church on Pillsbury Road",
         description: "A non-denominational local church in Chico, California.",
       },
+      {
+        path: "/about-us",
+        parent_id: tree[0]!.id,
+        title: "About Us",
+        description:
+          "A clean canvas: passing the baton to a new generation of Christ followers.",
+      },
     ]);
-  });
-
-  it("reads About Us: the title and description it opens with, and what is written on it", async () => {
-    const about = await db.web.about.fetch.first();
-    expect(about).toMatchObject({
-      title: "About Us",
-      description:
-        "A clean canvas: passing the baton to a new generation of Christ followers.",
-    });
-    expect(Object.keys(about!).sort()).toEqual([
-      "body",
-      "description",
-      "title",
-    ]);
-    expect(about?.body).toMatchObject({ type: "root" });
-    expect(await db.web.about.fetch()).toHaveLength(1);
   });
 
   it("reads the connect page: the header it opens with, how to find and reach the church, and nothing written yet", async () => {
@@ -282,32 +276,6 @@ describe("web", () => {
       input: {},
     });
     expect(await db.web.appearance.fetch()).toHaveLength(1);
-  });
-
-  it("makes a page with a table of its own as rich text, the site's blocks among its elements", async () => {
-    const blocks = (body: unknown) => {
-      const names: string[] = [];
-      const walk = (node: {
-        properties?: { dataDirective?: string };
-        children?: unknown[];
-      }) => {
-        if (node.properties?.dataDirective !== undefined) {
-          names.push(node.properties.dataDirective);
-        }
-        for (const child of node.children ?? []) walk(child as typeof node);
-      };
-      walk(body as Parameters<typeof walk>[0]);
-      return names;
-    };
-    expect(
-      blocks({
-        type: "root",
-        children: [
-          { type: "element", properties: { dataDirective: "invite-card" } },
-        ],
-      }),
-    ).toEqual(["invite-card"]);
-    expect(blocks((await db.web.about.fetch.first())!.body)).toEqual([]);
   });
 });
 
@@ -1570,7 +1538,7 @@ describe("the home page", () => {
       config: {},
     });
     const [root, ...rest] = await db.pages.tree();
-    expect(rest).toEqual([]);
+    expect(rest.map((page) => page.path)).toEqual(["/about-us"]);
     // Written once since the preset made it: by the migration.
     expect(root).toMatchObject({
       id: (await home()).id,
@@ -1662,37 +1630,92 @@ describe("the home page", () => {
   });
 });
 
-describe("admin.about", () => {
-  it("writes its metadata and what is written on it each on its own, which the web reads", async () => {
-    const before = await db.admin.about.fetch.first();
-    expect(before?.updated_at).toBeInstanceOf(Date);
-    const metadata = { title: "Who We Are", description: null };
+describe("About Us", () => {
+  type Block = { id: string; type: string; payload: Record<string, unknown> };
 
-    const updated = await db.admin.about.update.first(metadata);
-    expect(updated?.updated_at).toBeInstanceOf(Date);
-    expect(await db.web.about.fetch.first()).toEqual({
-      ...metadata,
-      body: before!.body,
+  const about = async () =>
+    (await db.pages.published.resolve.first({ path: "/about-us" }))!;
+
+  const blocks = async () =>
+    (await about()).regions as unknown as { main: Block[] };
+
+  const payload = async (id: string) =>
+    (await blocks()).main.find((block) => block.id === id)?.payload;
+
+  it("is a page under the root, at the address it had: published, listed, under the title and the description its table held", async () => {
+    const home = await db.pages.published.resolve.first({ path: "/" });
+    expect(await about()).toMatchObject({
+      path: "/about-us",
+      slug: "about-us",
+      parent_id: home!.id,
+      position: 0,
+      nav: true,
+      title: "About Us",
+      description:
+        "A clean canvas: passing the baton to a new generation of Christ followers.",
+      kind: "stack",
+      config: {},
     });
-
-    const written = await db.admin.about.body.first({ body: null });
-    expect(written?.updated_at).toBeInstanceOf(Date);
-    expect(await db.web.about.fetch.first()).toEqual({
-      ...metadata,
-      body: null,
-    });
-
-    // Put back, for the tests after this one.
-    const { updated_at: _, body, ...kept } = before!;
-    await db.admin.about.update(kept);
-    await db.admin.about.body({ body });
-    expect(await db.web.about.fetch.first()).toEqual({ ...kept, body });
+    const page = (await db.pages.tree()).find(
+      (entry) => entry.path === "/about-us",
+    );
+    // Written once: by the migration that made it.
+    expect(page).toMatchObject({ status: "published", revision: 1 });
   });
 
-  it("is one row, and no more", async () => {
+  it("is a stack of two blocks, in the order the old layout drew them", async () => {
+    expect(Object.keys(await blocks())).toEqual(["main"]);
+    expect(
+      (await blocks()).main.map((block) => [block.id, block.type]),
+    ).toEqual([
+      ["header", "header"],
+      ["body", "prose"],
+    ]);
+    for (const block of (await blocks()).main) {
+      expect(Object.keys(block).sort(), block.id).toEqual([
+        "id",
+        "payload",
+        "type",
+      ]);
+    }
+  });
+
+  it("opens with the header, the title and the description the page had", async () => {
+    expect(await payload("header")).toEqual({
+      title: "About Us",
+      description:
+        "A clean canvas: passing the baton to a new generation of Christ followers.",
+    });
+  });
+
+  it("holds what was written as a document of HTML", async () => {
+    const { body, ...rest } = (await payload("body")) as { body: string };
+    expect(rest).toEqual({});
+    expect(body).toMatch(/^<h1>Our Vision<\/h1><p>Modern wisdom says/);
+    expect(body).toContain("<h1>Core Beliefs</h1>");
+    expect(body).toContain("<h3>God the Father</h3>");
+    expect(body).toContain("<li>a return to the cross</li>");
+    expect(body).toContain("<em>imago dei</em>");
+    expect(
+      body.endsWith(
+        "<p>Glorification delivers from the presence of sin</p></blockquote>",
+      ),
+    ).toBe(true);
+  });
+
+  it("leaves no table of its own, and nothing of the migration's behind", async () => {
+    expect(Object.keys(contract.tables)).not.toContain("about");
     await expect(
-      db.build.insertInto("about").values({ title: "Another" }).execute(),
-    ).rejects.toThrow(/about_pkey/);
+      db.build
+        .selectFrom("about" as never)
+        .selectAll()
+        .execute(),
+    ).rejects.toThrow(/relation "about" does not exist/);
+    await expect(
+      db.build
+        .selectNoFrom((eb) => eb.fn("hast_html", [eb.val("{}")]).as("written"))
+        .execute(),
+    ).rejects.toThrow(/function hast_html\(.*\) does not exist/);
   });
 });
 
@@ -3228,7 +3251,7 @@ describe("admin.pages", () => {
 
   it("moves the mark of the pages with a page made, written or removed, and leaves it where nothing is", async () => {
     const before = await mark();
-    expect(before).toMatch(/^1:\d/);
+    expect(before).toMatch(/^2:\d/);
     const home = await db.pages.tree.first();
     expect(await mark()).toBe(before);
 
@@ -3243,14 +3266,14 @@ describe("admin.pages", () => {
       regions: "{}",
     });
     const added = await mark();
-    expect(added).toMatch(/^2:/);
+    expect(added).toMatch(/^3:/);
 
     await db.pages.publish.first({ id: made!.id });
     const written = await mark();
     expect(written).not.toBe(added);
 
     await db.pages.delete.first({ id: made!.id });
-    expect(await mark()).toMatch(/^1:/);
+    expect(await mark()).toMatch(/^2:/);
     expect(await mark()).not.toBe(written);
   });
 });
@@ -3402,14 +3425,13 @@ describe("roles", () => {
     expect(await web.web.staff.list()).toHaveLength(3);
     expect(await web.web.events.weekly()).toHaveLength(8);
     expect(await web.web.content.list()).toHaveLength(0);
-    expect(await web.web.about.fetch()).toHaveLength(1);
     expect(await web.web.connect.fetch()).toHaveLength(1);
     expect(await web.web.appearance.fetch()).toHaveLength(1);
   });
 
   it("reads the pages that are on the site as web, the home page and what it is made of among them", async () => {
     const tree = await web.pages.published.tree();
-    expect(tree.map((page) => page.path)).toEqual(["/"]);
+    expect(tree.map((page) => page.path)).toEqual(["/", "/about-us"]);
     const home = await web.pages.published.resolve.first({ path: "/" });
     expect(home).toMatchObject({
       id: tree[0]!.id,
@@ -3438,7 +3460,7 @@ describe("roles", () => {
     await expect(web.build.deleteFrom("pages").execute()).rejects.toThrow(
       /permission denied for table pages/,
     );
-    expect(await web.pages.published.tree()).toHaveLength(1);
+    expect(await web.pages.published.tree()).toHaveLength(2);
   });
 
   it("keeps a folder's totals as admin writes under it", async () => {
@@ -3518,27 +3540,20 @@ describe("roles", () => {
     ).rejects.toThrow(/permission denied for table content/);
     await expect(
       // @ts-expect-error: not a query of web.
-      web.query("admin.about.body", { body: null }),
+      web.query("admin.connect.body", { body: null }),
     ).rejects.toBeInstanceOf(ForbiddenQueryError);
     await expect(
-      web.build.updateTable("about").set({ title: "Gone" }).execute(),
-    ).rejects.toThrow(/permission denied for table about/);
-    expect(await web.web.about.fetch.first()).toMatchObject({
-      title: "About Us",
+      web.build.updateTable("connect").set({ title: "Gone" }).execute(),
+    ).rejects.toThrow(/permission denied for table connect/);
+    expect(await web.web.connect.fetch.first()).toMatchObject({
+      title: "Connect",
     });
   });
 
   it("lets admin change a page with a table of its own, and neither add nor remove it", async () => {
-    expect(
-      await admin.admin.about.update.first({ title: "Who We Are" }),
-    ).toMatchObject({ updated_at: expect.any(Date) });
-    expect(await admin.admin.about.fetch.first()).toMatchObject({
-      title: "Who We Are",
-      description: null,
+    expect(await admin.admin.connect.body.first({ body: null })).toMatchObject({
+      updated_at: expect.any(Date),
     });
-    await expect(admin.build.deleteFrom("about").execute()).rejects.toThrow(
-      /permission denied for table about/,
-    );
     await expect(admin.build.deleteFrom("connect").execute()).rejects.toThrow(
       /permission denied for table connect/,
     );

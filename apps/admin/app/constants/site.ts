@@ -1,16 +1,11 @@
 import type { SitePageLink } from "~/types/navigation";
 
 /**
- * The pages of the site with a table of their own, in the order the site's
- * navigation leads to them: what each is called, what of it is changed in
+ * The pages of the site with a table of their own, the connect page alone
+ * now that About Us is a page of the tree: what each is called, what of it is changed in
  * the admin, and the page that edits it.
  */
 export const SITE_PAGES = {
-  about: {
-    label: "admin.pages.about",
-    description: "admin.pages.aboutDescription",
-    to: "/pages/about-us",
-  },
   connect: {
     label: "admin.pages.connect",
     description: "admin.pages.connectDescription",

@@ -3,6 +3,8 @@ import type { ChurchEvent, Sermon } from "@bbf/schema/types";
 import {
   cardsProps,
   eventsBlock,
+  headerBlock,
+  headerProps,
   heroBlock,
   heroProps,
   listProps,
@@ -14,6 +16,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   toEventsProps,
+  toHeaderProps,
   toHeroProps,
   toProseProps,
   toSermonsProps,
@@ -147,6 +150,31 @@ describe("toHeroProps", () => {
     expect(
       toHeroProps({ ...HERO, image: "https://cdn.example.com/hero.jpg" }).media,
     ).toEqual({ src: "https://cdn.example.com/hero.jpg", alt: "" });
+  });
+});
+
+describe("toHeaderProps", () => {
+  it("draws the title over what the page says of itself", () => {
+    const header = toHeaderProps(
+      headerBlock.parse({
+        title: " About Us ",
+        description: " A clean canvas. ",
+      }),
+    );
+    expect(header).toEqual({
+      title: "About Us",
+      description: "A clean canvas.",
+    });
+    expect(headerProps.parse(header)).toEqual(header);
+  });
+
+  it("leaves out a line left empty, as one left out is", () => {
+    expect(toHeaderProps({ title: "About Us", description: "  " })).toEqual({
+      title: "About Us",
+    });
+    expect(toHeaderProps({ title: "About Us" })).toEqual({
+      title: "About Us",
+    });
   });
 });
 

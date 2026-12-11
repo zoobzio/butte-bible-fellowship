@@ -73,6 +73,7 @@ describe("usePageBuilder", () => {
     expect(service.blocks).toEqual(HOME_PAGE.regions.main);
     expect(service.roster.map((offer) => [offer.type, offer.label])).toEqual([
       ["hero", "Hero"],
+      ["header", "Header"],
       ["prose", "Text"],
       ["events", "Upcoming events"],
       ["sermons", "Latest sermons"],

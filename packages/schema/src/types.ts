@@ -1,6 +1,5 @@
 import type { z } from "zod";
 
-import type { aboutArticle, aboutBody, aboutForm } from "./input/about";
 import type { appearanceBody, appearanceForm } from "./input/appearance";
 import type { connectArticle, connectBody, connectForm } from "./input/connect";
 import type {
@@ -66,7 +65,6 @@ import type {
   viewList,
   viewPath,
 } from "./input/view";
-import type { aboutRecord } from "./models/about";
 import type {
   appearance,
   appearanceInput,
@@ -81,6 +79,8 @@ import type {
   cardsProps,
   drawnPage,
   eventsBlock,
+  headerBlock,
+  headerProps,
   heroBlock,
   heroProps,
   listProps,
@@ -188,14 +188,6 @@ export type PageDocument = z.infer<typeof pageDocument>;
 export type ConnectDocument = z.infer<typeof connectDocument>;
 
 export type Link = z.infer<typeof link>;
-
-export type AboutRecord = z.infer<typeof aboutRecord>;
-
-export type AboutBody = z.infer<typeof aboutBody>;
-
-export type AboutForm = z.infer<typeof aboutForm>;
-
-export type AboutArticle = z.infer<typeof aboutArticle>;
 
 export type Appearance = z.infer<typeof appearance>;
 
@@ -365,6 +357,8 @@ export type PageKind = z.infer<typeof pageKind>;
 
 export type HeroBlock = z.infer<typeof heroBlock>;
 
+export type HeaderBlock = z.infer<typeof headerBlock>;
+
 export type ProseBlock = z.infer<typeof proseBlock>;
 
 export type EventsBlock = z.infer<typeof eventsBlock>;
@@ -372,6 +366,8 @@ export type EventsBlock = z.infer<typeof eventsBlock>;
 export type SermonsBlock = z.infer<typeof sermonsBlock>;
 
 export type HeroProps = z.infer<typeof heroProps>;
+
+export type HeaderProps = z.infer<typeof headerProps>;
 
 export type ProseProps = z.infer<typeof proseProps>;
 

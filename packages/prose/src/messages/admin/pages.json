@@ -31,14 +31,6 @@
     "defaultMessage": "All pages",
     "description": "The name of the view of the pages' tree that the admin starts with: every page, in the order of the site, no folder open. Shown as the first tab over the tree, beside the views a user has saved."
   },
-  "about": {
-    "defaultMessage": "About Us",
-    "description": "The name of the site's About Us page: the heading of its card, and the title of its page in the admin."
-  },
-  "aboutDescription": {
-    "defaultMessage": "The page title and description, and the church’s vision and beliefs.",
-    "description": "The line on the About Us page's card, and under the title of its page in the admin: what of About Us is changed there."
-  },
   "connect": {
     "defaultMessage": "Connect",
     "description": "The name of the site's connect page: the heading of its card, and the title of its page in the admin."

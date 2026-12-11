@@ -7,6 +7,7 @@ import { BLOCKS } from "@bbf/schema";
 import {
   toChurchEvent,
   toEventsProps,
+  toHeaderProps,
   toHeroProps,
   toProseProps,
   toSermon,
@@ -46,6 +47,8 @@ export default class DrawnPages implements DrawnPagesProvider {
     switch (type) {
       case "hero":
         return toHeroProps(BLOCKS.hero.payload.parse(payload));
+      case "header":
+        return toHeaderProps(BLOCKS.header.payload.parse(payload));
       case "prose":
         return toProseProps(BLOCKS.prose.payload.parse(payload));
       case "events": {

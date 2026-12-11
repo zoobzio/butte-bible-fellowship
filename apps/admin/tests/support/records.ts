@@ -1,5 +1,4 @@
 import type {
-  AboutRecord,
   AppearanceRecord,
   ConnectRecord,
   ContentRecord,
@@ -178,14 +177,6 @@ export const ROMANS: FolderRecord = {
   size: 0,
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-17T18:00:00.000Z",
-};
-
-/** The site's About Us page, as the page that edits it reads it. */
-export const ABOUT_PAGE: AboutRecord = {
-  title: "About Us",
-  description: "A clean canvas.",
-  body: BIO,
-  updatedAt: "2026-10-18T09:30:00.000Z",
 };
 
 /** The site's connect page, as the page that edits it reads it. */

@@ -57,6 +57,19 @@ describe("a page of the site's tree", () => {
     });
   });
 
+  it("titles a page under the home page after the page, then the church", async () => {
+    vi.stubGlobal(
+      "$fetch",
+      vi.fn(async () => ({ ...HOME, path: "/about-us", title: "About Us" })),
+    );
+    setRoutePath("/about-us");
+    useHead.mockClear();
+    await mountSuspended(Page);
+    expect(useHead.mock.calls[0]![0]().title).toBe(
+      "About Us – Butte Bible Fellowship",
+    );
+  });
+
   it("throws a 404 when no page is on the site at the address", async () => {
     vi.stubGlobal(
       "$fetch",

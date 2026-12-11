@@ -4,8 +4,6 @@ import { queries } from "@bbf/database/queries";
 import { seeds } from "@bbf/database/seeds";
 import {
   ARTICLE_MIME,
-  aboutBody,
-  aboutRecord,
   churchEvent,
   connectBody,
   connectPage,
@@ -18,7 +16,6 @@ import {
   hast,
   heroProps,
   listProps,
-  page,
   proseProps,
   sermon,
   sermonBody,
@@ -33,7 +30,6 @@ import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  toAboutArguments,
   toConnectArguments,
   toContentArguments,
   toEventArguments,
@@ -42,8 +38,6 @@ import {
 } from "../src/dao";
 import {
   toChurchEvent,
-  toAboutDocument,
-  toAboutRecord,
   toConnectDocument,
   toConnectRecord,
   toContentDocument,
@@ -58,12 +52,7 @@ import {
   toPersonRecord,
 } from "../src/dto";
 
-import {
-  toAboutBody,
-  toAboutForm,
-  toConnectBody,
-  toConnectForm,
-} from "../src/vm";
+import { toConnectBody, toConnectForm } from "../src/vm";
 
 let db: Awaited<ReturnType<typeof makeTestBezoar<typeof contract>>>;
 
@@ -174,18 +163,7 @@ describe("the home page", () => {
   });
 });
 
-describe("the pages with a table of their own", () => {
-  it("reads About Us as a document the schema accepts, its headings with ids", async () => {
-    const about = toAboutDocument((await db.web.about.fetch.first())!);
-    expect(page.parse(about.data.matter)).toEqual(about.data.matter);
-    expect(hast.safeParse(about).success).toBe(true);
-    expect(about.data.matter).toMatchObject({ title: "About Us" });
-    expect(about.children[0]).toMatchObject({
-      tagName: "h1",
-      properties: { id: "our-vision" },
-    });
-  });
-
+describe("the page with a table of its own", () => {
   it("reads the connect page as a document the schema accepts, how to reach the church in its front matter", async () => {
     const connect = toConnectDocument((await db.web.connect.fetch.first())!);
     expect(connectPage.parse(connect.data.matter)).toEqual(connect.data.matter);
@@ -218,21 +196,6 @@ describe("the pages with a table of their own", () => {
     expect(read.address).toBe("1 Main Street, Chico");
     expect(read.fax).toBeUndefined();
     expect(read.phone).toBe(connect.phone);
-  });
-
-  it("writes About Us's metadata from its form, and reads it back as the admin does", async () => {
-    const about = toAboutRecord((await db.admin.about.fetch.first())!);
-    expect(aboutRecord.parse(about)).toEqual(about);
-    await db.admin.about.update(
-      toAboutArguments(
-        aboutBody.parse(
-          toAboutBody({ ...toAboutForm(about), description: " " }),
-        ),
-      ),
-    );
-    expect(
-      toAboutDocument((await db.web.about.fetch.first())!).data.matter,
-    ).toEqual({ title: "About Us" });
   });
 });
 

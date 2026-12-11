@@ -12,18 +12,18 @@ the layer under it: the users of the admin, their roles and scopes, and the
 saved views of its lists, over the tables
 [`@bbf/database`](../database) takes from `@zoobzio/database`.
 
-| Part       | Routes                            | Scope                | Is                                                                       |
-| ---------- | --------------------------------- | -------------------- | ------------------------------------------------------------------------ |
-| `people`   | `/people`, `/people/{id}`, …      | `people:*`           | The people of the church, and each one's photo                           |
-| `events`   | `/events`, `/events/held`, …      | `events:*`           | The events, and each one's picture                                       |
-| `sermons`  | `/sermons`, `/sermons/sync`, …    | `sermons:*`          | The sermons, synced from the YouTube channel                             |
-| `content`  | `/content?path=`                  | `content:*`          | The articles written in the admin, the files uploaded, and their folders |
-| `site`     | `/site/about`, `/site/connect`, … | `site:*`             | The pages with a table of their own                                      |
-| `pages`    | `/pages`, `/pages/search`, …      | `pages:*`            | The tree of the site's pages, the preset's, held here                    |
-| `settings` | `/settings/appearance`            | `settings:*`         | How the site looks over what its theme says                              |
-| `views`    | `/views/{surface}`, …             | `views:*`            | The saved views of the caller, in place of the preset's                  |
-| `users`    | `/users`, `/roles`, …             | `users:*`, `roles:*` | The preset's own                                                         |
-| `web`      | `/web/events`, `/web/page`, …     | none                 | What the site reads: what is published, and no more                      |
+| Part       | Routes                         | Scope                | Is                                                                       |
+| ---------- | ------------------------------ | -------------------- | ------------------------------------------------------------------------ |
+| `people`   | `/people`, `/people/{id}`, …   | `people:*`           | The people of the church, and each one's photo                           |
+| `events`   | `/events`, `/events/held`, …   | `events:*`           | The events, and each one's picture                                       |
+| `sermons`  | `/sermons`, `/sermons/sync`, … | `sermons:*`          | The sermons, synced from the YouTube channel                             |
+| `content`  | `/content?path=`               | `content:*`          | The articles written in the admin, the files uploaded, and their folders |
+| `site`     | `/site/connect`, …             | `site:*`             | The page with a table of its own                                         |
+| `pages`    | `/pages`, `/pages/search`, …   | `pages:*`            | The tree of the site's pages, the preset's, held here                    |
+| `settings` | `/settings/appearance`         | `settings:*`         | How the site looks over what its theme says                              |
+| `views`    | `/views/{surface}`, …          | `views:*`            | The saved views of the caller, in place of the preset's                  |
+| `users`    | `/users`, `/roles`, …          | `users:*`, `roles:*` | The preset's own                                                         |
+| `web`      | `/web/events`, `/web/page`, …  | none                 | What the site reads: what is published, and no more                      |
 
 A read is `:read` and a write `:write`. The site's endpoints ask for no
 caller.
@@ -39,10 +39,10 @@ parameter cannot share a path.
 
 The site's pages are under `/web` too, each as the document the site
 renders, the tree of what is written with the page's front matter as its
-`data.matter`: `/web/site/about` and `/web/site/connect`
-for the pages with a table of their own, and `/web/content/{slug}` for a
-page written in the admin, which the site addresses by its slug alone,
-wherever the admin has it filed.
+`data.matter`: `/web/site/connect`
+for the page with a table of its own, and `/web/content/{slug}` for a
+page written in the admin, addressed by its slug alone, wherever the
+admin has it filed; the site no longer asks for one.
 
 A file of the content is no page, and the site addresses it by its path.
 `GET /web/file?path=` answers the path with the file there, the names of

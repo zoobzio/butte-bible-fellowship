@@ -5,22 +5,22 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 
 import { Editor } from "#components";
-import { ABOUT_PAGE } from "#test/support/records";
+import { CONNECT_PAGE } from "#test/support/records";
 import ContentBody from "~/components/ContentBody.vue";
 import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SaveBar from "~/components/SaveBar.vue";
 import SiteEditor from "~/components/SiteEditor.vue";
 import SitePage from "~/components/SitePage.vue";
-import { useAboutEditor } from "~/composables/site/about";
+import { useConnectEditor } from "~/composables/site/connect";
 
-const ADDRESS = { site: "about" } as const;
+const ADDRESS = { site: "connect" } as const;
 
-/** About Us as its content tab draws it: the tab builds the form, and hands it on. */
-const mountPage = (record = ABOUT_PAGE) => {
+/** The connect page as its content tab draws it: the tab builds the form, and hands it on. */
+const mountPage = (record = CONNECT_PAGE) => {
   const wrapper = mount(
     defineComponent({
       setup() {
-        const editor = useAboutEditor(record);
+        const editor = useConnectEditor(record);
         return () =>
           h(SitePage as Component, { editor, record, address: ADDRESS });
       },
@@ -66,10 +66,10 @@ describe("SitePage", () => {
     expect(wrapper.find(".record-form-title").text()).toBe("Metadata");
     expect(wrapper.find(".record-body-title").text()).toBe("Content");
     expect(wrapper.findComponent(SiteEditor).props("editor").form.id).toBe(
-      "about",
+      "connect",
     );
     expect(wrapper.findComponent(ContentBody).props()).toEqual({
-      record: ABOUT_PAGE,
+      record: CONNECT_PAGE,
       address: ADDRESS,
     });
   });
@@ -91,7 +91,7 @@ describe("SitePage", () => {
         },
       ],
     };
-    const { wrapper } = mountPage({ ...ABOUT_PAGE, body });
+    const { wrapper } = mountPage({ ...CONNECT_PAGE, body });
     await wrapper.vm.$nextTick();
     const link = wrapper.find(
       ".record-page-side > .record-form + nav.toc a.toc-link",
@@ -123,20 +123,20 @@ describe("SitePage", () => {
   });
 
   it("saves the metadata and what is written at once, each where it is kept", async () => {
-    const fetch = vi.fn(async () => ({ ...ABOUT_PAGE, title: "Who We Are" }));
+    const fetch = vi.fn(async () => ({ ...CONNECT_PAGE, title: "Who We Are" }));
     vi.stubGlobal("$fetch", fetch);
     const page = mountPage();
-    await page.wrapper.find("#about-title").setValue("Who We Are");
+    await page.wrapper.find("#connect-title").setValue("Who We Are");
     await write(page, "Since 2010.");
     expect(page.save.attributes("disabled")).toBeUndefined();
     await page.save.trigger("click");
     await flushPromises();
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(fetch).toHaveBeenCalledWith("/api/site/about", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/connect", {
       method: "PUT",
       body: expect.objectContaining({ title: "Who We Are" }),
     });
-    expect(fetch).toHaveBeenCalledWith("/api/site/about/body", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/connect/body", {
       method: "PATCH",
       body: { body: expect.objectContaining({ type: "root" }) },
     });
@@ -145,28 +145,28 @@ describe("SitePage", () => {
   });
 
   it("saves only the panel that changed", async () => {
-    const fetch = vi.fn(async () => ABOUT_PAGE);
+    const fetch = vi.fn(async () => CONNECT_PAGE);
     vi.stubGlobal("$fetch", fetch);
     const page = mountPage();
-    await page.wrapper.find("#about-description").setValue("Who we are.");
+    await page.wrapper.find("#connect-description").setValue("Who we are.");
     await page.save.trigger("click");
     await flushPromises();
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/api/site/about", expect.anything());
+    expect(fetch).toHaveBeenCalledWith("/api/site/connect", expect.anything());
   });
 
   it("resets the metadata and what is written at once, to what was last saved", async () => {
-    const fetch = vi.fn(async () => ABOUT_PAGE);
+    const fetch = vi.fn(async () => CONNECT_PAGE);
     vi.stubGlobal("$fetch", fetch);
     const page = mountPage();
-    const field = page.wrapper.find("#about-title");
+    const field = page.wrapper.find("#connect-title");
     await field.setValue("Who We Are");
     await write(page, "A slip of the keys.");
     expect(page.reset.attributes("disabled")).toBeUndefined();
     await page.reset.trigger("click");
     await flushPromises();
     expect(fetch).not.toHaveBeenCalled();
-    expect((field.element as HTMLInputElement).value).toBe("About Us");
+    expect((field.element as HTMLInputElement).value).toBe("Connect");
     expect(page.content().text()).toBe("Has served since 2010.");
     expect(page.save.attributes("disabled")).toBeDefined();
   });
@@ -179,7 +179,7 @@ describe("SitePage", () => {
       }),
     );
     const page = mountPage();
-    await page.wrapper.find("#about-title").setValue("Who We Are");
+    await page.wrapper.find("#connect-title").setValue("Who We Are");
     await page.save.trigger("click");
     await flushPromises();
     expect(

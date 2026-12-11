@@ -65,12 +65,12 @@ character — write a typographic one (`You’re`).
 
 The site's pages are not written here as Markdown any more. What three of
 them say, the home page, About Us and the connect page, is in the
-database. About Us and the connect page are each in a table of its own in
-`@bbf/database`, `about` and `connect`, where the admin's Pages section writes
+database. The connect page is in a table of its own in
+`@bbf/database`, `connect`, where the admin's Pages section writes
 it — the connect page's title, description and office hours with it,
 which were messages here. What is left of `connect.json` is the headings
 and labels of its cards, and its map's name. The home page is the root of
-the site's tree of pages there, made of blocks, and the headings and the
+the site's tree of pages there and About Us a page under it, each made of blocks, and the headings and the
 links of its lists of events and sermons, which were messages here too,
 are the page's own, each written in its block. The other two, Events and
 Sermons, had only a title to their name: those are messages here now
@@ -161,8 +161,8 @@ their browser's languages, and the layer's `LanguagePicker` switches it in
 place. Listing a new locale under `translate.targets` is all it takes to
 offer it in both apps.
 
-A page reaches the app through `usePage`, which fetches the page the route
-names, from the database, checks its front matter against
+A written page reaches the app through a composable of its own, such as
+`useConnectPage`, which fetches the page from the database, checks its front matter against
 `@bbf/schema`, and hands back the front matter over the page's body. The
 body renders through `<Prose>`, with the overrides under
 `app/components/prose/`.

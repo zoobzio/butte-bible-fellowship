@@ -4,10 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 
-import { ABOUT_PAGE, CONNECT_PAGE } from "#test/support/records";
+import { CONNECT_PAGE } from "#test/support/records";
 import SiteEditor from "~/components/SiteEditor.vue";
 import { useDrafts } from "~/composables/drafts";
-import { useAboutEditor } from "~/composables/site/about";
 import { useConnectEditor } from "~/composables/site/connect";
 
 /**
@@ -29,8 +28,6 @@ const mountPanel = <T>(build: () => T) => {
   return { wrapper, drafts };
 };
 
-const mountAbout = () => mountPanel(() => useAboutEditor(ABOUT_PAGE));
-
 const mountConnect = () => mountPanel(() => useConnectEditor(CONNECT_PAGE));
 
 const value = (wrapper: ReturnType<typeof mount>, id: string) =>
@@ -38,15 +35,17 @@ const value = (wrapper: ReturnType<typeof mount>, id: string) =>
 
 describe("SiteEditor", () => {
   it("draws the form it is given under its heading, every field filled", () => {
-    const { wrapper } = mountAbout();
+    const { wrapper } = mountConnect();
     const title = wrapper.find("h2.record-form-title");
     expect(title.text()).toBe("Metadata");
     expect(wrapper.find("form").attributes("aria-labelledby")).toBe(
       title.attributes("id"),
     );
-    expect(value(wrapper, "about-title")).toBe("About Us");
-    expect(value(wrapper, "about-description")).toBe("A clean canvas.");
-    expect(wrapper.find("textarea#about-description").exists()).toBe(true);
+    expect(value(wrapper, "connect-title")).toBe("Connect");
+    expect(value(wrapper, "connect-description")).toBe(
+      "We’d love to meet you.",
+    );
+    expect(wrapper.find("textarea#connect-description").exists()).toBe(true);
   });
 
   it("is one column of plain fields: no picture among them, and none written as rich text", () => {
@@ -57,16 +56,6 @@ describe("SiteEditor", () => {
     expect(wrapper.find(".f-data-form-rich-text").exists()).toBe(false);
     expect(wrapper.find(".f-data-editor").exists()).toBe(false);
     expect(wrapper.find("#connect-slug").exists()).toBe(false);
-  });
-
-  it("draws whichever page's form it is given: About Us is a title and a description", () => {
-    const { wrapper } = mountAbout();
-    expect(
-      wrapper.findAll(".f-data-form-field label").map((label) => label.text()),
-    ).toEqual(["Title", "Description"]);
-    expect(value(wrapper, "about-title")).toBe("About Us");
-    expect(wrapper.find("#about-heading").exists()).toBe(false);
-    expect(wrapper.find(".f-data-form-rich-text").exists()).toBe(false);
   });
 
   it("draws the connect page's form: its header, then how to reach the church, a hint under the address and the hours", () => {
@@ -93,20 +82,19 @@ describe("SiteEditor", () => {
     ]);
   });
 
-  it("labels every control, with no hint under any of About Us's", () => {
-    const { wrapper } = mountAbout();
+  it("labels every control", () => {
+    const { wrapper } = mountConnect();
     const labels = wrapper.findAll("label");
-    expect(labels.length).toBe(2);
+    expect(labels.length).toBe(7);
     for (const label of labels) {
       const id = label.attributes("for");
       expect(id).toBeDefined();
       expect(wrapper.find(`#${id}`).exists(), id).toBe(true);
     }
-    expect(wrapper.find(".f-data-form-field-hint").exists()).toBe(false);
   });
 
   it("saves without the browser's own checks, and keeps neither a title nor a button of its own", () => {
-    const { wrapper } = mountAbout();
+    const { wrapper } = mountConnect();
     expect(wrapper.find("form").attributes("novalidate")).toBeDefined();
     expect(wrapper.find(".f-data-form-title").exists()).toBe(false);
     expect(wrapper.find('button[type="submit"]').exists()).toBe(false);
@@ -115,30 +103,30 @@ describe("SiteEditor", () => {
   });
 
   it("hands the form in to the page that saves the whole of it", async () => {
-    const changed = { ...ABOUT_PAGE, title: "Who We Are" };
+    const changed = { ...CONNECT_PAGE, title: "Who We Are" };
     const fetch = vi.fn(async () => changed);
     vi.stubGlobal("$fetch", fetch);
-    const { wrapper, drafts } = mountAbout();
+    const { wrapper, drafts } = mountConnect();
     expect(drafts.dirty.value).toBe(false);
     expect(drafts.open.value).toBe(false);
-    await wrapper.find("#about-title").setValue("Who We Are");
+    await wrapper.find("#connect-title").setValue("Who We Are");
     expect(drafts.dirty.value).toBe(true);
     expect(drafts.open.value).toBe(true);
     await drafts.save();
-    expect(fetch).toHaveBeenCalledWith("/api/site/about", {
+    expect(fetch).toHaveBeenCalledWith("/api/site/connect", {
       method: "PUT",
       body: expect.objectContaining({ title: "Who We Are" }),
     });
     expect(drafts.dirty.value).toBe(false);
-    expect(value(wrapper, "about-title")).toBe("Who We Are");
+    expect(value(wrapper, "connect-title")).toBe("Who We Are");
   });
 
   it("is put back as it was last saved when the page resets", async () => {
-    const { wrapper, drafts } = mountAbout();
-    await wrapper.find("#about-title").setValue("Who We Are");
+    const { wrapper, drafts } = mountConnect();
+    await wrapper.find("#connect-title").setValue("Who We Are");
     drafts.reset();
     await wrapper.vm.$nextTick();
-    expect(value(wrapper, "about-title")).toBe(ABOUT_PAGE.title);
+    expect(value(wrapper, "connect-title")).toBe(CONNECT_PAGE.title);
     expect(drafts.dirty.value).toBe(false);
   });
 

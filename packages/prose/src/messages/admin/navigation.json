@@ -17,7 +17,7 @@
   },
   "pages": {
     "defaultMessage": "Pages",
-    "description": "The header link to the pages of the site: its tree, and the pages with a layout of their own, About Us and the connect page."
+    "description": "The header link to the pages of the site: its tree, and the page with a layout of its own, the connect page."
   },
   "settings": {
     "defaultMessage": "Settings",

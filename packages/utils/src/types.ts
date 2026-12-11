@@ -7,10 +7,6 @@ export type ContentRecordRow = Row<Contract, "admin.content.fetch">;
 
 export type StoredFileRow = Row<Contract, "web.content.file">;
 
-export type AboutRow = Row<Contract, "web.about.fetch">;
-
-export type AboutRecordRow = Row<Contract, "admin.about.fetch">;
-
 export type AppearanceRow = Row<Contract, "web.appearance.fetch">;
 
 export type AppearanceRecordRow = Row<Contract, "admin.appearance.fetch">;
@@ -52,8 +48,6 @@ export type FolderArguments = Arguments<Contract, "admin.folders.create">;
 export type ViewRecordRow = Row<Contract, "views.list">;
 
 export type ViewArguments = Arguments<Contract, "views.save">;
-
-export type AboutArguments = Arguments<Contract, "admin.about.update">;
 
 export type AppearanceArguments = Arguments<
   Contract,

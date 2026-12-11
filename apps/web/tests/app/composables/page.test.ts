@@ -1,96 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  requestedDocuments,
-  setContentPages,
-  setLocale,
-  setRoutePath,
-} from "#imports";
-import {
-  useAboutPage,
-  useConnectPage,
-  useEventPage,
-  usePage,
-} from "~/composables/page";
+import { requestedDocuments, setContentPages, setRoutePath } from "#imports";
+import { useConnectPage, useEventPage } from "~/composables/page";
 import { document, element } from "#test/support/content";
-
-const ABOUT = document({ title: "About" }, element("p", {}, "Modern wisdom…"));
-
-const PAGE = { title: "About", body: ABOUT };
 
 afterEach(() => {
   vi.unstubAllGlobals();
-});
-
-describe("usePage", () => {
-  it("resolves the page at a path: its front matter, and its body", async () => {
-    setContentPages({ "/about-us": ABOUT });
-    setRoutePath("/about-us");
-    const { data } = await usePage();
-    expect(data.value).toEqual(PAGE);
-  });
-
-  it("resolves a path with no page to null", async () => {
-    setContentPages({ "/about-us": ABOUT });
-    setRoutePath("/missing");
-    const { data } = await usePage();
-    expect(data.value).toBeNull();
-  });
-
-  it("resolves the page a component names, whatever the route", async () => {
-    setContentPages({ "/about-us": ABOUT });
-    setRoutePath("/acerca");
-    const { data } = await usePage("/about-us");
-    expect(requestedDocuments).toEqual(["/api/web/content/about-us"]);
-    expect(data.value).toEqual(PAGE);
-  });
-
-  it("asks for the one page there is, whatever language is being read", async () => {
-    setContentPages({ "/about-us": ABOUT });
-    setLocale("es");
-    setRoutePath("/about-us");
-    const { data } = await usePage();
-    expect(requestedDocuments).toEqual(["/api/web/content/about-us"]);
-    expect(data.value).toEqual(PAGE);
-  });
-
-  it("resolves a path that is no slug to null, and asks the API for nothing", async () => {
-    for (const path of ["/", "/About_Us", "/notes/romans"]) {
-      setRoutePath(path);
-      const { data } = await usePage();
-      expect(data.value, path).toBeNull();
-    }
-    expect(requestedDocuments).toEqual([]);
-  });
-
-  it("refuses a page whose front matter is not a page's", async () => {
-    setContentPages({ "/about-us": document({}) });
-    setRoutePath("/about-us");
-    await expect(usePage()).rejects.toThrow();
-  });
-});
-
-describe("useAboutPage", () => {
-  it("resolves About Us, whatever the route: the title and description it opens with, and its body", async () => {
-    const about = document({
-      title: "About Us",
-      description: "A clean canvas.",
-    });
-    setContentPages({ "/about-us": about });
-    setRoutePath("/");
-    const { data } = await useAboutPage();
-    expect(requestedDocuments).toEqual(["/api/web/site/about"]);
-    expect(data.value).toEqual({
-      title: "About Us",
-      description: "A clean canvas.",
-      body: about,
-    });
-  });
-
-  it("resolves to null when there is no such page", async () => {
-    const { data } = await useAboutPage();
-    expect(data.value).toBeNull();
-  });
 });
 
 describe("useConnectPage", () => {

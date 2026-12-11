@@ -19,7 +19,6 @@ into a query's arguments before it runs.
 
 ```
 src/models/      what the API answers with: one file per kind of thing
-  about.ts       About Us as the admin reads it
   blocks.ts      the blocks a page of the site is made of and the kinds a page is made as, a block answered, and a page as the site draws it
   connect.ts     the connect page as the admin reads it, and its front matter as the site reads it
   content.ts     a document of the content as the admin reads it, an article or a file, and the documents of one folder
@@ -35,7 +34,6 @@ src/models/      what the API answers with: one file per kind of thing
   slug.ts        what names a thing in an address
   view.ts        a saved view of one of the admin's lists as the admin reads it, and the lists that have them
 src/input/       what a request carries, one file per group of endpoints
-  about.ts       About Us: the metadata and the body of a write
   connect.ts     the connect page: the metadata and the body of a write
   content.ts     the documents of the content: the query of a folder's, the metadata and the body of a write, where one is filed, and a file as it is uploaded
   folder.ts      the content's folders: the id of one, the query of a level's, the name of a write, and where one is
@@ -104,9 +102,8 @@ in, one of the site's own assets that nothing was uploaded over, or a
 folder of them: an asset's id is below zero, and its `url` is its path on
 the site, which is its path in the content too. Its `size`, in bytes, is the database's to write, with what
 the document holds, and a folder's `size` and `updatedAt` are of all that
-is under it. The two pages with a table of
-their own are written the same way, without an id or a slug: `aboutBody`,
-a title and a description, and `aboutArticle`. The connect page follows: `connectBody` is
+is under it. The page with a table of
+its own is written the same way, without an id or a slug: `connectBody` is
 its title and description and how to find and reach the church — the
 `address`, which alone must be written, the `phone`, the `fax`, the
 `email` and the `hours` its office keeps, a line of text to a line of the
@@ -135,7 +132,9 @@ which takes a page of any kind and any block: `models/blocks.ts` is what
 the site holds one to. `BLOCKS` names the blocks the site has, each under
 the type a block is stored by, with the renderer that draws it, the
 payload the admin writes of it and the props the API answers that with:
-`hero`, `heroBlock` and `heroProps`; `prose`, `proseBlock`, a document of
+`hero`, `heroBlock` and `heroProps`; `header`, `headerBlock` and
+`headerProps`, a page's title over what it says of itself, drawn by a
+renderer of the site's own; `prose`, `proseBlock`, a document of
 HTML, and `proseProps`, its tree; `events`, `eventsBlock`, drawn as a
 list, `listProps`; and `sermons`, `sermonsBlock`, drawn as cards,
 `cardsProps`. A payload is plain strings and numbers, so a form is read
@@ -243,10 +242,10 @@ what it renders: the components, their references, the parameters.
   `EventBody`, `ContentRecord`, `ContentRecords`, `ContentBody`, `ContentForm`,
   `ContentArticle`, `ContentPlacement`, `ContentDraft`, `FolderRecord`,
   `FolderRecords`, `FolderBody`, `FolderPlacement`, `FolderDraft`,
-  `AboutRecord`, `AboutBody`, `AboutForm`, `AboutArticle`, `Link`,
+  `Link`,
   `PersonId`, `PersonQuery`, `PersonBody`, `PersonForm`, `PersonBio`, `SermonPath`, `SermonsQuery`,
-  `SermonBody`, `BlockType`, `PageKind`, `HeroBlock`, `ProseBlock`, `EventsBlock`,
-  `SermonsBlock`, `HeroProps`, `ProseProps`, `ListProps`, `CardsProps`, `SiteBlock`,
+  `SermonBody`, `BlockType`, `PageKind`, `HeroBlock`, `HeaderBlock`, `ProseBlock`, `EventsBlock`,
+  `SermonsBlock`, `HeroProps`, `HeaderProps`, `ProseProps`, `ListProps`, `CardsProps`, `SiteBlock`,
   `SiteContent`, `BlockQuery`, `BlockAnswer`, `BlockEntry`, `DrawnPage`. Nothing here
   reaches a bundle: a file that only needs the shape imports from here and
   carries no zod.
@@ -261,7 +260,7 @@ const found: ChurchEvent = churchEvent.parse(row);
 
 ## In the app
 
-`usePage` checks a page's front matter against `page` as it reads it, so a
+`useEventPage` checks a page's front matter against `page` as it reads it, so a
 page is typed where it is queried. `useStaff` parses the API's answer with
 `staffMembers` and `useSermons` with `sermons`, rather than trusting it.
 

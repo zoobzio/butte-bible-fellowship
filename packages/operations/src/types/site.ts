@@ -1,24 +1,10 @@
 import type {
-  AboutArticle,
-  AboutBody,
-  AboutRecord,
   AppearanceBody,
   AppearanceRecord,
   ConnectArticle,
   ConnectBody,
   ConnectRecord,
 } from "@bbf/schema/types";
-
-/** The site's About Us page, which is one row: read and changed. */
-export interface AboutProvider {
-  fetch(): Promise<AboutRecord>;
-
-  /** Its metadata: the title and description it opens with. Its body stays. */
-  update(body: AboutBody): Promise<AboutRecord>;
-
-  /** What is written on it, on its own. Its metadata stays as it is. */
-  setBody(article: AboutArticle): Promise<AboutRecord>;
-}
 
 /** The site's connect page, which is one row: read and changed. */
 export interface ConnectProvider {

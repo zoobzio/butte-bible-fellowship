@@ -14,8 +14,8 @@ queries join the contract beside them. What it brings is written here
 nowhere: this package adds the site's tables, the grants of its roles, and
 the seed of which roles there are.
 
-The tables are the site's kinds of data: `about` and `connect`,
-the two pages with a layout of their own, each a table of one row that
+The tables are the site's kinds of data: `connect`,
+the page with a layout of its own, a table of one row that
 holds whatever its layout shows; `content`, the documents the admin keeps as its content, each named by
 its slug with a title and a description, each filed in one of the `folders` or at the top,
 and each of the kind its `mime` says, its media type, with a `size` in bytes: an article, the site's own
@@ -69,9 +69,9 @@ would not have offered.
 
 ```
 bezoar.config.ts   the kit config: the output directory, the defaults for the rest
-src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes, the home page's move into the preset's pages, and the content's files
+src/migrations/    the site's schema, after the preset's: search, people, events, sermons, content, pages, appearance, changes, the home page's move into the preset's pages, the content's files, and About Us's move into the preset's pages
 src/seeds/         the people, the events, the admin's roles and the first admin user, each safe to run again
-src/queries/web/   what the site reads: about, connect, content, staff, events, sermons, appearance
+src/queries/web/   what the site reads: connect, content, staff, events, sermons, appearance
 src/queries/admin/ what the admin app will read and write: the same, in full, the staff as the people they are among
                    (the users, the views and the pages are the preset's queries: identities, users, views, pages)
 src/roles/         what each app's role may do: web reads, admin reads and writes
@@ -175,18 +175,10 @@ statement: `entries` is a JSON array, each entry a `video`, a `title`, a
 already is left as it is, so an import is safe to run again, and only the
 sermons added come back.
 
-`web.about.fetch` reads the one row of its
-table, and takes no argument: the page's title and description, and what is
-written on it. `admin.about` has `fetch`, which adds when
-the row was last changed, `update`, which writes the metadata, and `body`,
-what is written on the page, on its own. None takes an id, and
-there is no `create` and no `delete`: the pages migration makes the row
-with its table, with the words the site opens with.
-
 The home page has no table and no query of its own: it is the root of the
 preset's `pages`, read and written as any page of the tree is, and the
 site's is `pages.published.resolve` of the path `/`. The pages migration
-made it a table of one row, `home`, as About Us has, and the home blocks
+made it a table of one row, `home`, and the home blocks
 migration moves it: the root takes the row's title and description, is
 made a `stack`, and holds under `main` of its `regions` what the row held,
 as four blocks in the order the old layout drew them — a `hero`, the
@@ -196,14 +188,27 @@ HTML, an `events` of seven days and a `sermons` of three, their headings
 and links the page's own where they were the interface's words — the page
 is published, and the table is dropped.
 
+About Us has none either: it is the page of the tree at `/about-us`, the
+first under the root. The pages migration made it a table of one row too,
+`about`, and the about blocks migration moves it as the home page was
+moved: a page is made under the root with the row's title and description,
+a `stack` that holds under `main` a `header`, the title and the
+description again as the page opens with them, and a `prose` of what was
+written, as a document of HTML; the page is published and listed in the
+site's menus, and the table is dropped. The old layout drew the contents
+of what is written beside it, which a block of prose does not.
+
 `web.connect.fetch` reads the connect page the same way: its title and
 description, the header it opens with, and how to find and reach the
 church — the `address`, which the site draws the page's map from too, the
 `phone`, the `fax`, the `email` and the `hours` its office keeps, a line
 of text to a line of the page, each but the address null when the page
 says nothing of it — over what is written on it, which is null until the
-admin writes it. `admin.connect` has `fetch`, `update` and `body`, as
-About Us has. The pages migration makes its row too.
+admin writes it. It takes no argument. `admin.connect` has `fetch`, which
+adds when the row was last changed, `update`, which writes the metadata,
+and `body`, what is written on the page, on its own. None takes an id, and
+there is no `create` and no `delete`: the pages migration makes the row
+with its table.
 
 `web.content.fetch` is a page written in the admin, by its slug, with
 its title, description and body, and `web.content.list` the slug of
@@ -326,11 +331,11 @@ the next run. The build declares each role before the migrations and
 applies its grants after them, and then plans every query as every role,
 so the contract carries, by role, the queries the role may run.
 
-`web` has `SELECT` on `about`, `connect`, `content`, `events` and `sermons`, on the preset's `pages`, and on the columns of `people` the site shows, a person's id, name, role, title, summary, bio, photo, email and phone, and nothing else.
+`web` has `SELECT` on `connect`, `content`, `events` and `sermons`, on the preset's `pages`, and on the columns of `people` the site shows, a person's id, name, role, title, summary, bio, photo, email and phone, and nothing else.
 It may run every read of them, the admin app's plain reads among them, and
 no write; of the pages the site reads those that are on it, through the preset's queries of the published, which leave out a draft and every page under one; it may read nothing else the preset brings, the `users` and their `views` among it, nor `folders` or `changes`, which the site has no use for yet. Where a person lives and their birthday are columns it has no grant on, so the database refuses it `admin.people.fetch` and `admin.people.list`, and any read of its own that names them; that it lists the staff and not the members is its query's filter, as a sermon's status is. `admin` has `SELECT`, `INSERT`,
 `UPDATE` and `DELETE` on `content`, `folders`, `people`, `events` and `sermons`, and on every table of the preset, with `SELECT` on its `user_access`, and `SELECT` and `UPDATE` alone on
-`about` and `connect`, whose one row is neither added nor removed, and on `changes`, whose rows the triggers of the lists' tables write as whoever wrote to them, and may run every query. Each `id` is an identity column, which
+`connect`, whose one row is neither added nor removed, and on `changes`, whose rows the triggers of the lists' tables write as whoever wrote to them, and may run every query. Each `id` is an identity column, which
 Postgres fills without a privilege on its sequence, or for a user a UUID the database makes, so the tables are the
 whole of each grant.
 

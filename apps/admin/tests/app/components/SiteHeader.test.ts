@@ -14,15 +14,14 @@ const mountHeader = (page: keyof typeof SITE_PAGES, path: string) => {
 
 describe("SiteHeader", () => {
   it("heads the page with its name and what of it is changed here", () => {
-    const wrapper = mountHeader("about", "/pages/about-us/content");
+    const wrapper = mountHeader("connect", "/pages/connect/content");
     expect(wrapper.findComponent(PageHeader).props()).toMatchObject({
-      title: "About Us",
-      description:
-        "The page title and description, and the church’s vision and beliefs.",
+      title: "Connect",
+      description: "The church’s address, phone, fax, email and office hours.",
       action: undefined,
     });
     expect(wrapper.find(".page-header-actions").exists()).toBe(false);
-    expect(head()).toEqual({ title: "About Us" });
+    expect(head()).toEqual({ title: "Connect" });
   });
 
   it("leads back to the list of the site's pages", () => {
@@ -33,13 +32,13 @@ describe("SiteHeader", () => {
   });
 
   it("offers Content as the first tab, and the only one yet, under the page's own address", () => {
-    const wrapper = mountHeader("about", "/pages/about-us/content");
+    const wrapper = mountHeader("connect", "/pages/connect/content");
     expect(wrapper.findComponent(PageHeader).props("tabs")).toEqual([
-      { label: "Content", to: "/pages/about-us/content" },
+      { label: "Content", to: "/pages/connect/content" },
     ]);
     const tabs = wrapper.findAll(".page-header-tabs .f-tabs-trigger");
     expect(tabs.map((tab) => [tab.text(), tab.attributes("href")])).toEqual([
-      ["Content", "/pages/about-us/content"],
+      ["Content", "/pages/connect/content"],
     ]);
   });
 

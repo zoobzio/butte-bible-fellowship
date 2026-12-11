@@ -8,8 +8,8 @@ and writes them, runs the same ones, declared once here.
 
 A transform is a pure function, typed against both packages. `dto/` takes a
 row and builds the model the API answers with: `toChurchEvent`,
-`toStaffMember`, `toSermon`, and `toContentDocument`,
-`toAboutDocument` and `toConnectDocument`, a page of the site as the document its app renders, and `toHeroProps`, `toProseProps`, `toEventsProps` and `toSermonsProps`, a block of a page as the props its renderer draws. `dao/` takes an input a request carries and
+`toStaffMember`, `toSermon`, `toContentDocument`
+and `toConnectDocument`, a page of the site as the document its app renders, and `toHeroProps`, `toHeaderProps`, `toProseProps`, `toEventsProps` and `toSermonsProps`, a block of a page as the props its renderer draws. `dao/` takes an input a request carries and
 builds the arguments a query takes: `toEventArguments`,
 `toPersonArguments`, `toSermonArguments`, `toContentArguments`. `vm/` takes a record the API
 answered with and builds what a form holds, and back: `toPersonForm`,
@@ -21,8 +21,7 @@ here, and a form hands its payload.
 
 ```
 src/dto/        a row into the model the API answers with, one file per kind
-  about.ts      toAboutRecord: About Us's row into an AboutRecord; toAboutDocument: into the document the site renders
-  blocks.ts     toHeroProps, toProseProps, toEventsProps, toSermonsProps: what is written of a block, and the records it lists, into the props its renderer draws
+  blocks.ts     toHeroProps, toHeaderProps, toProseProps, toEventsProps, toSermonsProps: what is written of a block, and the records it lists, into the props its renderer draws
   connect.ts    toConnectRecord: the connect page's row into a ConnectRecord; toConnectDocument: into the document the site renders, how to reach the church in its front matter
   content.ts    toContentRecord: a page's row into a ContentRecord; toContentDocument: into the document the site renders
   document.ts   toDocument: front matter over a body, every heading with an id; ContentDocument, its shape
@@ -31,14 +30,12 @@ src/dto/        a row into the model the API answers with, one file per kind
   person.ts     toStaffMember: a row of the staff into a StaffMember; toPersonRecord: a row of the people into a PersonRecord
   sermon.ts     toSermon: any row of the sermons into a Sermon
 src/dao/        an input into the arguments a query takes, one file per kind
-  about.ts      toAboutArguments: an AboutBody into what admin.about.update takes
   connect.ts    toConnectArguments: a ConnectBody into what admin.connect.update takes
   content.ts    toContentArguments: a ContentBody into what admin.content.create takes
   event.ts      toEventArguments: an EventBody into what admin.events.create takes
   person.ts     toPersonArguments: a PersonBody into what admin.people.create takes
   sermon.ts     toSermonArguments: a SermonBody into what admin.sermons.create takes
 src/vm/         a record into what a form holds, and a form's payload into a body
-  about.ts      toAboutForm: an AboutRecord into an AboutForm; toAboutBody: back
   connect.ts    toConnectForm: a ConnectRecord into a ConnectForm; toConnectBody: back
   content.ts    toContentForm: a ContentRecord into a ContentForm; toContentBody: back
   hast.ts       toHtml: a Hast into the HTML an editor holds; fromHtml: back
@@ -102,12 +99,11 @@ person's `bio` and an event's `body` are stored as the tree already, and
 `toStaffMember` and `toChurchEvent` check each against the schema's `hast`
 as they read it.
 
-A page of the site is stored as the tree too. `toContentDocument` builds what the API serves the site's `usePage`,
+A page of the site is stored as the tree too. `toContentDocument` builds what the API serves of an article of the content,
 the document a build of Markdown wrote: the title and the
-description as `data.matter`, over the body's children. `toAboutDocument`
-builds the same of About Us's row, and
-`toConnectDocument` of the connect page's, with how to find and reach the
-church in the front matter beside them; all three go through `toDocument`. The admin's editor
+description as `data.matter`, over the body's children.
+`toConnectDocument` builds the same of the connect page's row, with how to find and reach the
+church in the front matter beside them; both go through `toDocument`. The admin's editor
 writes no id on a heading, so each is given one here, by `rehype-slug`, as
 the page is served, for the table of contents to link to.
 
@@ -117,7 +113,8 @@ props of the renderer its type is tied to, as `@bbf/schema`'s `BLOCKS`
 says them. A word left empty is left out, as one left out is, and a button
 or a link is built only where it has both its words and where it leads.
 `toHeroProps` builds a hero of what is written of it, its picture with no
-words of its own. `toProseProps` reads a block's HTML through `fromHtml`
+words of its own. `toHeaderProps` builds a header of its title and the
+line under it. `toProseProps` reads a block's HTML through `fromHtml`
 and gives every heading an id, as a page's are given. `toEventsProps`
 takes the events and a date beside the block, and builds a list: an entry
 for each time an event is held in the block's `days` from that date, day

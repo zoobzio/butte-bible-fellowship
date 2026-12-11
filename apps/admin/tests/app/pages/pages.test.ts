@@ -8,16 +8,13 @@ import { Explorer, NuxtPage, Views } from "#components";
 import { navigateTo, setRoutePath } from "#imports";
 import ContentBody from "~/components/ContentBody.vue";
 import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
-import SiteEditor from "~/components/SiteEditor.vue";
 import SitePage from "~/components/SitePage.vue";
 import SiteHeader from "~/components/SiteHeader.vue";
-import AboutPage from "~/pages/pages/about-us.vue";
-import About from "~/pages/pages/about-us/content.vue";
 import ConnectPage from "~/pages/pages/connect.vue";
 import Connect from "~/pages/pages/connect/content.vue";
 import Index from "~/pages/pages/index.vue";
 import { BRANCHES } from "#test/support/pages";
-import { ABOUT_PAGE, CONNECT_PAGE } from "#test/support/records";
+import { CONNECT_PAGE } from "#test/support/records";
 import { head } from "#test/support/head";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
 
@@ -238,10 +235,7 @@ describe("site views", () => {
 });
 
 describe("a page of the site", () => {
-  const PAGES = [
-    ["/pages/about-us", AboutPage, "About Us"],
-    ["/pages/connect", ConnectPage, "Connect"],
-  ] as const;
+  const PAGES = [["/pages/connect", ConnectPage, "Connect"]] as const;
 
   it("is headed by its own name, over the way back to the list", () => {
     for (const [path, Page, title] of PAGES) {
@@ -291,49 +285,6 @@ describe("a page of the site", () => {
       expect(wrapper.findComponent(NuxtPage).props("record")).toBeUndefined();
     }
     expect(fetch).not.toHaveBeenCalled();
-  });
-});
-
-describe("About Us's content tab", () => {
-  it("reads About Us and edits it as a page of the content is: its metadata, its outline and what is written on it, with no picture over them", async () => {
-    const fetch = vi.fn(async () => ABOUT_PAGE);
-    vi.stubGlobal("$fetch", fetch);
-    const { wrapper, error } = await mountSuspended(About);
-    expect(error).toBeUndefined();
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/api/site/about", {});
-    const page = wrapper.findComponent(SitePage);
-    expect(page.props()).toMatchObject({
-      record: ABOUT_PAGE,
-      address: { site: "about" },
-    });
-    expect(page.props("editor").form.id).toBe("about");
-    expect(wrapper.findComponent(SiteEditor).exists()).toBe(true);
-    expect(wrapper.findComponent(ContentBody).props("address")).toEqual({
-      site: "about",
-    });
-    expect(
-      (wrapper.find("#about-title").element as HTMLInputElement).value,
-    ).toBe("About Us");
-    expect(wrapper.find(".record-page-side > .record-form").exists()).toBe(
-      true,
-    );
-    expect(wrapper.find(".image-field").exists()).toBe(false);
-    expect(wrapper.find(".record-body").text()).toContain(
-      "Has served since 2010.",
-    );
-    // The page around the tab heads it: the tab draws no header of its own.
-    expect(wrapper.findComponent(PageHeader).exists()).toBe(false);
-  });
-
-  it("throws a 404 should the page's row be missing", async () => {
-    vi.stubGlobal("$fetch", missing());
-    const { wrapper, error } = await mountSuspended(About);
-    expect(error).toMatchObject({
-      statusCode: 404,
-      message: "Page not found",
-    });
-    expect(wrapper.findComponent(SitePage).exists()).toBe(false);
   });
 });
 

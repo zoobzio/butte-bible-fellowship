@@ -69,6 +69,13 @@ export const heroProps = z
   })
   .meta({ id: "HeroProps", description: "What the hero renderer draws." });
 
+export const headerProps = z
+  .object({
+    title: z.string(),
+    description: z.string().optional(),
+  })
+  .meta({ id: "HeaderProps", description: "What the header renderer draws." });
+
 export const proseProps = z
   .object({ tree: hast })
   .meta({ id: "ProseProps", description: "What the prose renderer draws." });
@@ -150,6 +157,30 @@ export const heroBlock = z
     id: "HeroBlock",
     description:
       "A hero: a heading, a paragraph, a button and a picture. The button is drawn when it has both its words and where it leads.",
+  });
+
+export const headerBlock = z
+  .object({
+    title: z
+      .string()
+      .min(1)
+      .meta({
+        description: "The title the page opens with.",
+        examples: ["About Us"],
+      }),
+    description: z
+      .string()
+      .optional()
+      .meta({
+        description: "What the page says of itself, under its title.",
+        examples: [
+          "Passing the baton to a new generation of Christ followers.",
+        ],
+      }),
+  })
+  .meta({
+    id: "HeaderBlock",
+    description: "A header: the title of a page, over what it says of itself.",
   });
 
 export const proseBlock = z
@@ -235,16 +266,24 @@ export const sermonsBlock = z
 /**
  * The blocks the site has, each under the type a block is stored by: the
  * renderer that draws it, what the admin writes of it, and what the API
- * answers that with.
+ * answers that with. A renderer is one of Foundation's, or one of the
+ * site's own, which the layer of the apps holds: `header` is the site's.
  */
 export const BLOCKS = {
   hero: { renderer: "hero", payload: heroBlock, props: heroProps },
+  header: { renderer: "header", payload: headerBlock, props: headerProps },
   prose: { renderer: "prose", payload: proseBlock, props: proseProps },
   events: { renderer: "list", payload: eventsBlock, props: listProps },
   sermons: { renderer: "cards", payload: sermonsBlock, props: cardsProps },
 } as const;
 
-export const BLOCK_TYPES = ["hero", "prose", "events", "sermons"] as const;
+export const BLOCK_TYPES = [
+  "hero",
+  "header",
+  "prose",
+  "events",
+  "sermons",
+] as const;
 
 export const blockType = z.enum(BLOCK_TYPES).meta({
   description: "A block the site has, by the type it is stored under.",
@@ -282,6 +321,7 @@ const envelope = {
 
 export const siteBlock = z.discriminatedUnion("type", [
   z.object({ ...envelope, type: z.literal("hero"), payload: heroBlock }),
+  z.object({ ...envelope, type: z.literal("header"), payload: headerBlock }),
   z.object({ ...envelope, type: z.literal("prose"), payload: proseBlock }),
   z.object({ ...envelope, type: z.literal("events"), payload: eventsBlock }),
   z.object({ ...envelope, type: z.literal("sermons"), payload: sermonsBlock }),

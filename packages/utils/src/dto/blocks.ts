@@ -2,6 +2,8 @@ import type {
   CardsProps,
   ChurchEvent,
   EventsBlock,
+  HeaderBlock,
+  HeaderProps,
   HeroBlock,
   HeroProps,
   ListProps,
@@ -53,6 +55,12 @@ export const toHeroProps = (block: HeroBlock): HeroProps => {
     ...held("media", image === undefined ? undefined : { src: image, alt: "" }),
   };
 };
+
+/** A header as it is drawn: its title, over what the page says of itself, where it says it. */
+export const toHeaderProps = (block: HeaderBlock): HeaderProps => ({
+  title: block.title.trim(),
+  ...held("description", said(block.description)),
+});
 
 /** Rich text as it is drawn: the tree of what was written, every heading with an id. */
 export const toProseProps = (block: ProseBlock): ProseProps => ({

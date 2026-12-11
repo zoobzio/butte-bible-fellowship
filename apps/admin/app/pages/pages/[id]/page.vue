@@ -3,6 +3,7 @@ import { BlockEditor, Icon } from "#components";
 import { definePageMeta, useNuxtApp } from "#imports";
 
 import SaveBar from "~/components/SaveBar.vue";
+import { SITE_RENDERERS } from "#layers/bbf/app/composables/blocks";
 import { usePageBuilder, useSitePages } from "~/composables/pages/builder";
 </script>
 
@@ -70,7 +71,11 @@ const pt = {
       class="page-builder-region"
       :data-region="region.name"
     >
-      <BlockEditor :service="region.service" :pt="pt">
+      <BlockEditor
+        :service="region.service"
+        :renderers="SITE_RENDERERS"
+        :pt="pt"
+      >
         <template #header="{ settings }">
           <div class="page-builder-heading">
             <h2 class="page-builder-title">{{ $t.admin.blocks.list() }}</h2>

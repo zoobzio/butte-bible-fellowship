@@ -139,14 +139,13 @@ describe("the build", () => {
         "GET /events/held",
         "PATCH /content",
         "POST /content/file",
-        "PUT /site/about",
+        "PUT /site/connect",
         "PUT /settings/appearance",
         "POST /sermons/sync",
         "GET /web/events/{slug}",
         "GET /web/staff",
         "GET /web/page",
         "POST /web/blocks",
-        "GET /web/site/about",
         "GET /web/site/connect",
         "GET /web/content/{slug}",
         "GET /users",
@@ -1003,12 +1002,8 @@ describe("the pages the site reads", () => {
 });
 
 describe("the site's own pages", () => {
-  it("reads About Us, the connect page, and how the site looks", async () => {
-    for (const id of [
-      "getSiteAbout",
-      "getSiteConnect",
-      "getSettingsAppearance",
-    ] as const) {
+  it("reads the connect page, and how the site looks", async () => {
+    for (const id of ["getSiteConnect", "getSettingsAppearance"] as const) {
       expect((await call(id)).status, id).toBe(200);
     }
     expect((await call("getWebAppearance", {}, null)).body).toEqual({
@@ -1017,18 +1012,7 @@ describe("the site's own pages", () => {
     });
   });
 
-  it("serves each to the site as the document it renders, with no caller asked", async () => {
-    const about = await call("getWebSiteAbout", {}, null);
-    expect(about.body).toMatchObject({
-      type: "root",
-      data: { matter: { title: "About Us" } },
-    });
-    // Every heading has an id, for the page's table of contents.
-    expect((about.body as { children: unknown[] }).children[0]).toMatchObject({
-      tagName: "h1",
-      properties: { id: "our-vision" },
-    });
-
+  it("serves it to the site as the document it renders, with no caller asked", async () => {
     const connect = await call("getWebSiteConnect", {}, null);
     expect(connect.body).toMatchObject({
       type: "root",
@@ -1153,6 +1137,36 @@ describe("the pages the site draws", () => {
     expect(home).not.toHaveProperty("revision");
   });
 
+  it("serves About Us at the address it had, a header over what is written, each answered", async () => {
+    const about = await drawn("/about-us");
+    expect(about).toMatchObject({
+      path: "/about-us",
+      title: "About Us",
+      kind: "stack",
+    });
+    expect(about.regions.main!.map((block) => block.type)).toEqual([
+      "header",
+      "prose",
+    ]);
+    const main = about.entries.main!;
+    expect(main.header).toEqual({
+      status: "ready",
+      props: {
+        title: "About Us",
+        description:
+          "A clean canvas: passing the baton to a new generation of Christ followers.",
+      },
+      error: null,
+    });
+    expect(main.body).toMatchObject({ status: "ready", error: null });
+    // Every heading of what is written has an id.
+    const tree = main.body!.props!.tree as { children: unknown[] };
+    expect(tree.children[0]).toMatchObject({
+      tagName: "h1",
+      properties: { id: "our-vision" },
+    });
+  });
+
   it("answers every block of the page with what its renderer draws, in the one read", async () => {
     const { entries } = await drawn();
     expect(Object.keys(entries)).toEqual(["main"]);
@@ -1229,6 +1243,19 @@ describe("the pages the site draws", () => {
     );
     expect(hero.status).toBe(200);
     expect(hero.body).toEqual({ props: { tagline: "Welcome" } });
+
+    const header = await call(
+      "postWebBlocks",
+      {
+        body: {
+          type: "header",
+          payload: { title: " About Us ", description: "" },
+        },
+      },
+      null,
+    );
+    expect(header.status).toBe(200);
+    expect(header.body).toEqual({ props: { title: "About Us" } });
 
     const prose = await call(
       "postWebBlocks",
@@ -1381,8 +1408,9 @@ describe("the pages", () => {
   const folders = async (body?: Record<string, unknown>) =>
     (await search(body)).folders.map((page) => page.slug);
 
-  // Home holds About, which holds Staff and Beliefs, and Events: About and
-  // Staff are published, the rest are drafts.
+  // Home holds About Us as the site has it, at `/about-us`, and under it
+  // the pages made here: About, which holds Staff and Beliefs, and Events.
+  // About and Staff are published, the rest made here are drafts.
   beforeAll(async () => {
     const tree = await call("getPages");
     ids.home = (tree.body as { id: string }).id;
@@ -1406,7 +1434,14 @@ describe("the pages", () => {
     const top = await search();
     expect(top).not.toHaveProperty("page");
     expect(top.files).toEqual([
-      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 2 }),
+      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 3 }),
+      expect.objectContaining({
+        slug: "about-us",
+        path: "/about-us",
+        status: "published",
+        position: 0,
+        count: 0,
+      }),
       expect.objectContaining({
         id: ids.about,
         parentId: ids.home,
@@ -1416,7 +1451,7 @@ describe("the pages", () => {
         status: "published",
         kind: "stack",
         nav: true,
-        position: 0,
+        position: 1,
         count: 2,
       }),
       expect.objectContaining({ slug: "events", status: "draft", count: 0 }),
@@ -1441,7 +1476,7 @@ describe("the pages", () => {
     expect(await slugs({ path: "/about", q: "staff" })).toEqual(["staff"]);
     expect(await folders({ q: "stafff" })).toEqual(["about"]);
     // About is found, and holds nothing found: an item, and no folder.
-    expect(await slugs({ q: "about us" })).toEqual(["about"]);
+    expect(await slugs({ q: "about us" })).toEqual(["about-us", "about"]);
     expect(await folders({ q: "about us" })).toEqual([]);
     expect(await slugs({ q: "nothing of the kind" })).toEqual([]);
     expect(await folders({ q: "nothing of the kind" })).toEqual([]);
@@ -1449,7 +1484,11 @@ describe("the pages", () => {
 
   it("filters by a clause on a column, and sorts by one", async () => {
     const published = [{ field: "status", operator: "is", value: "published" }];
-    expect(await slugs({ filters: published })).toEqual(["", "about"]);
+    expect(await slugs({ filters: published })).toEqual([
+      "",
+      "about-us",
+      "about",
+    ]);
     expect(await folders({ filters: published })).toEqual(["about"]);
     expect(await slugs({ path: "/about", filters: published })).toEqual([
       "staff",
@@ -1475,7 +1514,7 @@ describe("the pages", () => {
     // The home page is first whatever the order: it is over the rest.
     expect(
       await slugs({ sort: { field: "title", direction: "desc" } }),
-    ).toEqual(["", "events", "about"]);
+    ).toEqual(["", "events", "about-us", "about"]);
     expect(await slugs({ path: "/about", sort: { field: "slug" } })).toEqual([
       "beliefs",
       "staff",

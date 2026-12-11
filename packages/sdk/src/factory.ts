@@ -63,11 +63,6 @@ export const createSdk = client({
     remove: op("delete", "/content").with(...write),
   },
   site: {
-    about: {
-      get: op("get", "/site/about").with(...read),
-      update: op("put", "/site/about").with(...write),
-      writeBody: op("patch", "/site/about/body").with(...write),
-    },
     connect: {
       get: op("get", "/site/connect").with(...read),
       update: op("put", "/site/connect").with(...write),
@@ -144,9 +139,8 @@ export const createSdk = client({
       list: op("get", "/web/sermons").with(...read),
       get: op("get", "/web/sermons/{slug}").with(...read),
     },
-    /** The pages with a table of their own, each as the document the site renders. */
+    /** The page with a table of its own, as the document the site renders. */
     site: {
-      about: op("get", "/web/site/about").with(...read),
       connect: op("get", "/web/site/connect").with(...read),
     },
     /**

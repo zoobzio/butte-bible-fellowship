@@ -8,9 +8,6 @@ import {
   blockAnswer,
   blockQuery,
   drawnPage,
-  aboutArticle,
-  aboutBody,
-  aboutRecord,
   appearance,
   appearanceBody,
   appearanceRecord,
@@ -261,23 +258,6 @@ const document = createDocument(
           responses: { 200: json(viewRecord) },
         },
       },
-      "/admin/api/site/about": {
-        get: { responses: { 200: json(aboutRecord) } },
-        put: {
-          requestBody: {
-            content: { "application/json": { schema: aboutBody } },
-          },
-          responses: { 200: json(aboutRecord) },
-        },
-      },
-      "/admin/api/site/about/body": {
-        patch: {
-          requestBody: {
-            content: { "application/json": { schema: aboutArticle } },
-          },
-          responses: { 200: json(aboutRecord) },
-        },
-      },
       "/api/pages/connect": {
         get: { responses: { 200: json(connectPage) } },
       },
@@ -361,9 +341,6 @@ const parameters = (path: string, method: "get" | "post" | "put") => {
 describe("the components", () => {
   it("name every model and every body", () => {
     expect(Object.keys(schemas).sort()).toEqual([
-      "AboutArticle",
-      "AboutBody",
-      "AboutRecord",
       "Appearance",
       "AppearanceBody",
       "AppearanceInput",
@@ -406,6 +383,8 @@ describe("the components", () => {
       "Hast",
       "HastElement",
       "HastText",
+      "HeaderBlock",
+      "HeaderProps",
       "HeroBlock",
       "HeroProps",
       "Json",

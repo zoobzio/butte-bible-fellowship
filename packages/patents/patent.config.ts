@@ -18,8 +18,7 @@ export default defineConfig({
         "Add sermons from the church's YouTube channel, and set which reach the site",
       "settings:read": "View the site's settings: how it looks",
       "settings:write": "Change the site's settings",
-      "site:read":
-        "View the site's own pages: its home page, About Us and the connect page",
+      "site:read": "View the site's own pages: the connect page",
       "site:write": "Change the site's own pages",
       "views:read": "View your own saved views of the admin's lists",
       "views:write": "Save, rename and remove your own saved views",

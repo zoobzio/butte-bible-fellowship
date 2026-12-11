@@ -38,13 +38,6 @@ export interface SiteProvider {
   staff(): Promise<StaffMember[]>;
 
   /**
-   * About Us as the document the site renders.
-   *
-   * @throws NotFoundException when its row is missing.
-   */
-  about(): Promise<PageDocument>;
-
-  /**
    * The connect page as the document the site renders: how to find and
    * reach the church in its front matter.
    *

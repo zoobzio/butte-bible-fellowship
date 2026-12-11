@@ -30,6 +30,29 @@ describe("DrawnPage", () => {
     vi.unstubAllGlobals();
   });
 
+  it("draws a block of the site's own with the site's renderer", () => {
+    const page = {
+      ...HOME,
+      regions: {
+        main: [{ id: "title", type: "header", payload: { title: "About Us" } }],
+      },
+      entries: {
+        main: {
+          title: {
+            status: "ready" as const,
+            props: { title: "About Us", description: "A clean canvas." },
+            error: null,
+          },
+        },
+      },
+    };
+    const wrapper = mount(DrawnPage, { props: { page } });
+    expect(wrapper.find(".block-header h1").text()).toBe("About Us");
+    expect(wrapper.find(".block-header-description").text()).toBe(
+      "A clean canvas.",
+    );
+  });
+
   it("leaves out a block the API could not answer, and draws the rest", () => {
     const page = {
       ...HOME,

@@ -92,18 +92,6 @@ export const getWebStaff = apiary
       "The people who serve the church, as the site lists them: the pastor, then the elders, then the staff, each by last name. Members are never listed. It asks for no caller.",
   });
 
-/** About Us, as the site renders it. */
-export const getWebSiteAbout = apiary
-  .GET("/web/site/about", {}, pageDocument)
-  .handle((ctx) => ctx.resolve(SiteContract).about())
-  .withExceptions(NotFoundException)
-  .withTags("web")
-  .withSpec({
-    summary: "Get About Us as the site renders it",
-    description:
-      "About Us as a document: the tree of what is written on it, every heading with an id, and the title and description it opens with as its front matter. It asks for no caller.",
-  });
-
 /** The connect page, as the site renders it. */
 export const getWebSiteConnect = apiary
   .GET("/web/site/connect", {}, connectDocument)

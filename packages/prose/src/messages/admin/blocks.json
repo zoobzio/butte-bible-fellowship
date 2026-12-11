@@ -7,6 +7,14 @@
     "defaultMessage": "A heading, a paragraph, a button and a picture.",
     "description": "The line under the hero block's name in the page builder's list of blocks to add: what the block shows."
   },
+  "header": {
+    "defaultMessage": "Header",
+    "description": "The name of a kind of block in the admin's page builder: the title of a page, with a line under it of what the page is about, as a page other than the home page opens with."
+  },
+  "headerDescription": {
+    "defaultMessage": "The page's title, over a line about it.",
+    "description": "The line under the header block's name in the page builder's list of blocks to add: what the block shows."
+  },
   "prose": {
     "defaultMessage": "Text",
     "description": "The name of a kind of block in the admin's page builder: rich text, written in an editor."

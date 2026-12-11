@@ -6,6 +6,7 @@ import type { DrawnPage } from "@bbf/schema/types";
 import { Blocks } from "#components";
 
 import PageStack from "#layers/bbf/app/components/PageStack.vue";
+import { SITE_RENDERERS } from "#layers/bbf/app/composables/blocks";
 import { useDrawing, useLayout } from "~/composables/drawn";
 
 /** The layout of each kind of page the site has, under the kind's key. */
@@ -40,7 +41,11 @@ const layout = useLayout(LAYOUTS, drawing);
       :key="region.name"
       #[region.name]
     >
-      <Blocks :service="region.service" :data-region="region.name" />
+      <Blocks
+        :service="region.service"
+        :renderers="SITE_RENDERERS"
+        :data-region="region.name"
+      />
     </template>
   </component>
 </template>

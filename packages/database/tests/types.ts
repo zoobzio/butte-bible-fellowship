@@ -59,20 +59,6 @@ export type Checks = [
       false
     >
   >,
-  Assert<Equal<Row<Contract, "web.about.fetch">["description"], string | null>>,
-  Assert<
-    Equal<
-      "id" extends keyof Row<Contract, "admin.about.fetch"> ? true : false,
-      false
-    >
-  >,
-  Assert<Equal<Row<Contract, "admin.about.fetch">["updated_at"], Date>>,
-  Assert<
-    Equal<
-      Arguments<Contract, "admin.about.update">["description"],
-      string | null | undefined
-    >
-  >,
   Assert<Equal<Row<Contract, "web.content.fetch">["body"], unknown>>,
   Assert<
     Equal<

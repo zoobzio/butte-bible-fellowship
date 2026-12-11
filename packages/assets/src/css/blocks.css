@@ -1,6 +1,6 @@
 /*
- * The blocks of a page, as Foundation's renderers draw them: a hero, rich
- * text, a list and cards. The site draws a page from them, and the admin's
+ * The blocks of a page, as Foundation's renderers draw them, a hero, rich
+ * text, a list and cards, and as the site's own do, a header. The site draws a page from them, and the admin's
  * page builder previews one with the same rules.
  */
 
@@ -27,6 +27,42 @@
 .f-block-list-action,
 .f-block-cards-action {
   margin-top: var(--space-7);
+}
+
+/*
+ * The header, the site's own: the title of a page large, ruled off beneath
+ * in the signature stripe, over what the page says of itself.
+ */
+.block-header {
+  padding-top: clamp(var(--space-7), 7vw, var(--space-9));
+}
+
+.block-header-title {
+  margin: 0;
+  font-size: clamp(
+    calc(var(--display-size) * 0.85),
+    7.5vw,
+    calc(var(--display-size) * 1.85)
+  );
+  line-height: 1.05;
+}
+
+.block-header-rule {
+  width: var(--space-8);
+  height: 2px;
+  margin: var(--space-5) 0 0;
+  border: 0;
+  background: var(--gradient-signature);
+}
+
+.block-header-description {
+  font: var(--type-title);
+  font-family: var(--font-display);
+  font-size: clamp(var(--title-size), 2.2vw, calc(var(--title-size) * 1.35));
+  line-height: 1.6;
+  color: var(--on-surface);
+  max-width: 44ch;
+  margin: var(--space-5) 0 0;
 }
 
 /* The hero: its words beside its picture, the picture under an arch. */

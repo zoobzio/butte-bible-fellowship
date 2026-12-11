@@ -7,7 +7,6 @@ import type { PageItem } from "~/types/page";
 import {
   churchEvent,
   connectPage,
-  contentPath,
   eventPath,
   page as plain,
 } from "@bbf/schema";
@@ -55,27 +54,6 @@ const read = <Matter>(
     },
   );
 };
-
-/**
- * A page the admin wrote, with no layout of its own: the route's, unless
- * one is named. Its path is its slug, and a path that is no slug is no
- * page: the API is not asked.
- */
-export const usePage = (page?: string) => {
-  const path = page ?? useRoute().path;
-  const named = contentPath.safeParse({ slug: path.slice(1) });
-
-  return read(
-    path,
-    async (api) =>
-      named.success ? api.web.content.get(named.data.slug) : null,
-    plain,
-  );
-};
-
-/** About Us: the title and description it opens with, over what is written. */
-export const useAboutPage = () =>
-  read("/about-us", (api) => api.web.site.about(), plain);
 
 /**
  * The connect page: the title and description it opens with, and how to
