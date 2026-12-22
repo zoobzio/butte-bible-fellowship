@@ -181,9 +181,9 @@ site's is `pages.published.resolve` of the path `/`. The pages migration
 made it a table of one row, `home`, and the home blocks
 migration moves it: the root takes the row's title and description, is
 made a `stack`, and holds under `main` of its `regions` what the row held,
-as four blocks in the order the old layout drew them — a `hero`, the
-heading and its highlight now apart, with the site's own picture named
-where none was uploaded, a `prose` of what was written, as a document of
+as four blocks in the order the old layout drew them — a `hero`, its
+words as rich text, the heading an `h1` with its highlight an `em`, with
+the site's own picture named where none was uploaded, a `prose` of what was written, as a document of
 HTML, an `events` of seven days and a `sermons` of three, their headings
 and links the page's own where they were the interface's words — the page
 is published, and the table is dropped.

@@ -18,6 +18,7 @@ export { default as Calendar } from "@zoobzio/vue/components/calendar.vue";
 export { default as Dialog } from "@zoobzio/vue/components/dialog.vue";
 export { default as Editor } from "@zoobzio/vue/components/editor.vue";
 export { default as Form } from "@zoobzio/vue/components/form.vue";
+export { default as Page } from "@zoobzio/vue/components/page.vue";
 export { default as ImageInput } from "@zoobzio/vue/components/image-input.vue";
 export { default as Table } from "@zoobzio/vue/components/table.vue";
 export { default as Tabs } from "@zoobzio/vue/components/tabs.vue";

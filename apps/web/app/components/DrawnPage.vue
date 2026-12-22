@@ -1,13 +1,18 @@
 <script lang="ts">
 import type { Component } from "vue";
 
-import type { DrawnPage } from "@bbf/schema/types";
+import type { AnyContent } from "@zoobzio/pages";
+
+import { readPage } from "@zoobzio/pages";
 
 import { Blocks } from "#components";
-
+import { createBlocks, useAsyncData } from "#imports";
 import PageStack from "#layers/bbf/app/components/PageStack.vue";
-import { SITE_RENDERERS } from "#layers/bbf/app/composables/blocks";
-import { useDrawing, useLayout } from "~/composables/drawn";
+import {
+  SITE_RENDERERS,
+  useSiteAdapters,
+} from "#layers/bbf/app/composables/blocks";
+import { SITE_KINDS } from "#layers/bbf/shared/constants/pages";
 
 /** The layout of each kind of page the site has, under the kind's key. */
 const LAYOUTS: Record<string, Component> = { stack: PageStack };
@@ -17,30 +22,43 @@ const LAYOUTS: Record<string, Component> = { stack: PageStack };
 defineOptions({ name: "DrawnPage" });
 
 /*
- * A page of the site, drawn from what the API answered: the layout of its
- * kind, handed the page's settings, with the blocks of each part in the
- * slot of the part's name. A page that cannot be read through its kind,
+ * A page of the site, drawn: read through its kind, in the layout of
+ * that kind, with the blocks of each region in the slot of the region's
+ * name. Each region's blocks are fetched as the page is built, and come
+ * to the visitor with it. A page that cannot be read through its kind,
  * and one of a kind with no layout, draws nothing.
  */
-const { page } = defineProps<{ page: DrawnPage }>();
+const { page } = defineProps<{ page: AnyContent & { id: string } }>();
 
-const drawing = useDrawing(page);
-const layout = useLayout(LAYOUTS, drawing);
+const adapters = useSiteAdapters();
+const reading = readPage(SITE_KINDS, page);
+const layout = reading.ok ? LAYOUTS[reading.kind.key] : undefined;
+
+const regions = Object.entries(reading.ok ? reading.regions : {}).map(
+  ([name, blocks]) => ({
+    name,
+    service: createBlocks(`page-${page.id}-${name}`, {
+      adapters,
+      initial: { blocks },
+    })(),
+  }),
+);
+
+await useAsyncData(`blocks:${page.id}`, async () => {
+  await Promise.all(regions.map((region) => region.service.init()));
+  return true;
+});
 </script>
 
 <template>
   <component
     :is="layout"
-    v-if="drawing && layout"
-    :config="drawing.config"
-    :regions="drawing.lists"
-    :data-kind="drawing.kind"
+    v-if="reading.ok && layout"
+    :config="reading.config"
+    :regions="reading.regions"
+    :data-kind="reading.kind.key"
   >
-    <template
-      v-for="region in drawing.regions"
-      :key="region.name"
-      #[region.name]
-    >
+    <template v-for="region in regions" :key="region.name" #[region.name]>
       <Blocks
         :service="region.service"
         :renderers="SITE_RENDERERS"

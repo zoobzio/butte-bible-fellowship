@@ -22,6 +22,7 @@
     "@bbf/schema": "workspace:*",
     "@bbf/sdk": "workspace:*",
     "@bbf/theme": "workspace:*",
+    "@bbf/utils": "workspace:*",
     "@icon-sheets/nuxt": "catalog:",
     "@nuxt/fonts": "catalog:",
     "@openapi-press/nuxt": "catalog:",
@@ -34,7 +35,8 @@
     "@zoobzio/vue": "catalog:",
     "openapi-press": "catalog:",
     "prosary": "catalog:",
-    "untheme": "catalog:"
+    "untheme": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@bbf/toolbox": "workspace:*",

@@ -143,19 +143,10 @@ export const createSdk = client({
     site: {
       connect: op("get", "/web/site/connect").with(...read),
     },
-    /**
-     * The pages that are on the site: their tree, the one at a path, and
-     * the one at a path drawn, with what each of its blocks draws: all a
-     * page of the site asks for.
-     */
+    /** The pages that are on the site: their tree, and the one at a path. */
     pages: {
       tree: op("get", "/published/tree").with(...read),
       get: op("get", "/published/page").with(...read),
-      drawn: op("get", "/web/page").with(...read),
-    },
-    /** One block, answered with what its renderer draws. */
-    blocks: {
-      answer: op("post", "/web/blocks").with(...search),
     },
     /**
      * A page written in the admin, by its slug, as the document the site

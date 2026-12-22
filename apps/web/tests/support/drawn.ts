@@ -1,7 +1,5 @@
-import type { DrawnPage } from "@bbf/schema/types";
-
-/** The home page as the API answers with it: a hero and a list, each answered. */
-export const HOME: DrawnPage = {
+/** The home page as the API answers with it: a hero and the week's events. */
+export const HOME = {
   id: "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f",
   parentId: null,
   slug: "",
@@ -15,36 +13,29 @@ export const HOME: DrawnPage = {
   config: {},
   regions: {
     main: [
-      { id: "hero", type: "hero", payload: { tagline: "Discover God’s" } },
+      {
+        id: "hero",
+        type: "hero",
+        payload: {
+          body: "<h1>Discover God’s <em>Love, Grace &amp; Truth</em></h1>",
+          action: { label: "Learn More", to: "/about-us" },
+        },
+      },
       { id: "week", type: "events", payload: { heading: "This week" } },
     ],
   },
-  entries: {
-    main: {
-      hero: {
-        status: "ready",
-        props: {
-          tagline: "Discover God’s",
-          taglineHighlight: "Love, Grace & Truth",
-          action: { label: "Learn More", to: "/about-us" },
-        },
-        error: null,
-      },
-      week: {
-        status: "ready",
-        props: {
-          heading: "This week",
-          items: [
-            {
-              key: "2026-10-18:/events/worship",
-              title: "Worship",
-              time: "2026-10-18T10:30:00Z",
-              link: { to: "/events/worship" },
-            },
-          ],
-        },
-        error: null,
-      },
-    },
-  },
 };
+
+/** The events the API lists for the site: one, held once. */
+export const EVENTS = [
+  { slug: "worship", title: "Worship", date: "2026-10-18", start: "10:30" },
+];
+
+/** The API of the tests: the page at any path, and the events. */
+export const serve =
+  (page: unknown = HOME) =>
+  async (url: string) => {
+    if (url === "/api/published/page") return page;
+    if (url === "/api/web/events") return EVENTS;
+    throw Object.assign(new Error("404"), { status: 404 });
+  };

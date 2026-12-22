@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 
-import { BlockEditor, NuxtPage } from "#components";
+import { BlockEditor, NuxtPage, Page as PageView } from "#components";
 import { clearNuxtStateRegistry, setRoutePath } from "#imports";
 import { mountSuspended, withSetup } from "@bbf/nuxt/testing/mount";
 import { HOME_PAGE, serve } from "#test/support/builder";
@@ -94,52 +94,50 @@ describe("a page of the site, in the admin", () => {
 });
 
 describe("the Page tab, where a page is built", () => {
-  it("lists the blocks of each part of the page beside the page as the site draws it", async () => {
+  it("draws the page in the layout of its kind, each region's blocks edited where they stand", async () => {
     const { wrapper } = await visit();
-    const region = wrapper.find('.page-builder-region[data-region="main"]');
+    const page = wrapper.findComponent(PageView);
+    expect(page.find(".f-page").attributes()).toMatchObject({
+      "data-kind": "stack",
+      "data-status": "drawn",
+    });
+    const region = page.find('.page-stack .f-page-region[data-region="main"]');
     const editor = region.findComponent(BlockEditor);
     expect(editor.props("service").blocks).toEqual(HOME_PAGE.regions.main);
     expect(
       editor.findAll(".f-block-editor-label").map((label) => label.text()),
     ).toEqual(["Hero", "Latest sermons"]);
-    expect(editor.find(".f-block-editor-preview .f-block-hero").text()).toBe(
+    expect(editor.find(".f-block-editor-row .f-block-hero h1").text()).toBe(
       "Discover God’s",
+    );
+    expect(editor.find(".f-block-editor-row .f-block-cards").text()).toContain(
+      "Faith & Works",
     );
   });
 
-  it("sets each block on a card: its grip, its name, and a pencil and a bin that say what they do", async () => {
+  it("sets a bar over each block: its grip, its name, and the buttons that edit it and take it off", async () => {
     const { wrapper } = await visit();
-    const cards = wrapper.findAll(".f-block-editor-card");
-    expect(cards.map((card) => card.attributes("data-type"))).toEqual([
+    const rows = wrapper.findAll(".f-block-editor-row");
+    expect(rows.map((row) => row.attributes("data-type"))).toEqual([
       "hero",
       "sermons",
     ]);
-    const [hero] = cards;
-    expect(hero!.find(".f-block-editor-handle use").attributes("href")).toBe(
-      "#drag",
-    );
-    const edit = hero!.find("button.f-block-editor-edit");
-    expect(edit.attributes()).toMatchObject({
-      "aria-label": "Edit Hero",
-      title: "Edit Hero",
-    });
-    expect(edit.find("use").attributes("href")).toBe("#pencil");
-    expect(edit.text()).toBe("");
-    const remove = hero!.find("button.f-block-editor-remove");
-    expect(remove.attributes("aria-label")).toBe("Remove Hero");
-    expect(remove.find("use").attributes("href")).toBe("#trash");
+    const hero = rows[0]!.find('.f-block-editor-bar[role="toolbar"]');
+    expect(hero.attributes("aria-label")).toBe("Hero");
+    expect(hero.find(".f-block-editor-handle").exists()).toBe(true);
+    expect(hero.find("button.f-block-editor-edit").exists()).toBe(true);
+    expect(hero.find("button.f-block-editor-remove").exists()).toBe(true);
   });
 
-  it("heads the list with its name and a plus that adds a block, and takes a block off from its bin", async () => {
+  it("ends the blocks in the button that adds one, and takes a block off from its bar", async () => {
     const { wrapper } = await visit();
-    expect(wrapper.find(".page-builder-heading h2").text()).toBe("Blocks");
-    const add = wrapper.find(".page-builder-heading button.f-block-editor-add");
-    expect(add.attributes("aria-label")).toBe("Add block");
-    expect(add.find("use").attributes("href")).toBe("#add");
+    expect(
+      wrapper.find(".f-block-editor-footer button.f-block-editor-add").exists(),
+    ).toBe(true);
 
     await wrapper.findAll("button.f-block-editor-remove")[1]!.trigger("click");
     await flushPromises();
-    expect(wrapper.findAll(".f-block-editor-card")).toHaveLength(1);
+    expect(wrapper.findAll(".f-block-editor-row")).toHaveLength(1);
     expect(wrapper.findComponent(SaveBar).props("dirty")).toBe(true);
   });
 

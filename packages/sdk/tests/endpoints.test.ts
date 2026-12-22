@@ -73,13 +73,10 @@ const keyOf = ({ method, path }: Endpoint) => `${method} ${path}`;
 
 /**
  * The reads that are a `POST` for their body alone: each search of a
- * list, and the answer of a block. Each writes nothing, and is tried
- * again as a `GET` is.
+ * list. Each writes nothing, and is tried again as a `GET` is.
  */
 const READS = new Set(
-  documented
-    .map(({ key }) => key)
-    .filter((key) => key.endsWith("/search") || key === "post /web/blocks"),
+  documented.map(({ key }) => key).filter((key) => key.endsWith("/search")),
 );
 
 describe("the client", () => {
@@ -90,7 +87,7 @@ describe("the client", () => {
     );
   });
 
-  it("tries every read three times, a search and the answer of a block among them, and sends anything else once", async () => {
+  it("tries every read three times, a search among them, and sends anything else once", async () => {
     const { declared, requests } = make(
       () => new Response(null, { status: 503 }),
     );

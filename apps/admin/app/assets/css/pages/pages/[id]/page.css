@@ -20,156 +20,152 @@
   margin: 0;
 }
 
-/* The list of the blocks down the side, the page beside it. */
-.page-builder-region .f-block-editor {
+/* A region of the page: its blocks, over the button that adds one. */
+.page-builder .f-block-editor {
   display: grid;
-  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
+  gap: var(--space-4);
+}
+
+/* The region as the site draws it, framed. */
+.page-builder .f-block-editor > .f-blocks {
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-sm);
+  background: var(--surface);
 }
 
 /*
- * The list stays in view as the page beside it is read: under the app's
- * header, and clear of the bar at the foot. A list longer than the
- * window scrolls on its own.
+ * A block of the page, edited where it stands: the row is what its bar
+ * floats over, and what is dragged and dropped on.
  */
-.page-builder-region .f-block-editor-panel {
-  position: sticky;
-  top: calc(var(--header-height) + var(--space-4));
-  display: grid;
-  gap: var(--space-3);
-  max-height: calc(
-    100vh - var(--header-height) - var(--action-bar-height) - var(--space-6)
-  );
-  overflow-y: auto;
+.page-builder .f-block-editor-row {
+  position: relative;
+  border-radius: var(--shape-sm);
+  outline: 1px var(--stroke-solid) transparent;
+  outline-offset: var(--space-2);
+  transition: outline-color var(--transition-base);
 }
 
-.page-builder-heading {
+.page-builder .f-block-editor-row:is(:hover, :focus-within) {
+  outline-color: var(--rule);
+}
+
+.page-builder .f-block-editor-row[data-status="failed"] {
+  min-height: calc(var(--space-6) + var(--space-4));
+  outline-color: var(--error);
+}
+
+.page-builder .f-block-editor-dragging {
+  opacity: 0.5;
+}
+
+.page-builder .f-block-editor-drop-before {
+  box-shadow: 0 calc(-1 * var(--space-3)) 0 -1px var(--primary);
+}
+
+.page-builder .f-block-editor-drop-after {
+  box-shadow: 0 var(--space-3) 0 -1px var(--primary);
+}
+
+/*
+ * The bar of a block: its grip, its name and its buttons, at the top
+ * corner of its row. It shows while the row is under the pointer or holds
+ * the focus, over a block that failed, and always where nothing hovers.
+ */
+.page-builder .f-block-editor-bar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.page-builder-title {
-  margin: 0;
-  color: var(--on-surface-muted);
-  font: var(--type-label);
-  letter-spacing: var(--type-label-letter-spacing);
-  text-transform: uppercase;
-}
-
-.page-builder-region .f-block-editor-cards {
-  display: grid;
   gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A block of the page: a card, with its grip, its name and its buttons. */
-.page-builder-region .f-block-editor-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
   border: 1px var(--stroke-solid) var(--rule);
   border-radius: var(--shape-sm);
   background: var(--surface);
   box-shadow: var(--elevation-low);
+  font: var(--type-label);
+  opacity: 0;
+  transition: opacity var(--transition-base);
 }
 
-.page-builder-region .f-block-editor-card[data-status="failed"] {
-  border-color: var(--error);
+.page-builder
+  .f-block-editor-row:is(:hover, :focus-within, [data-status="failed"])
+  > .f-block-editor-bar {
+  opacity: 1;
 }
 
-.page-builder-region .f-block-editor-dragging {
-  opacity: 0.5;
+@media (hover: none) {
+  .page-builder .f-block-editor-bar {
+    opacity: 1;
+  }
 }
 
-.page-builder-region .f-block-editor-drop-before {
-  box-shadow: 0 -2px 0 var(--primary);
-}
-
-.page-builder-region .f-block-editor-drop-after {
-  box-shadow: 0 2px 0 var(--primary);
-}
-
-.page-builder-region .f-block-editor-handle {
+.page-builder .f-block-editor-handle {
   display: inline-grid;
   place-items: center;
   color: var(--on-surface-muted);
   cursor: grab;
 }
 
-.page-builder-region .f-block-editor-label {
+.page-builder .f-block-editor-label {
   overflow: hidden;
   font-weight: var(--weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The buttons of the list: an icon each, round. */
-.page-builder-region
+.page-builder
   :is(.f-block-editor-add, .f-block-editor-edit, .f-block-editor-remove) {
-  display: inline-grid;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  padding: 0;
-  border: 1px var(--stroke-solid) transparent;
+  padding: var(--space-1) var(--space-3);
+  border: 1px var(--stroke-solid) var(--rule);
   border-radius: var(--shape-full);
   background: none;
-  color: var(--on-surface-muted);
+  color: var(--on-surface);
+  font: var(--type-label);
   cursor: pointer;
   transition:
     background-color var(--transition-base),
     color var(--transition-base);
 }
 
-.page-builder-region
+.page-builder
   :is(.f-block-editor-edit, .f-block-editor-remove):hover:not(:disabled) {
   background: var(--surface-container);
-  color: var(--on-surface);
 }
 
-.page-builder-region .f-block-editor-remove:hover:not(:disabled) {
+.page-builder .f-block-editor-remove:hover:not(:disabled) {
   color: var(--error);
 }
 
-.page-builder-region .f-block-editor-add {
+.page-builder .f-block-editor-edit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The button that adds a block, under the blocks. */
+.page-builder .f-block-editor-footer {
+  display: flex;
+  justify-content: center;
+}
+
+.page-builder .f-block-editor-add {
+  padding: var(--space-2) var(--space-5);
+  border-color: transparent;
   background: var(--primary);
   color: var(--on-primary);
 }
 
-.page-builder-region .f-block-editor-empty {
+.page-builder .f-block-editor-empty {
   margin: 0;
   padding: var(--space-4);
   border: 1px dashed var(--rule);
   border-radius: var(--shape-sm);
   color: var(--on-surface-muted);
   text-align: center;
-}
-
-/* The page as the site draws it, framed. */
-.page-builder-region .f-block-editor-preview {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px var(--stroke-solid) var(--rule);
-  border-radius: var(--shape-sm);
-  background: var(--surface);
-}
-
-@media (max-width: 60rem) {
-  .page-builder-region .f-block-editor {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .page-builder-region .f-block-editor-panel {
-    position: static;
-    max-height: none;
-  }
 }
 
 /*

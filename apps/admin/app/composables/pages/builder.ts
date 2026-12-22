@@ -1,14 +1,13 @@
-import type { Adapter, Service as Blocks } from "@zoobzio/blocks";
+import type { Service as Blocks } from "@zoobzio/blocks";
 import type { Actions, Service } from "@zoobzio/pages";
+import type { PageRegionSeed } from "@zoobzio/vue/types/components/page";
 
-import { BlocksService, createBlocksState } from "@zoobzio/blocks";
-import { usePage } from "@zoobzio/vue/composables/page";
 import { ConflictError } from "openapi-press/error";
 
 import {
   computed,
+  createBlocks,
   createPages,
-  reactive,
   ref,
   useAsyncData,
   useNuxtApp,
@@ -110,11 +109,10 @@ const useAttempt = () => {
 const EDITS = ["inserted", "moved", "removed", "updated"] as const;
 
 /**
- * The editor of the page that is open: a blocks service for each part its
- * kind draws, with the site's blocks on offer, each named in the reader's
- * language. An edit of a list is written to the draft as it is made, so
- * the draft is what the bar saves, and a block added or changed is asked
- * of the API for what it draws, as the site would draw it.
+ * The editor of the page that is open. `blocks` makes the blocks service
+ * of a region, as the layer's `Page` asks for one: the layer's own, over
+ * the site's adapters, with each edit of its list written to the draft
+ * as it is made, so the draft is what the bar saves.
  *
  * `save` stores the draft and `revert` puts it back as it was saved.
  * Where the page was written since it was opened, `conflict` holds until
@@ -123,41 +121,26 @@ const EDITS = ["inserted", "moved", "removed", "updated"] as const;
  * says went wrong is in `errors`, until the next try.
  */
 export const usePageBuilder = (pages: Service) => {
-  const { $prosary } = useNuxtApp();
+  const adapters = useSiteAdapters();
 
-  /* The adapters as the editor lists them: their names resolved. */
-  const adapters = Object.fromEntries(
-    Object.entries<Adapter>(useSiteAdapters()).map(([type, adapter]) => [
-      type,
-      {
-        ...adapter,
-        label: $prosary.format(adapter.label as never),
-        description: $prosary.format(adapter.description as never),
-      },
-    ]),
-  ) as ReturnType<typeof useSiteAdapters>;
-
-  const { regions, reading } = usePage(pages, (seed) => {
-    const blocks: Blocks = new BlocksService(
-      seed.id,
-      {},
-      reactive(createBlocksState(seed.blocks)),
-      { adapters },
-    );
+  const blocks = (seed: PageRegionSeed): Blocks => {
+    const region = createBlocks(seed.id, {
+      adapters,
+      initial: { blocks: seed.blocks },
+    })();
     // The list as it stands, copied out of its container: the draft is
-    // the page's own, and holds nothing of the editor's. A list of
-    // blocks is plain data, as it is stored.
+    // the page's own, and a list of blocks is plain data, as it is stored.
     const fill = () =>
-      pages.fill(seed.name, JSON.parse(JSON.stringify(blocks.blocks)));
-    for (const edit of EDITS) blocks.on(edit, fill);
-    return blocks;
-  });
+      pages.fill(seed.name, JSON.parse(JSON.stringify(region.blocks)));
+    for (const edit of EDITS) region.on(edit, fill);
+    return region;
+  };
 
   const { error, attempt } = useAttempt();
 
   return {
-    regions,
-    unread: computed(() => reading.value !== null && !reading.value.ok),
+    adapters,
+    blocks,
     dirty: computed(() => pages.drifted),
     saving: computed(() => pages.saving),
     conflict: computed(() => pages.conflict !== null),

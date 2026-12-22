@@ -159,9 +159,8 @@ sees that the headings on the page carry them.
 ### Pages and blocks
 
 A page of the site's tree is a kind and the blocks it is made of, and the
-design system draws one from a service of each. What the site has of
-both is [`@bbf/schema`](../../packages/schema)'s to say, and here it is
-as those services take it:
+design system stores, edits and draws one. What the site has of both is
+said here, as the design system takes it:
 
 | file                        | what it is                                                                                                                                 |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -171,29 +170,29 @@ as those services take it:
 | `components/blocks/`        | the components of the site's own renderers: `BlockHeader`                                                                                  |
 | `components/PageStack.vue`  | the layout of a stack: the blocks of its one part, `main`, one under another                                                               |
 
-An adapter holds none of the church's records: a block is answered by the
-API, `web.blocks.answer`, with the props of its renderer, which the
-adapter checks. The site never asks that way, since a page comes with
-every block of it answered; the adapters are for whoever draws a block as
-it is written. They are made in setup, as the API's client is. The blocks
-are named from `admin/blocks.json` of `@bbf/prose` and the kinds from
-`admin/pages.json`, and their styles are `blocks.css` of `@bbf/assets`.
+An adapter is the whole of a block: the schema of what is written of it,
+which the design system reads its form from, and the `fetch` that makes
+of that the props of its renderer. A hero and rich text hold their words
+as rich text, a document of HTML, and draw the tree of it; the events and
+the sermons ask the API for the records they list. The site and the
+admin draw a block through the same adapter, so the admin edits a page as
+the site draws it. They are made in setup, as the API's client is. The
+blocks are named from `admin/blocks.json` of `@bbf/prose` and the kinds
+from `admin/pages.json`, and their styles are `blocks.css` of
+`@bbf/assets`.
 
 The design system draws a hero, rich text, a list, cards and an embed. A
 block it has no renderer for is the site's own, and `header` is the first:
 the title of a page over what the page says of itself. Whoever draws
-blocks hands `SITE_RENDERERS` to `<Blocks>` or `<BlockEditor>` as its
-`renderers`, over the design system's. Adding one is:
+blocks hands `SITE_RENDERERS` to `<Blocks>` or `<Page>` as its
+`renderers`, over the design system's. Adding a block is:
 
-1. In `@bbf/schema`'s `models/blocks.ts`, the block's payload and its
-   props, an entry of `BLOCKS` that names its renderer, its type in
-   `BLOCK_TYPES` and its member of `siteBlock`.
-2. In `@bbf/utils`' `dto/blocks.ts`, the payload into the props, and in
-   `@bbf/operations`' `providers/drawn.ts`, the case that answers it.
-3. Here, the renderer's key in `types/blocks.ts`, its component under
-   `components/blocks/` and in `SITE_RENDERERS`, and its adapter in
-   `useSiteAdapters`.
-4. Its name and description in `admin/blocks.json` of `@bbf/prose`, and
+1. Its adapter in `useSiteAdapters`: its schema, its renderer and its
+   `fetch`.
+2. Where no renderer of the design system draws it, the renderer's key in
+   `types/blocks.ts`, and its component under `components/blocks/` and in
+   `SITE_RENDERERS`.
+3. Its name and description in `admin/blocks.json` of `@bbf/prose`, and
    its styles in `blocks.css` of `@bbf/assets`.
 
 ### Testing
@@ -230,6 +229,7 @@ app/utils/locale.ts             languageName: a language's name in that language
 app/utils/navigation.ts         isWithin: whether a path is a section's page or under it; parentPath: the page a page is under
 app/utils/theme.ts              transition: a change as a view-transition cross-fade
 shared/constants/pages.ts       SITE_KINDS and SITE_KIND: the kinds of page the site has
+shared/utils/time.ts            churchDate: the date it is at the church
 testing/                        the test support the apps share
 tests/                          the layer's own tests
 ```

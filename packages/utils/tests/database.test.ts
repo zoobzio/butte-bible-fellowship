@@ -12,14 +12,9 @@ import {
   contentRecord,
   eventBody,
   eventRecord,
-  cardsProps,
   hast,
-  heroProps,
-  listProps,
-  proseProps,
   sermon,
   sermonBody,
-  siteContent,
   personBody,
   staffMember,
   personRecord,
@@ -43,10 +38,6 @@ import {
   toContentDocument,
   toContentRecord,
   toEventRecord,
-  toEventsProps,
-  toHeroProps,
-  toProseProps,
-  toSermonsProps,
   toSermon,
   toStaffMember,
   toPersonRecord,
@@ -66,102 +57,6 @@ beforeAll(async () => {
 });
 
 afterAll(() => db.close());
-
-describe("the home page", () => {
-  const blocks = async () => {
-    const home = (await db.pages.published.resolve.first({ path: "/" }))!;
-    const { regions } = siteContent.parse({
-      kind: home.kind,
-      config: home.config,
-      regions: home.regions,
-    });
-    return regions.main!;
-  };
-
-  const block = async <T extends string>(type: T) => {
-    const found = (await blocks()).find((block) => block.type === type);
-    return found as Extract<typeof found, { type: T }> & {};
-  };
-
-  it("reads the root of the pages as a stack of blocks the schema accepts", async () => {
-    expect((await blocks()).map(({ id, type }) => [id, type])).toEqual([
-      ["hero", "hero"],
-      ["welcome", "prose"],
-      ["week", "events"],
-      ["sermons", "sermons"],
-    ]);
-  });
-
-  it("draws its hero: the heading and its highlight apart, a button, and the site's own picture", async () => {
-    const hero = toHeroProps((await block("hero")).payload);
-    expect(heroProps.parse(hero)).toEqual(hero);
-    expect(hero).toEqual({
-      tagline: "Discover God’s",
-      taglineHighlight: "Love, Grace & Truth",
-      description:
-        "Join us in connecting people to the life changing presence of Jesus Christ, and in the pursuit of His character.",
-      action: { label: "Learn More", to: "/about-us" },
-      media: { src: "/images/church.jpg", alt: "" },
-    });
-  });
-
-  it("draws what is written on it as the tree it was, its headings with ids and the site's blocks among its elements", async () => {
-    const prose = toProseProps((await block("prose")).payload);
-    expect(proseProps.parse(prose)).toEqual(prose);
-    expect(prose.tree.children[0]).toEqual({
-      type: "element",
-      tagName: "h2",
-      properties: { id: "welcome-to-butte-bible-fellowship" },
-      children: [{ type: "text", value: "Welcome to Butte Bible Fellowship" }],
-    });
-    const grid = prose.tree.children.at(-1);
-    expect(grid).toMatchObject({
-      tagName: "div",
-      properties: { dataDirective: "invite-grid" },
-      children: [
-        { properties: { dataDirective: "invite-card" } },
-        { properties: { dataDirective: "invite-card" } },
-        { properties: { dataDirective: "invite-card" } },
-      ],
-    });
-  });
-
-  it("lists the seeded calendar's week from a Sunday, each event on the days it is held", async () => {
-    const events = (await db.web.events.weekly()).map(toChurchEvent);
-    const week = toEventsProps(
-      (await block("events")).payload,
-      events,
-      "2026-01-04",
-    );
-    expect(listProps.parse(week)).toEqual(week);
-    expect(week).toMatchObject({
-      heading: "Happening this week",
-      action: { label: "All events", to: "/events" },
-    });
-    // Each of the seeded events is held once in a week.
-    expect(week.items).toHaveLength(events.length);
-    expect(week.items[0]).toMatchObject({
-      time: expect.stringMatching(/^2026-01-04T\d{2}:\d{2}:00Z$/),
-      link: { to: expect.stringMatching(/^\/events\/[a-z0-9-]+$/) },
-    });
-    const times = week.items.map((item) => item.time!);
-    expect(times).toEqual(times.toSorted());
-  });
-
-  it("shows no sermons until the admin adds one, under its heading and its link", async () => {
-    const { payload } = await block("sermons");
-    const latest = toSermonsProps(
-      payload,
-      (await db.web.sermons.list({ limit: payload.limit })).map(toSermon),
-    );
-    expect(cardsProps.parse(latest)).toEqual(latest);
-    expect(latest).toEqual({
-      heading: "Recent sermons",
-      items: [],
-      action: { label: "See more sermons", to: "/sermons" },
-    });
-  });
-});
 
 describe("the page with a table of its own", () => {
   it("reads the connect page as a document the schema accepts, how to reach the church in its front matter", async () => {

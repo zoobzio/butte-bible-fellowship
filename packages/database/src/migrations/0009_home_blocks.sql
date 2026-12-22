@@ -71,10 +71,12 @@ $$;
 
 -- The page as blocks, in the order the old layout drew it: the hero, what
 -- is written, the events of the week to come, and the latest sermons. The
--- hero's heading was one line with its highlight between two pairs of
--- asterisks, and is now the two apart. A hero with no picture showed the
--- site's own, which it now names. The headings and the links of the two
--- lists were the interface's words, and are the page's own from here.
+-- hero's words are rich text, a document of HTML as a block of prose
+-- holds one: its heading, which was one line with its highlight between
+-- two pairs of asterisks, is an `h1` with the highlight an `em`, over its
+-- description, a `p`. A hero with no picture showed the site's own, which
+-- it now names. The headings and the links of the two lists were the
+-- interface's words, and are the page's own from here.
 UPDATE pages
 SET
   title = home.title,
@@ -85,14 +87,21 @@ SET
     jsonb_build_object(
       'id', 'hero',
       'type', 'hero',
-      'payload', jsonb_strip_nulls(jsonb_build_object(
-        'tagline', btrim(regexp_replace(home.hero_heading, '\*\*.+?\*\*', '')),
-        'highlight', substring(home.hero_heading FROM '\*\*(.+?)\*\*'),
-        'description', home.hero_description,
-        'action', home.hero_action,
-        'link', home.hero_link,
-        'image', coalesce(home.hero_image, '/images/church.jpg')
-      ))
+      'payload', jsonb_build_object(
+        'body', '<h1>' || regexp_replace(
+          replace(home.hero_heading, '&', '&amp;'),
+          '\*\*(.+?)\*\*', '<em>\1</em>'
+        ) || '</h1><p>' || replace(home.hero_description, '&', '&amp;')
+          || '</p>',
+        'image', jsonb_build_object(
+          'src', coalesce(home.hero_image, '/images/church.jpg'),
+          'alt', ''
+        ),
+        'action', jsonb_build_object(
+          'label', home.hero_action,
+          'to', home.hero_link
+        )
+      )
     ),
     jsonb_build_object(
       'id', 'welcome',
@@ -107,8 +116,7 @@ SET
       'payload', jsonb_build_object(
         'heading', 'Happening this week',
         'days', 7,
-        'action', 'All events',
-        'link', '/events'
+        'action', jsonb_build_object('label', 'All events', 'to', '/events')
       )
     ),
     jsonb_build_object(
@@ -117,8 +125,10 @@ SET
       'payload', jsonb_build_object(
         'heading', 'Recent sermons',
         'limit', 3,
-        'action', 'See more sermons',
-        'link', '/sermons'
+        'action', jsonb_build_object(
+          'label', 'See more sermons',
+          'to', '/sermons'
+        )
       )
     )
   )),

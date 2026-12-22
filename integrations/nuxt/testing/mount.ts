@@ -16,7 +16,10 @@ export const withSetup = <T>(setup: () => T) => {
   return { result, wrapper };
 };
 
-export const mountSuspended = async (component: Component) => {
+export const mountSuspended = async (
+  component: Component,
+  props?: Record<string, unknown>,
+) => {
   let error: unknown;
   const wrapper = mount(
     defineComponent({
@@ -24,7 +27,7 @@ export const mountSuspended = async (component: Component) => {
         error = caught;
         return false;
       },
-      render: () => h(Suspense, null, { default: () => h(component) }),
+      render: () => h(Suspense, null, { default: () => h(component, props) }),
     }),
   );
   await flushPromises();

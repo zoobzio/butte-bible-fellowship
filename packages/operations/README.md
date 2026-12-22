@@ -12,18 +12,18 @@ the layer under it: the users of the admin, their roles and scopes, and the
 saved views of its lists, over the tables
 [`@bbf/database`](../database) takes from `@zoobzio/database`.
 
-| Part       | Routes                         | Scope                | Is                                                                       |
-| ---------- | ------------------------------ | -------------------- | ------------------------------------------------------------------------ |
-| `people`   | `/people`, `/people/{id}`, …   | `people:*`           | The people of the church, and each one's photo                           |
-| `events`   | `/events`, `/events/held`, …   | `events:*`           | The events, and each one's picture                                       |
-| `sermons`  | `/sermons`, `/sermons/sync`, … | `sermons:*`          | The sermons, synced from the YouTube channel                             |
-| `content`  | `/content?path=`               | `content:*`          | The articles written in the admin, the files uploaded, and their folders |
-| `site`     | `/site/connect`, …             | `site:*`             | The page with a table of its own                                         |
-| `pages`    | `/pages`, `/pages/search`, …   | `pages:*`            | The tree of the site's pages, the preset's, held here                    |
-| `settings` | `/settings/appearance`         | `settings:*`         | How the site looks over what its theme says                              |
-| `views`    | `/views/{surface}`, …          | `views:*`            | The saved views of the caller, in place of the preset's                  |
-| `users`    | `/users`, `/roles`, …          | `users:*`, `roles:*` | The preset's own                                                         |
-| `web`      | `/web/events`, `/web/page`, …  | none                 | What the site reads: what is published, and no more                      |
+| Part       | Routes                           | Scope                | Is                                                                       |
+| ---------- | -------------------------------- | -------------------- | ------------------------------------------------------------------------ |
+| `people`   | `/people`, `/people/{id}`, …     | `people:*`           | The people of the church, and each one's photo                           |
+| `events`   | `/events`, `/events/held`, …     | `events:*`           | The events, and each one's picture                                       |
+| `sermons`  | `/sermons`, `/sermons/sync`, …   | `sermons:*`          | The sermons, synced from the YouTube channel                             |
+| `content`  | `/content?path=`                 | `content:*`          | The articles written in the admin, the files uploaded, and their folders |
+| `site`     | `/site/connect`, …               | `site:*`             | The page with a table of its own                                         |
+| `pages`    | `/pages`, `/pages/search`, …     | `pages:*`            | The tree of the site's pages, the preset's, held here                    |
+| `settings` | `/settings/appearance`           | `settings:*`         | How the site looks over what its theme says                              |
+| `views`    | `/views/{surface}`, …            | `views:*`            | The saved views of the caller, in place of the preset's                  |
+| `users`    | `/users`, `/roles`, …            | `users:*`, `roles:*` | The preset's own                                                         |
+| `web`      | `/web/events`, `/web/sermons`, … | none                 | What the site reads: what is published, and no more                      |
 
 A read is `:read` and a write `:write`. The site's endpoints ask for no
 caller.
@@ -55,22 +55,11 @@ so is one of the site's own assets, which no store keeps: an asset is
 served from where it is built, and a file uploaded over one is found here
 in its place.
 
-A page of the tree, the home page at its root, is served as what it is
-made of. `GET /web/page?path=` is the published page at the path, as the
-preset's `GET /published/page` answers with it, and under `entries` each
-of its blocks answered with the props of its renderer, by the name of its
-part of the page and then its id, so the site draws a page from one call.
-A block that cannot be answered is marked `failed` with why, and the rest
-of the page is answered. `POST /web/blocks` answers one block, by its
-type and what is written of it, for the admin to preview it as the site
-would draw it: a read, and a `POST` for its body alone.
-
-The pages themselves and every write of one are the preset's, under
-`/pages`, and three endpoints of `src/endpoints/pages.ts` are the site's
-own. `POST /pages` and `PUT /pages/{id}/content` take the place of the
-preset's, which take any kind and any block: each holds what a page is
-made of to `siteContent` of `@bbf/schema`, a kind the site has and blocks
-of the types it has, and is a 400 for one that is not. `POST
+A page of the tree, the home page at its root, is the preset's: the
+pages and every write of one under `/pages`, and what is published under
+`/published`, as the preset stores and serves them. What a block of a
+page holds is its adapter's to say, in the layer, and not the API's. One
+endpoint of `src/endpoints/pages.ts` is the site's own: `POST
 /pages/search` is one branch of the tree as the admin lists it, as an
 address reads: `{ folders, files, since }`, where every page at the path
 the search finds is a file, the home page among those at `/`, and a page
@@ -88,7 +77,7 @@ export interface Connection {
 ```
 
 A provider of the admin runs its queries on the first, as the `admin` role,
-and the two providers of the site, `PublishedSite` and `DrawnPages`, on the second, as the
+and the provider of the site, `PublishedSite`, on the second, as the
 `web` role, which is granted what the site shows and nothing else. The
 database holds each to its grants whatever an endpoint asks.
 

@@ -2,7 +2,7 @@
 import { createError, definePageMeta, useHead, useNuxtApp } from "#imports";
 
 import DrawnPage from "~/components/DrawnPage.vue";
-import { useDrawnPage } from "~/composables/drawn";
+import { usePublishedPage } from "~/composables/drawn";
 </script>
 
 <script setup lang="ts">
@@ -15,10 +15,10 @@ const { $t } = useNuxtApp();
 /*
  * A page of the site's tree, by its address: the home page at the root,
  * and every page the admin makes under it. What the page is made of is
- * kept in the database, and comes with what each of its blocks draws.
- * The pages with a route of their own come before this one.
+ * kept in the database, and its blocks are fetched as it is drawn. The
+ * pages with a route of their own come before this one.
  */
-const { data: page } = await useDrawnPage();
+const { data: page } = await usePublishedPage();
 
 if (!page.value) {
   throw createError({

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setRoutePath, useHead } from "#imports";
 import DrawnPage from "~/components/DrawnPage.vue";
 import Page from "~/pages/[...path].vue";
-import { HOME } from "#test/support/drawn";
+import { HOME, serve } from "#test/support/drawn";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
 
 afterEach(() => {
@@ -11,34 +11,30 @@ afterEach(() => {
 });
 
 describe("a page of the site's tree", () => {
-  it("draws the home page at the root, from the one read of it", async () => {
-    const fetch = vi.fn(async () => HOME);
+  it("draws the home page at the root, as the API has it on the site", async () => {
+    const fetch = vi.fn(serve());
     vi.stubGlobal("$fetch", fetch);
     setRoutePath("/");
     const { wrapper, error } = await mountSuspended(Page);
     expect(error).toBeUndefined();
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/api/web/page", {
+    expect(fetch).toHaveBeenCalledWith("/api/published/page", {
       query: { path: "/" },
     });
     expect(wrapper.findComponent(DrawnPage).props("page")).toEqual(HOME);
   });
 
   it("draws the page at any address under it", async () => {
-    const fetch = vi.fn(async () => ({ ...HOME, path: "/visit/parking" }));
+    const fetch = vi.fn(serve({ ...HOME, path: "/visit/parking" }));
     vi.stubGlobal("$fetch", fetch);
     setRoutePath("/visit/parking");
     await mountSuspended(Page);
-    expect(fetch).toHaveBeenCalledWith("/api/web/page", {
+    expect(fetch).toHaveBeenCalledWith("/api/published/page", {
       query: { path: "/visit/parking" },
     });
   });
 
   it("titles the document after the page, and describes it where the page is described", async () => {
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => HOME),
-    );
+    vi.stubGlobal("$fetch", vi.fn(serve()));
     await mountSuspended(Page);
     expect(useHead.mock.calls[0]![0]()).toEqual({
       title: "Butte Bible Fellowship",
@@ -46,10 +42,7 @@ describe("a page of the site's tree", () => {
     });
 
     useHead.mockClear();
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => ({ ...HOME, description: null })),
-    );
+    vi.stubGlobal("$fetch", vi.fn(serve({ ...HOME, description: null })));
     await mountSuspended(Page);
     expect(useHead.mock.calls[0]![0]()).toEqual({
       title: "Butte Bible Fellowship",
@@ -60,7 +53,7 @@ describe("a page of the site's tree", () => {
   it("titles a page under the home page after the page, then the church", async () => {
     vi.stubGlobal(
       "$fetch",
-      vi.fn(async () => ({ ...HOME, path: "/about-us", title: "About Us" })),
+      vi.fn(serve({ ...HOME, path: "/about-us", title: "About Us" })),
     );
     setRoutePath("/about-us");
     useHead.mockClear();

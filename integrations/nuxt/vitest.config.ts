@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "#imports": r("./testing/imports.ts"),
+      "#app": r("./testing/imports.ts"),
       "#components": r("./testing/components.ts"),
       "#layers/bbf": r("."),
       "@bbf/nuxt/testing": r("./testing"),

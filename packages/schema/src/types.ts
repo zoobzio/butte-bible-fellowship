@@ -71,26 +71,6 @@ import type {
   appearanceRecord,
   appearanceSeeds,
 } from "./models/appearance";
-import type {
-  blockAnswer,
-  blockEntry,
-  blockQuery,
-  blockType,
-  cardsProps,
-  drawnPage,
-  eventsBlock,
-  headerBlock,
-  headerProps,
-  heroBlock,
-  heroProps,
-  listProps,
-  pageKind,
-  proseBlock,
-  proseProps,
-  sermonsBlock,
-  siteBlock,
-  siteContent,
-} from "./models/blocks";
 import type { connectPage, connectRecord } from "./models/connect";
 import type {
   contentRecord,
@@ -348,41 +328,3 @@ export type SermonViewBody = z.infer<typeof sermonViewBody>;
 export type PageView = z.infer<typeof pageView>;
 
 export type PageViewBody = z.infer<typeof pageViewBody>;
-
-/* The blocks of a page, and a page drawn from them. */
-
-export type BlockType = z.infer<typeof blockType>;
-
-export type PageKind = z.infer<typeof pageKind>;
-
-export type HeroBlock = z.infer<typeof heroBlock>;
-
-export type HeaderBlock = z.infer<typeof headerBlock>;
-
-export type ProseBlock = z.infer<typeof proseBlock>;
-
-export type EventsBlock = z.infer<typeof eventsBlock>;
-
-export type SermonsBlock = z.infer<typeof sermonsBlock>;
-
-export type HeroProps = z.infer<typeof heroProps>;
-
-export type HeaderProps = z.infer<typeof headerProps>;
-
-export type ProseProps = z.infer<typeof proseProps>;
-
-export type ListProps = z.infer<typeof listProps>;
-
-export type CardsProps = z.infer<typeof cardsProps>;
-
-export type SiteBlock = z.infer<typeof siteBlock>;
-
-export type SiteContent = z.infer<typeof siteContent>;
-
-export type BlockQuery = z.infer<typeof blockQuery>;
-
-export type BlockAnswer = z.infer<typeof blockAnswer>;
-
-export type BlockEntry = z.infer<typeof blockEntry>;
-
-export type DrawnPage = z.infer<typeof drawnPage>;

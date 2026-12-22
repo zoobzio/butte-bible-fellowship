@@ -1,10 +1,19 @@
 <script lang="ts">
-import { BlockEditor, Icon } from "#components";
+import type { PageLayouts } from "#imports";
+
+import { BlockEditor, Page } from "#components";
 import { definePageMeta, useNuxtApp } from "#imports";
 
 import SaveBar from "~/components/SaveBar.vue";
+import PageStack from "#layers/bbf/app/components/PageStack.vue";
 import { SITE_RENDERERS } from "#layers/bbf/app/composables/blocks";
 import { usePageBuilder, useSitePages } from "~/composables/pages/builder";
+
+/** The layout of each kind of page the site has, under the kind's key. */
+const LAYOUTS: PageLayouts = { stack: PageStack };
+
+/** Each region of the page is edited where it stands. */
+const EDITING = { blocks: () => ({ as: BlockEditor }) };
 </script>
 
 <script setup lang="ts">
@@ -13,35 +22,20 @@ definePageMeta({
   auth: { scopes: ["pages:read", "pages:write"] },
 });
 
+/*
+ * The page as it is built: the draft of the page that is open, in the
+ * layout of its kind, each region's blocks edited in place. The page
+ * around the tab opened it.
+ */
 const { $t } = useNuxtApp();
 
-/*
- * The page as it is built: for each part of it, its blocks on cards down
- * the side, which stays in view, and the page beside them as the site
- * draws it. The page around the tab opened it.
- */
-const builder = usePageBuilder(useSitePages());
-const { regions, unread, dirty, saving, conflict, errors } = builder;
-
-/*
- * The buttons of the list draw an icon each, and say what they do to a
- * screen reader and under the pointer: a block's by the block's name.
- */
-const named = (label: string) => ({ "aria-label": label, title: label });
-const pt = {
-  add: named($t.admin.blocks.add()),
-  edit: (card: { label: string }) =>
-    named($t.admin.blocks.edit({ block: card.label })),
-  remove: (card: { label: string }) =>
-    named($t.admin.blocks.remove({ block: card.label })),
-};
+const pages = useSitePages();
+const builder = usePageBuilder(pages);
+const { dirty, saving, conflict, errors } = builder;
 </script>
 
 <template>
   <div class="page-builder">
-    <p v-if="unread" class="page-builder-notice" role="alert">
-      {{ $t.admin.pages.unread() }}
-    </p>
     <div
       v-if="conflict"
       class="page-builder-notice page-builder-conflict"
@@ -65,36 +59,20 @@ const pt = {
         {{ $t.admin.pages.refresh() }}
       </button>
     </div>
-    <section
-      v-for="region in regions"
-      :key="region.name"
-      class="page-builder-region"
-      :data-region="region.name"
+    <Page
+      :service="pages"
+      :layouts="LAYOUTS"
+      :adapters="builder.adapters"
+      :renderers="SITE_RENDERERS"
+      :blocks="builder.blocks"
+      :pt="EDITING"
     >
-      <BlockEditor
-        :service="region.service"
-        :renderers="SITE_RENDERERS"
-        :pt="pt"
-      >
-        <template #header="{ settings }">
-          <div class="page-builder-heading">
-            <h2 class="page-builder-title">{{ $t.admin.blocks.list() }}</h2>
-            <button class="f-button f-block-editor-add" v-bind="settings.add">
-              <Icon name="add" aria-hidden="true" />
-            </button>
-          </div>
-        </template>
-        <template #handle>
-          <Icon name="drag" aria-hidden="true" />
-        </template>
-        <template #editLabel>
-          <Icon name="pencil" aria-hidden="true" />
-        </template>
-        <template #removeLabel>
-          <Icon name="trash" aria-hidden="true" />
-        </template>
-      </BlockEditor>
-    </section>
+      <template #unread>
+        <p class="page-builder-notice" role="alert">
+          {{ $t.admin.pages.unread() }}
+        </p>
+      </template>
+    </Page>
     <SaveBar
       :dirty="dirty"
       :open="dirty"

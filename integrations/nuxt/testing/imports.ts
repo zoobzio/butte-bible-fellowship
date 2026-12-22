@@ -25,10 +25,23 @@ const prosary = makeProsary(
   reactive({ locale, messages: await bundles[locale]() }),
 );
 
+/** A logger that keeps nothing: what a service of the layer logs to. */
+const logger = {
+  trace: () => {},
+  debug: () => {},
+  info: () => {},
+  warn: () => {},
+  error: () => {},
+};
+
 export const useNuxtApp = () => ({
   $t: prosary.createResolver(),
   $prosary: prosary,
+  $logger: () => logger,
+  callHook: async () => {},
 });
+
+export { createBlocks } from "@zoobzio/nuxt/factories/blocks";
 
 type Locale = (typeof contract.locales)[number];
 

@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { BLOCKS, BLOCK_TYPES } from "@bbf/schema";
-
 import { useNuxtApp } from "#imports";
 import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
 import {
@@ -11,107 +9,234 @@ import {
 
 const { $t } = useNuxtApp();
 
+/** What an adapter answers what is written of its block with. */
+const answer = (
+  type: keyof ReturnType<typeof useSiteAdapters>,
+  payload: object,
+) => useSiteAdapters()[type].fetch(payload as never, undefined as never);
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("SITE_RENDERERS", () => {
   it("holds the component of each renderer the site has of its own", () => {
     expect(SITE_RENDERERS).toEqual({ header: { component: BlockHeader } });
   });
-
-  it("draws every block whose renderer is not one of Foundation's", () => {
-    const foundation = ["prose", "hero", "cards", "list", "embed"];
-    const own = BLOCK_TYPES.map((type) => BLOCKS[type].renderer).filter(
-      (renderer) => !foundation.includes(renderer),
-    );
-    expect(Object.keys(SITE_RENDERERS)).toEqual(own);
-  });
 });
 
 describe("useSiteAdapters", () => {
-  it("has an adapter for each block the site has, tied to the block's renderer and read by its schema", () => {
+  it("ties each block the site has to the renderer that draws it", () => {
     const adapters = useSiteAdapters();
-    expect(Object.keys(adapters)).toEqual([...BLOCK_TYPES]);
-    for (const type of BLOCK_TYPES) {
-      expect(adapters[type]!.renderer, type).toBe(BLOCKS[type].renderer);
-      expect(adapters[type]!.schema, type).toBe(BLOCKS[type].payload);
-    }
+    expect(
+      Object.entries(adapters).map(([type, adapter]) => [
+        type,
+        adapter.renderer,
+      ]),
+    ).toEqual([
+      ["hero", "hero"],
+      ["header", "header"],
+      ["prose", "prose"],
+      ["events", "list"],
+      ["sermons", "cards"],
+    ]);
   });
 
   it("names and describes each block by a message of the prose", () => {
-    const adapters = useSiteAdapters();
     const blocks = $t.admin.blocks as unknown as Record<string, () => string>;
-    for (const type of BLOCK_TYPES) {
-      expect(adapters[type]!.label, type).toBe(`admin.blocks.${type}`);
+    for (const [type, adapter] of Object.entries(useSiteAdapters())) {
+      expect(adapter.label, type).toBe(`admin.blocks.${type}`);
       expect(blocks[type]!(), type).toEqual(expect.any(String));
-      expect(adapters[type]!.description, type).toBe(
-        `admin.blocks.${type}Description`,
-      );
+      expect(adapter.description, type).toBe(`admin.blocks.${type}Description`);
       expect(blocks[`${type}Description`]!(), type).toEqual(expect.any(String));
     }
   });
 
   it("draws the hero with its picture after its words, the events in the church's own time, and the sermons three across", () => {
     const adapters = useSiteAdapters();
-    expect(adapters.hero!.draw).toEqual({ media: "end" });
-    expect(adapters.events!.draw).toEqual({
+    expect(adapters.hero.draw).toEqual({ media: "end" });
+    expect(adapters.events.draw).toEqual({
       time: { zone: "UTC", date: "full", time: "short" },
     });
-    expect(adapters.sermons!.draw).toEqual({ columns: "3" });
-    expect(adapters.prose!.draw).toBeUndefined();
-    expect(adapters.header!.draw).toBeUndefined();
+    expect(adapters.sermons.draw).toEqual({ columns: "3" });
+    expect(adapters.prose.draw).toBeUndefined();
+    expect(adapters.header.draw).toBeUndefined();
   });
 
-  it("asks the API what a block draws, by its type and what is written of it", async () => {
-    const props = { heading: "Recent", items: [{ title: "Faith & Works" }] };
-    const fetch = vi.fn(async () => ({ props }));
-    vi.stubGlobal("$fetch", fetch);
-    const payload = { heading: "Recent", limit: 3 };
-    const drawn = await useSiteAdapters().sermons!.fetch(
-      payload,
-      undefined as never,
-    );
-    expect(fetch).toHaveBeenCalledWith("/api/web/blocks", {
-      method: "POST",
-      body: { type: "sermons", payload },
+  it("holds what is written of a block to its schema, the days and the limit their defaults", () => {
+    const { hero, header, events, sermons } = useSiteAdapters();
+    expect(hero.schema.safeParse({}).success).toBe(false);
+    expect(hero.schema.parse({ body: "<h1>Welcome</h1>" })).toEqual({
+      body: "<h1>Welcome</h1>",
     });
-    expect(drawn).toEqual(props);
+    expect(header.schema.safeParse({ title: "" }).success).toBe(false);
+    expect(events.schema.parse({})).toEqual({ days: 7 });
+    expect(events.schema.safeParse({ days: 32 }).success).toBe(false);
+    expect(sermons.schema.parse({})).toEqual({ limit: 3 });
+    expect(sermons.schema.safeParse({ limit: 13 }).success).toBe(false);
   });
 
-  it("asks for each type under its own name", async () => {
-    const answers: Record<string, unknown> = {
-      hero: { tagline: "Discover" },
-      header: { title: "About Us" },
-      prose: { tree: { type: "root", children: [] } },
-      events: { items: [] },
-      sermons: { items: [] },
-    };
-    const fetch = vi.fn(
-      async (_url: string, request: { body: { type: string } }) => ({
-        props: answers[request.body.type],
+  it("draws a hero's words as the tree of what was written, with its picture and its button", async () => {
+    expect(
+      await answer("hero", {
+        body: "<h1>Discover God’s <em>Love</em></h1><p>Join us.</p>",
+        image: { src: "/images/church.jpg", alt: "" },
+        action: { label: "Learn More", to: "/about-us" },
       }),
-    );
-    vi.stubGlobal("$fetch", fetch);
-    const adapters = useSiteAdapters();
-    for (const type of BLOCK_TYPES) {
-      expect(
-        await adapters[type]!.fetch({} as never, undefined as never),
-        type,
-      ).toEqual(answers[type]);
-    }
-    expect(fetch.mock.calls.map(([, request]) => request.body.type)).toEqual([
-      ...BLOCK_TYPES,
-    ]);
+    ).toEqual({
+      body: {
+        type: "root",
+        children: [
+          {
+            type: "element",
+            tagName: "h1",
+            properties: {},
+            children: [
+              { type: "text", value: "Discover God’s " },
+              {
+                type: "element",
+                tagName: "em",
+                properties: {},
+                children: [{ type: "text", value: "Love" }],
+              },
+            ],
+          },
+          {
+            type: "element",
+            tagName: "p",
+            properties: {},
+            children: [{ type: "text", value: "Join us." }],
+          },
+        ],
+      },
+      media: { src: "/images/church.jpg", alt: "" },
+      actions: [{ label: "Learn More", to: "/about-us" }],
+    });
   });
 
-  it("refuses an answer that is not what the block's renderer draws", async () => {
-    vi.stubGlobal(
-      "$fetch",
-      vi.fn(async () => ({ props: { items: "none" } })),
-    );
-    await expect(
-      useSiteAdapters().events!.fetch({} as never, undefined as never),
-    ).rejects.toThrow();
+  it("draws no picture and no button of a hero whose form left them empty", async () => {
+    expect(
+      await answer("hero", {
+        body: "",
+        image: { src: "", alt: "" },
+        action: { label: "Learn More", to: "" },
+      }),
+    ).toEqual({
+      body: { type: "root", children: [] },
+      media: undefined,
+      actions: [],
+    });
+  });
+
+  it("draws a header as its title, over the line about the page where it has one", async () => {
+    expect(await answer("header", { title: "About Us" })).toEqual({
+      title: "About Us",
+      description: undefined,
+    });
+    expect(
+      await answer("header", { title: "About Us", description: "A canvas." }),
+    ).toEqual({ title: "About Us", description: "A canvas." });
+  });
+
+  it("draws rich text as its tree, every heading with an id", async () => {
+    expect(
+      await answer("prose", { body: "<h2>Our Vision</h2><p>Read on.</p>" }),
+    ).toMatchObject({
+      tree: {
+        type: "root",
+        children: [
+          { tagName: "h2", properties: { id: "our-vision" } },
+          { tagName: "p" },
+        ],
+      },
+    });
+  });
+
+  it("lists the events of the days from today at the church, each on the days it is held, the earliest first", async () => {
+    // A Sunday noon in Chico.
+    vi.useFakeTimers({ now: new Date("2026-01-04T20:00:00Z") });
+    const fetch = vi.fn(async () => [
+      { slug: "worship", title: "Worship", day: "sunday", start: "10:30" },
+      { slug: "school", title: "Sunday School", day: "sunday", start: "09:00" },
+      { slug: "prayer", title: "Prayer", day: "wednesday", start: "18:30" },
+      { slug: "potluck", title: "Potluck", date: "2026-01-20", start: "12:30" },
+    ]);
+    vi.stubGlobal("$fetch", fetch);
+    const list = await answer("events", {
+      heading: "This week",
+      days: 7,
+      action: { label: "All events", to: "/events" },
+    });
+    expect(fetch).toHaveBeenCalledWith("/api/web/events", {
+      query: { from: "2026-01-04" },
+    });
+    expect(list).toEqual({
+      heading: "This week",
+      items: [
+        {
+          key: "2026-01-04:/events/school",
+          title: "Sunday School",
+          time: "2026-01-04T09:00:00Z",
+          link: { to: "/events/school" },
+        },
+        {
+          key: "2026-01-04:/events/worship",
+          title: "Worship",
+          time: "2026-01-04T10:30:00Z",
+          link: { to: "/events/worship" },
+        },
+        {
+          key: "2026-01-07:/events/prayer",
+          title: "Prayer",
+          time: "2026-01-07T18:30:00Z",
+          link: { to: "/events/prayer" },
+        },
+      ],
+      action: { label: "All events", to: "/events" },
+    });
+  });
+
+  it("shows the latest sermons as cards, each under its picture, its title leading to its recording", async () => {
+    const fetch = vi.fn(async () => [
+      {
+        slug: "the-good-shepherd",
+        title: "The Good Shepherd",
+        speaker: "Jane Doe",
+        video: "dQw4w9WgXcQ",
+        date: "2026-10-18",
+      },
+      { slug: "a-clean-canvas", title: "A Clean Canvas", date: "2026-01-01" },
+    ]);
+    vi.stubGlobal("$fetch", fetch);
+    const cards = await answer("sermons", { heading: "", limit: 2 });
+    expect(fetch).toHaveBeenCalledWith("/api/web/sermons", {
+      query: { limit: 2 },
+    });
+    expect(cards).toEqual({
+      heading: undefined,
+      items: [
+        {
+          key: "the-good-shepherd",
+          eyebrow: "October 18, 2026",
+          title: "The Good Shepherd",
+          subtitle: "Jane Doe",
+          media: {
+            src: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+            alt: "",
+          },
+          link: { to: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+        },
+        {
+          key: "a-clean-canvas",
+          eyebrow: "January 1, 2026",
+          title: "A Clean Canvas",
+          subtitle: undefined,
+          media: undefined,
+          link: undefined,
+        },
+      ],
+      action: undefined,
+    });
   });
 });

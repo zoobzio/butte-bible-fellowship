@@ -173,15 +173,16 @@ named for: `A.vue` renders every link as a NuxtLink in the reader's locale,
 `InviteCard.vue` every `invite-card` block. The images the pages show are
 in [`@bbf/assets`](packages/assets), served from the site's root.
 
-A page of the tree is served as what it is made of, at `/web/page?path=`:
-the published page at the path, and under `entries` what each of its
-blocks draws, the props of the block's renderer, so the site draws a page
-from one call. `app/pages/[...path].vue` takes every address no other
-route does, the home page's among them, `useDrawnPage` asks for the page
-there and checks it against `@bbf/schema`, and `DrawnPage.vue` draws it:
-the layout of its kind, the layer's `PageStack` for a stack, with
-Foundation's `<Blocks>` over the blocks of each part. A block that could
-not be answered is not drawn, and the rest of the page is.
+A page of the tree is Foundation's, and is served as Foundation serves
+it: `/published/page?path=` is the published page at the path, its kind
+and the blocks of each of its parts as they were written.
+`app/pages/[...path].vue` takes every address no other route does, the
+home page's among them, `usePublishedPage` asks for the page there, and
+`DrawnPage.vue` draws it: the layout of its kind, the layer's `PageStack`
+for a stack, with Foundation's `<Blocks>` over the blocks of each part.
+Each block is fetched by its adapter, the layer's `useSiteAdapters`, as
+the page is built. A block that could not be fetched is not drawn, and
+the rest of the page is.
 
 ## Language
 

@@ -13,7 +13,11 @@ export const HOME_PAGE = {
   config: {},
   regions: {
     main: [
-      { id: "hero", type: "hero", payload: { tagline: "Discover God’s" } },
+      {
+        id: "hero",
+        type: "hero",
+        payload: { body: "<h1>Discover God’s</h1>" },
+      },
       { id: "sermons", type: "sermons", payload: { limit: 3 } },
     ],
   },
@@ -25,18 +29,17 @@ export const HOME_PAGE = {
 /** The tree of the site of the tests: the home page alone. */
 export const TREE = { ...HOME_PAGE, children: [] };
 
-/** What the API answers each block of the tests with. */
-export const PROPS: Record<string, unknown> = {
-  hero: { tagline: "Discover God’s" },
-  sermons: { items: [{ title: "Faith & Works" }] },
-};
+/** The sermons the API lists for the site, which the sermons block shows. */
+export const SERMONS = [
+  { slug: "faith-and-works", title: "Faith & Works", date: "2026-10-04" },
+];
 
 type Request = { method?: string; body?: Record<string, unknown> };
 
 /**
- * The API of the tests, over one page: the tree, the page whole, what each
- * of its blocks draws, and each write of it, answered with the page as it
- * then is. `refuse` answers the next write of its content as stale.
+ * The API of the tests, over one page: the tree, the page whole, the
+ * sermons its block lists, and each write of it, answered with the page
+ * as it then is. `refuse` answers the next write of its content as stale.
  */
 export const serve = (page: Record<string, unknown> = HOME_PAGE) => {
   let held = { ...page };
@@ -44,9 +47,7 @@ export const serve = (page: Record<string, unknown> = HOME_PAGE) => {
   const fetch = async (url: string, request: Request = {}) => {
     const method = request.method ?? "GET";
     if (url === "/api/pages") return { ...held, children: [] };
-    if (url === "/api/web/blocks") {
-      return { props: PROPS[String(request.body?.type)] };
-    }
+    if (url === "/api/web/sermons") return SERMONS;
     if (
       url !== `/api/pages/${held.id}` &&
       !url.startsWith(`/api/pages/${held.id}/`)

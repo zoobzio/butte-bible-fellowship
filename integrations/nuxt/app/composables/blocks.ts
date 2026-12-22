@@ -1,112 +1,182 @@
+import type { ChurchEvent, Sermon } from "@bbf/schema/types";
 import type { Sdk } from "@bbf/sdk";
-import type { BlockType } from "@bbf/schema/types";
-import type { Registry } from "@zoobzio/blocks";
 import type { BlockRenderers } from "@zoobzio/vue/types/components/blocks";
 import type {} from "#layers/bbf/app/types/blocks";
 
-import { BLOCKS, blockAnswer } from "@bbf/schema";
+import { toOutlined } from "@bbf/utils/dto/document";
+import { addDays, eventsOn, pathOf } from "@bbf/utils/events";
+import { fromHtml } from "@bbf/utils/vm/hast";
 import { defineAdapter } from "@zoobzio/blocks";
 import { FORM_FIELD_REGISTRY } from "@zoobzio/form";
+import { z } from "zod";
 
 import { usePress } from "#imports";
 import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
+import { churchDate } from "#layers/bbf/shared/utils/time";
 
-/**
- * The renderers the site has of its own, under the keys its blocks name:
- * what the blocks of a page and the admin's builder are handed, over
- * Foundation's. A block Foundation has no renderer for is added in three
- * places: its payload and props in `@bbf/schema`, under `BLOCKS`; its
- * renderer's key in `types/blocks.ts` and its component here; and its
- * adapter below.
- */
+/** The renderers the site has of its own, over Foundation's. */
 export const SITE_RENDERERS: BlockRenderers = {
   header: { component: BlockHeader },
 };
 
-/*
- * What a block's form asks for that its schema has no word for: the
- * paragraph of a hero is written in a box of several lines, and what a
- * block of text holds in an editor of rich text, which writes the HTML
- * the block keeps.
- */
-FORM_FIELD_REGISTRY.add(BLOCKS.hero.payload.shape.description, {
-  control: "textarea",
-  rows: 4,
+/* What the admin writes of each block: the schema its form is read from. */
+
+/** Rich text, written in the editor and stored as HTML. */
+const rich = () =>
+  z.string().register(FORM_FIELD_REGISTRY, { control: "richtext" });
+
+/** A call to action: what it says, and where it leads. */
+const action = z.object({ label: z.string(), to: z.string() }).optional();
+
+/** A call to action as it is drawn: none for one left empty. */
+const acted = (written: z.infer<typeof action>) =>
+  written?.label && written.to ? written : undefined;
+
+const hero = z.object({
+  body: rich(),
+  image: z.object({ src: z.string(), alt: z.string() }).optional(),
+  action,
 });
-FORM_FIELD_REGISTRY.add(BLOCKS.prose.payload.shape.body, {
-  control: "richtext",
+
+const header = z.object({
+  title: z.string().min(1),
+  description: z.string().optional(),
+});
+
+const prose = z.object({ body: rich() });
+
+const events = z.object({
+  heading: z.string().optional(),
+  days: z.int().min(1).max(31).default(7),
+  action,
+});
+
+const sermons = z.object({
+  heading: z.string().optional(),
+  limit: z.int().min(1).max(12).default(3),
+  action,
 });
 
 /**
- * The blocks the site has, as a blocks service takes them: each under the
- * type a block is stored by, tied to the renderer that draws it, with the
- * schema of what the admin writes of it and the name the builder lists it
- * by.
- *
- * A block is answered by the API, with what its renderer draws: the
- * adapter asks for nothing else, and holds none of the church's records
- * itself. The site never asks this way, since a page comes with every
- * block of it answered; the admin's builder does, as a block is written.
- *
- * A client is of the request it is made in, so the adapters are made in
- * setup, as the client is.
+ * The time an event starts on a day: the time on the church's clock,
+ * written as if it were UTC, which the list formats it in.
  */
-export const useSiteAdapters = (): Registry => {
-  const api: Sdk = usePress("api");
+const startsAt = (event: ChurchEvent, date: string): string | undefined =>
+  /^\d{2}:\d{2}$/.test(event.start) ? `${date}T${event.start}:00Z` : undefined;
 
-  /** What the API answers a block of a type with: its renderer's props, unread. */
-  const ask = async (type: BlockType, payload: unknown): Promise<unknown> => {
-    const answer = await api.web.blocks.answer({
-      body: { type, payload: payload as never },
-    });
-    return blockAnswer.parse(answer).props;
-  };
+/** The day a sermon was preached, in words. A calendar day, so UTC keeps it. */
+const preached = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+
+/** The picture of a sermon: its own, or the frame YouTube keeps of its recording. */
+const pictureOf = (sermon: Sermon): string | undefined =>
+  sermon.image ??
+  (sermon.video === undefined
+    ? undefined
+    : `https://i.ytimg.com/vi/${sermon.video}/hqdefault.jpg`);
+
+/**
+ * The blocks the site has, each under the `type` a block is stored by:
+ * what the admin writes of it, the renderer that draws it, and the fetch
+ * that answers what is written with what the renderer draws. The client
+ * is of the request it is made in, so the adapters are made in setup.
+ */
+export const useSiteAdapters = () => {
+  const api: Sdk = usePress("api");
 
   return {
     hero: defineAdapter({
-      renderer: BLOCKS.hero.renderer,
-      schema: BLOCKS.hero.payload,
+      renderer: "hero",
+      schema: hero,
       label: "admin.blocks.hero",
       description: "admin.blocks.heroDescription",
       draw: { media: "end" },
-      fetch: async (payload) =>
-        BLOCKS.hero.props.parse(await ask("hero", payload)),
+      fetch: ({ body, image, action }) => {
+        const link = acted(action);
+        return {
+          body: fromHtml(body),
+          media: image?.src ? image : undefined,
+          actions: link ? [link] : [],
+        };
+      },
     }),
     header: defineAdapter({
-      renderer: BLOCKS.header.renderer,
-      schema: BLOCKS.header.payload,
+      renderer: "header",
+      schema: header,
       label: "admin.blocks.header",
       description: "admin.blocks.headerDescription",
-      fetch: async (payload) =>
-        BLOCKS.header.props.parse(await ask("header", payload)),
+      fetch: ({ title, description }) => ({
+        title,
+        description: description || undefined,
+      }),
     }),
+    // Every heading has an id, which the block's table of contents links to.
     prose: defineAdapter({
-      renderer: BLOCKS.prose.renderer,
-      schema: BLOCKS.prose.payload,
+      renderer: "prose",
+      schema: prose,
       label: "admin.blocks.prose",
       description: "admin.blocks.proseDescription",
-      fetch: async (payload) =>
-        BLOCKS.prose.props.parse(await ask("prose", payload)),
+      fetch: ({ body }) => ({
+        tree: { type: "root" as const, children: toOutlined(fromHtml(body)) },
+      }),
     }),
-    // An event's time is the church's own, written as if it were UTC: the
-    // list formats it in UTC, so it reads the same wherever the reader is.
+    // The events of the days from today on, at the church: an entry for
+    // each time one is held, day by day and the earliest first.
     events: defineAdapter({
-      renderer: BLOCKS.events.renderer,
-      schema: BLOCKS.events.payload,
+      renderer: "list",
+      schema: events,
       label: "admin.blocks.events",
       description: "admin.blocks.eventsDescription",
       draw: { time: { zone: "UTC", date: "full", time: "short" } },
-      fetch: async (payload) =>
-        BLOCKS.events.props.parse(await ask("events", payload)),
+      fetch: async ({ heading, days = 7, action }) => {
+        const from = churchDate(new Date());
+        const held = await api.web.events.list({ query: { from } });
+        return {
+          heading: heading || undefined,
+          items: Array.from({ length: days }, (_, day) =>
+            addDays(from, day),
+          ).flatMap((date) =>
+            eventsOn(held, date).map((event) => ({
+              key: `${date}:${pathOf(event)}`,
+              title: event.title,
+              time: startsAt(event, date),
+              link: { to: pathOf(event) },
+            })),
+          ),
+          action: acted(action),
+        };
+      },
     }),
+    // The latest sermons, each a card under its picture, its title
+    // leading to its recording.
     sermons: defineAdapter({
-      renderer: BLOCKS.sermons.renderer,
-      schema: BLOCKS.sermons.payload,
+      renderer: "cards",
+      schema: sermons,
       label: "admin.blocks.sermons",
       description: "admin.blocks.sermonsDescription",
       draw: { columns: "3" },
-      fetch: async (payload) =>
-        BLOCKS.sermons.props.parse(await ask("sermons", payload)),
+      fetch: async ({ heading, limit = 3, action }) => {
+        const latest = await api.web.sermons.list({ query: { limit } });
+        return {
+          heading: heading || undefined,
+          items: latest.map((sermon) => {
+            const picture = pictureOf(sermon);
+            return {
+              key: sermon.slug,
+              eyebrow: preached.format(new Date(`${sermon.date}T00:00:00Z`)),
+              title: sermon.title,
+              subtitle: sermon.speaker,
+              media: picture ? { src: picture, alt: "" } : undefined,
+              link: sermon.video
+                ? { to: `https://www.youtube.com/watch?v=${sermon.video}` }
+                : undefined,
+            };
+          }),
+          action: acted(action),
+        };
+      },
     }),
   };
 };

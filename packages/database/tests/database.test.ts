@@ -1567,17 +1567,13 @@ describe("the home page", () => {
     }
   });
 
-  it("opens with the hero, its heading and its highlight apart, and the site's own picture named", async () => {
+  it("opens with the hero, its words as rich text, and the site's own picture named", async () => {
     expect(await payload("hero")).toEqual({
-      // One line once, the highlight between asterisks: now the two.
-      tagline: "Discover God’s",
-      highlight: "Love, Grace & Truth",
-      description:
-        "Join us in connecting people to the life changing presence of Jesus Christ, and in the pursuit of His character.",
-      action: "Learn More",
-      link: "/about-us",
+      // One line once, the highlight between asterisks: now emphasis.
+      body: "<h1>Discover God’s <em>Love, Grace &amp; Truth</em></h1><p>Join us in connecting people to the life changing presence of Jesus Christ, and in the pursuit of His character.</p>",
       // No picture was uploaded: the one that stood in is the block's.
-      image: "/images/church.jpg",
+      image: { src: "/images/church.jpg", alt: "" },
+      action: { label: "Learn More", to: "/about-us" },
     });
   });
 
@@ -1603,14 +1599,12 @@ describe("the home page", () => {
     expect(await payload("week")).toEqual({
       heading: "Happening this week",
       days: 7,
-      action: "All events",
-      link: "/events",
+      action: { label: "All events", to: "/events" },
     });
     expect(await payload("sermons")).toEqual({
       heading: "Recent sermons",
       limit: 3,
-      action: "See more sermons",
-      link: "/sermons",
+      action: { label: "See more sermons", to: "/sermons" },
     });
   });
 

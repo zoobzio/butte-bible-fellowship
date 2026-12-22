@@ -3,7 +3,6 @@ import type { CalendarDay } from "~/types/events";
 import type { ChurchEvent } from "@bbf/schema/types";
 
 import { addDays, eventsOn, toDate } from "@bbf/utils/events";
-import { TIME_ZONE } from "#layers/bbf/shared/constants/time";
 
 // Dates are calendar days. Do date arithmetic in UTC to prevent DST shifts.
 // When an event is held, and where its page is, are the API's to say too,
@@ -22,16 +21,7 @@ export {
 
 const toISO = (date: Date) => date.toISOString().slice(0, 10);
 
-export const churchDate = (now: Date): string => {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((p) => p.type === type)!.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
-};
+export { churchDate } from "#layers/bbf/shared/utils/time";
 
 export const addMonths = (date: string, months: number) => {
   const first = toDate(`${date.slice(0, 7)}-01`);

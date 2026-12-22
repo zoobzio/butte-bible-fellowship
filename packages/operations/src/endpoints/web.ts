@@ -3,13 +3,10 @@
 // role of the database, apart from the admin's over the same records.
 import {
   appearance,
-  blockAnswer,
-  blockQuery,
   churchEvent,
   churchEvents,
   connectDocument,
   contentPath,
-  drawnPage,
   eventPath,
   eventsQuery,
   fileAddress,
@@ -21,10 +18,9 @@ import {
   staffMembers,
   storedFile,
 } from "@bbf/schema";
-import { pageAddress } from "@zoobzio/schema/wire";
 import { BadRequestException, NotFoundException, apiary } from "open-apiary";
 
-import { DrawnPagesContract, SiteContract } from "../contracts/web";
+import { SiteContract } from "../contracts/web";
 import { ContentNotFound } from "../exceptions/content";
 import { EventNotFound, SermonNotFound } from "../exceptions/records";
 import { toLocation } from "../utils/paths";
@@ -137,42 +133,4 @@ export const getWebFile = apiary
     summary: "Get the file at a path of the content",
     description:
       "The file of the content `path` names, the names of the folders it is filed under and last its own: its media type, its size, and where its store keeps it, which is where to read it. A path that names nothing, a folder, or an article, which is a page and read by its slug, is a 404, and so is one of the site's own assets, which no store keeps. It asks for no caller.",
-  });
-
-/**
- * A page of the site with every block of it answered: the one read the
- * site makes to draw a page.
- */
-export const getWebPage = apiary
-  .GET("/web/page", { query: pageAddress }, drawnPage)
-  .handle((ctx, input) =>
-    ctx.resolve(DrawnPagesContract).drawn(input.query.path),
-  )
-  .withExceptions(NotFoundException)
-  .withTags("web")
-  .withSpec({
-    summary: "Get the page at a path, with what each of its blocks draws",
-    description:
-      "The page on the site at the `path`, as `GET /published/page` answers with it, and under `entries` what each of its blocks was answered with: the props of the block's renderer, under the name of its part of the page and then its id. A block that cannot be answered is marked `failed` with why, and the rest of the page is answered. A path no page is on the site at is a 404, a draft's among them. It asks for no caller.",
-  });
-
-/**
- * One block, answered: what the admin's builder asks as a block is
- * written, to draw it as the site would.
- */
-export const postWebBlocks = apiary
-  .POST("/web/blocks", { body: blockQuery }, blockAnswer)
-  .handle(async (ctx, input) => ({
-    props: await ctx
-      .resolve(DrawnPagesContract)
-      .answer(input.body.type, input.body.payload),
-  }))
-  // An answer makes nothing: it is a read, and a `POST` for the body alone.
-  .withStatus(200)
-  .withExceptions(BadRequestException)
-  .withTags("web")
-  .withSpec({
-    summary: "Answer a block with what its renderer draws",
-    description:
-      "One block of a page, by its `type` and what is written of it, answered with the props of the renderer the type is tied to: a block that lists the church's records lists what the site shows of them. It reads and writes nothing, and may be sent again. A type the site has no block of, and a payload the type does not read, are each a 400. It asks for no caller.",
   });

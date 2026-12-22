@@ -1,5 +1,4 @@
 export * from "./appearance";
-export * from "./blocks";
 export * from "./connect";
 export * from "./content";
 export * from "./document";

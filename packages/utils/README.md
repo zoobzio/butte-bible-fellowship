@@ -9,7 +9,7 @@ and writes them, runs the same ones, declared once here.
 A transform is a pure function, typed against both packages. `dto/` takes a
 row and builds the model the API answers with: `toChurchEvent`,
 `toStaffMember`, `toSermon`, `toContentDocument`
-and `toConnectDocument`, a page of the site as the document its app renders, and `toHeroProps`, `toHeaderProps`, `toProseProps`, `toEventsProps` and `toSermonsProps`, a block of a page as the props its renderer draws. `dao/` takes an input a request carries and
+and `toConnectDocument`, a page of the site as the document its app renders. `dao/` takes an input a request carries and
 builds the arguments a query takes: `toEventArguments`,
 `toPersonArguments`, `toSermonArguments`, `toContentArguments`. `vm/` takes a record the API
 answered with and builds what a form holds, and back: `toPersonForm`,
@@ -21,7 +21,6 @@ here, and a form hands its payload.
 
 ```
 src/dto/        a row into the model the API answers with, one file per kind
-  blocks.ts     toHeroProps, toHeaderProps, toProseProps, toEventsProps, toSermonsProps: what is written of a block, and the records it lists, into the props its renderer draws
   connect.ts    toConnectRecord: the connect page's row into a ConnectRecord; toConnectDocument: into the document the site renders, how to reach the church in its front matter
   content.ts    toContentRecord: a page's row into a ContentRecord; toContentDocument: into the document the site renders
   document.ts   toDocument: front matter over a body, every heading with an id; ContentDocument, its shape
@@ -106,25 +105,6 @@ description as `data.matter`, over the body's children.
 church in the front matter beside them; both go through `toDocument`. The admin's editor
 writes no id on a heading, so each is given one here, by `rehype-slug`, as
 the page is served, for the table of contents to link to.
-
-A page of the site's tree, the home page among them, is made of blocks,
-and `dto/blocks.ts` builds of each what the API answers it with: the
-props of the renderer its type is tied to, as `@bbf/schema`'s `BLOCKS`
-says them. A word left empty is left out, as one left out is, and a button
-or a link is built only where it has both its words and where it leads.
-`toHeroProps` builds a hero of what is written of it, its picture with no
-words of its own. `toHeaderProps` builds a header of its title and the
-line under it. `toProseProps` reads a block's HTML through `fromHtml`
-and gives every heading an id, as a page's are given. `toEventsProps`
-takes the events and a date beside the block, and builds a list: an entry
-for each time an event is held in the block's `days` from that date, day
-by day and the earliest first, its title leading to the event's own page,
-its time the church's own, written as if it were UTC, so whoever draws it
-formats it in UTC. `toSermonsProps` takes the sermons, and builds a card
-of each: the day it was preached and who preached it, its picture, its
-own or the frame YouTube keeps of its recording, and its title leading to
-the recording. Neither reads the records: whoever calls it hands them
-over.
 
 When an event is held is `src/events.ts`'s to say, for the transforms
 and the site's calendar alike: `occursOn` and `eventsOn`, the events of a

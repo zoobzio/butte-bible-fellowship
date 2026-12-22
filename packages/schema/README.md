@@ -128,27 +128,8 @@ until the body says otherwise. A person and an event carry none: whoever
 serves the church, and whatever event is written, is on the site.
 
 A page of the site's tree, the home page among them, is the preset's,
-which takes a page of any kind and any block: `models/blocks.ts` is what
-the site holds one to. `BLOCKS` names the blocks the site has, each under
-the type a block is stored by, with the renderer that draws it, the
-payload the admin writes of it and the props the API answers that with:
-`hero`, `heroBlock` and `heroProps`; `header`, `headerBlock` and
-`headerProps`, a page's title over what it says of itself, drawn by a
-renderer of the site's own; `prose`, `proseBlock`, a document of
-HTML, and `proseProps`, its tree; `events`, `eventsBlock`, drawn as a
-list, `listProps`; and `sermons`, `sermonsBlock`, drawn as cards,
-`cardsProps`. A payload is plain strings and numbers, so a form is read
-from it. `KINDS` names the kinds of page, each with the schema of its
-settings and the parts of it that hold blocks: a `stack`, which has no
-settings and one part, `main`. `siteContent` is what a page is made of,
-held to both — a kind the site has, the settings of that kind, and under
-each part blocks of the types it has, each with a payload its type reads —
-which the API checks a write against before it stores it. `blockQuery` is
-one block to answer, its type and its payload, and `blockAnswer` the props
-it is answered with; `blockEntry` is a block of a page as it was answered,
-`ready` with its props or `failed` with why, and `drawnPage` the preset's
-published page with the `entries` of its blocks, under the name of each
-part and then the block's id: all the site asks for to draw it.
+and so are its schemas: nothing here says what a page or a block of one
+holds. A block's payload is its adapter's to say, in the layer.
 
 A saved view is a named arrangement of one of the admin's lists, and every
 list's are stored in one table, the arrangement as JSON, so the schema is
@@ -230,8 +211,7 @@ what it renders: the components, their references, the parameters.
 
 - `@bbf/schema`: every schema, each a `camelCase` value, with `EVENT_DAYS`,
   the days of the week in the order `eventDay` accepts them,
-  `SERMONS_LIMIT`, the most sermons one request lists, and `BLOCKS` and
-  `KINDS`, the blocks and the kinds of page the site has.
+  and `SERMONS_LIMIT`, the most sermons one request lists.
 - `@bbf/schema/models`: the models alone; `@bbf/schema/input`: the inputs
   alone. `@bbf/schema/models/event` and the like reach one file.
 - `@bbf/schema/types`: the type each schema infers, under its `PascalCase`
@@ -244,9 +224,7 @@ what it renders: the components, their references, the parameters.
   `FolderRecords`, `FolderBody`, `FolderPlacement`, `FolderDraft`,
   `Link`,
   `PersonId`, `PersonQuery`, `PersonBody`, `PersonForm`, `PersonBio`, `SermonPath`, `SermonsQuery`,
-  `SermonBody`, `BlockType`, `PageKind`, `HeroBlock`, `HeaderBlock`, `ProseBlock`, `EventsBlock`,
-  `SermonsBlock`, `HeroProps`, `HeaderProps`, `ProseProps`, `ListProps`, `CardsProps`, `SiteBlock`,
-  `SiteContent`, `BlockQuery`, `BlockAnswer`, `BlockEntry`, `DrawnPage`. Nothing here
+  `SermonBody`. Nothing here
   reaches a bundle: a file that only needs the shape imports from here and
   carries no zod.
 
