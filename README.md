@@ -71,11 +71,12 @@ The home page is the root of the site's tree of pages, the `pages` table
 [`@bbf/database`](packages/database) takes from its preset: a row with a
 title and a description, of the kind `stack`, whose blocks stand one under
 another in its one part, `main`. A block is stored as its type and what is
-written of it, and the site has four types: a `hero` — a heading and what
-it ends on, drawn apart as its highlight, a paragraph, a button and where
-it leads, and a picture — `prose`, rich text, `events`, the events held in
-the days to come, and `sermons`, the latest published. The home page is
-one of each, in that order, which a migration made of the table of one row
+written of it, and the site has six types: a `hero`, its words as rich
+text beside a picture and a button, a `header`, a page's title over a
+line about it, `prose`, rich text, `events`, the events held in the days
+to come, `calendar`, the church's calendar, and `sermons`, the latest
+published. The home page is a hero, prose, the events and the sermons, in
+that order, which a migration made of the table of one row
 it had. A page is a draft until it is published, and only a published one
 is on the site. The admin's Pages section lists the tree, the home page and
 the pages under it at its top, searched, filtered and sorted as its other
@@ -139,8 +140,19 @@ is, and is itself neither renamed, moved nor removed. The site still
 serves the asset at that URL, whatever stands over it in the content:
 serving the two as one is for a CDN the repository does not have yet.
 
-Events and Sermons are none of these: each is its own layout over the events
-and the sermons the API serves, and its title is a message of
+Events is a page of the tree, at `/events`: a header over a calendar
+block, which names a dataset and holds no events itself. A dataset is
+Foundation's: the layer's `datasets/events.ts` asks the API for the
+events as an app starts or is built, holds each as a JSCalendar entry,
+and the app serves what was built as a file of its own, which the
+calendar reads, searches and steps through in the visitor's browser. So
+an event the admin writes is on the calendar when the site is next
+built, or its dev server next started, and an app waits for the API to
+answer as it starts. An event's own page, `/events/[event]`, is still a
+layout of the site's own over the event the API serves.
+
+Sermons is not a page of the tree yet: it is its own layout over the
+sermons the API serves, and its title is a message of
 [`@bbf/prose`](packages/prose), translated with the rest of the
 interface, as the headings and labels of the connect page's cards are. What is kept in the database
 is written in one language, as an event is.

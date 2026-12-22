@@ -1126,8 +1126,9 @@ describe("the pages", () => {
   const folders = async (body?: Record<string, unknown>) =>
     (await search(body)).folders.map((page) => page.slug);
 
-  // Home holds About Us as the site has it, at `/about-us`, and under it
-  // the pages made here: About, which holds Staff and Beliefs, and Events.
+  // Home holds About Us and Events as the site has them, at `/about-us`
+  // and `/events`, and under it the pages made here: About, which holds
+  // Staff and Beliefs, and Visit.
   // About and Staff are published, the rest made here are drafts.
   beforeAll(async () => {
     const tree = await call("getPages");
@@ -1140,7 +1141,7 @@ describe("the pages", () => {
       ids[slug] = (made.body as { id: string }).id;
     };
     await make("home", "about", "About Us");
-    await make("home", "events", "Events");
+    await make("home", "visit", "Visit");
     await make("about", "staff", "Our Staff");
     await make("about", "beliefs", "What We Believe");
     for (const slug of ["about", "staff"]) {
@@ -1152,12 +1153,19 @@ describe("the pages", () => {
     const top = await search();
     expect(top).not.toHaveProperty("page");
     expect(top.files).toEqual([
-      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 3 }),
+      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 4 }),
       expect.objectContaining({
         slug: "about-us",
         path: "/about-us",
         status: "published",
         position: 0,
+        count: 0,
+      }),
+      expect.objectContaining({
+        slug: "events",
+        path: "/events",
+        status: "published",
+        position: 1,
         count: 0,
       }),
       expect.objectContaining({
@@ -1169,12 +1177,12 @@ describe("the pages", () => {
         status: "published",
         kind: "stack",
         nav: true,
-        position: 1,
+        position: 2,
         count: 2,
       }),
-      expect.objectContaining({ slug: "events", status: "draft", count: 0 }),
+      expect.objectContaining({ slug: "visit", status: "draft", count: 0 }),
     ]);
-    // About holds pages, so it is a folder beside its own item. Events
+    // About holds pages, so it is a folder beside its own item. Visit
     // holds none, and the home page is no folder: its pages are the top's.
     expect(top.folders).toEqual([
       expect.objectContaining({ id: ids.about, slug: "about", count: 2 }),
@@ -1205,6 +1213,7 @@ describe("the pages", () => {
     expect(await slugs({ filters: published })).toEqual([
       "",
       "about-us",
+      "events",
       "about",
     ]);
     expect(await folders({ filters: published })).toEqual(["about"]);
@@ -1232,7 +1241,7 @@ describe("the pages", () => {
     // The home page is first whatever the order: it is over the rest.
     expect(
       await slugs({ sort: { field: "title", direction: "desc" } }),
-    ).toEqual(["", "events", "about-us", "about"]);
+    ).toEqual(["", "visit", "events", "about-us", "about"]);
     expect(await slugs({ path: "/about", sort: { field: "slug" } })).toEqual([
       "beliefs",
       "staff",

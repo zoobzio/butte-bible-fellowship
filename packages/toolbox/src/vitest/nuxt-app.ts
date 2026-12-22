@@ -18,6 +18,7 @@ export function nuxtApp(url: string) {
         "#imports": r("./tests/mocks/imports.ts"),
         "#app": r("./tests/mocks/imports.ts"),
         "#components": r("./tests/mocks/components.ts"),
+        "#datasets": layer("./testing/datasets.ts"),
         "#layers/bbf": layer("."),
         "~": r("./app"),
         "~~": r("."),

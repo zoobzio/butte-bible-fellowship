@@ -1,8 +1,12 @@
 /*
  * The blocks of a page, as Foundation's renderers draw them, a hero, rich
  * text, a list and cards, and as the site's own do, a header. The site draws a page from them, and the admin's
- * page builder edits one in place with the same rules.
+ * page builder edits one in place with the same rules. A calendar block
+ * is Foundation's calendar under its search, in the dress the admin's own
+ * calendar wears.
  */
+@import "./search.css";
+@import "./calendar.css";
 
 /* A stack: the page's blocks, one under another, in the site's measure. */
 .page-stack {

@@ -46,23 +46,10 @@ export const slugOf = (event: ChurchEvent): string => {
 /** The address of an event's own page on the site. */
 export const pathOf = (event: ChurchEvent) => `/events/${slugOf(event)}`;
 
-/** Whether an event is held on a calendar day. */
-export const occursOn = (event: ChurchEvent, date: string): boolean => {
-  if (event.date) return event.date.slice(0, 10) === date;
-  const day = toDate(date);
-  if (!event.day || event.day !== EVENT_DAYS[day.getUTCDay()]) return false;
-  if (!event.weeks?.length) return true;
-  return event.weeks.includes(Math.ceil(day.getUTCDate() / 7));
-};
-
 const byStart = (events: ChurchEvent[]) => {
   const start = (event: ChurchEvent) => minutes(event.start) ?? -1;
   return events.toSorted((a, b) => start(a) - start(b));
 };
-
-/** The events held on a calendar day, the earliest first. */
-export const eventsOn = (events: ChurchEvent[], date: string) =>
-  byStart(events.filter((event) => occursOn(event, date)));
 
 /** The events held every week on a day of it, the earliest first. */
 export const heldOn = (events: ChurchEvent[], day: EventDay) =>

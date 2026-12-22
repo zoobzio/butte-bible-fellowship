@@ -1,6 +1,6 @@
-import type { ComputedRef, MaybeRefOrGetter, Ref } from "vue";
+import type { ComputedRef, MaybeRefOrGetter } from "vue";
 
-import type { CalendarCell, EventListing } from "~/types/events";
+import type { EventListing } from "~/types/events";
 import type { PageItem } from "~/types/page";
 
 import type { ChurchEvent, EventDay } from "@bbf/schema/types";
@@ -9,24 +9,17 @@ import { churchEvents } from "@bbf/schema";
 
 import {
   computed,
-  onMounted,
-  ref,
   toValue,
   useAppConfig,
   useAsyncData,
   useLocale,
   useNuxtApp,
   useRoute,
-  useState,
 } from "#imports";
 import { useApi } from "~/composables/api";
 import { emailHref, phoneHref } from "~/utils/contact";
 import {
-  addMonths,
-  calendar,
-  churchDate,
   dateOfDay,
-  eventsOn,
   heldOn,
   minutes,
   pathOf,
@@ -34,16 +27,6 @@ import {
   toDate,
   toTime,
 } from "~/utils/events";
-
-export const useToday = (): Ref<string> => {
-  const today = useState("events:today", () => churchDate(new Date()));
-
-  onMounted(() => {
-    today.value = churchDate(new Date());
-  });
-
-  return today;
-};
 
 /**
  * The events the church holds, from the API: the weekly ones, then the
@@ -110,15 +93,6 @@ const useTimeFormat = () => {
     format: (time: Date): string => plain(formatter.value.format(time)),
     formatRange: (start: Date, end: Date): string =>
       plain(formatter.value.formatRange(start, end)),
-  };
-};
-
-export const useEventStart = () => {
-  const format = useTimeFormat();
-
-  return (event: ChurchEvent): string | undefined => {
-    const start = minutes(event.start);
-    return start === null ? undefined : format.format(toTime(start));
   };
 };
 
@@ -200,84 +174,6 @@ export const useEventDetails = (event: MaybeRefOrGetter<ChurchEvent>) => {
   ]);
 
   return { when, where, questions };
-};
-
-export const useEventCalendar = (
-  events: MaybeRefOrGetter<ChurchEvent[]>,
-  selected: MaybeRefOrGetter<string>,
-  onSelect: (date: string) => void,
-) => {
-  const { $t } = useNuxtApp();
-  const today = useToday();
-  const link = useEventLink();
-  const start = useEventStart();
-
-  const month = useEventDate({ month: "long", year: "numeric" });
-  const weekday = useEventDate({ weekday: "short" });
-  const day = useEventDate({ weekday: "long", month: "long", day: "numeric" });
-
-  const moved = ref<string | null>(null);
-  const shown = computed(() => moved.value ?? today.value);
-
-  const move = (months: number) => {
-    moved.value = addMonths(shown.value, months);
-  };
-
-  const select = (date: string) => {
-    if (date.slice(0, 7) !== shown.value.slice(0, 7)) moved.value = date;
-    onSelect(date);
-  };
-
-  const reset = () => {
-    moved.value = null;
-    onSelect(today.value);
-  };
-
-  const days = computed<CalendarCell[]>(() =>
-    calendar(toValue(events), shown.value).map((cell) => ({
-      date: cell.date,
-      number: Number(cell.date.slice(8)),
-      label: $t.events.day({ date: day(cell.date), count: cell.events.length }),
-      events: cell.events.map((event) => ({
-        title: event.title,
-        time: start(event),
-        to: link(event),
-      })),
-      today: cell.date === today.value,
-      selected: cell.date === toValue(selected),
-      outside: cell.date.slice(0, 7) !== shown.value.slice(0, 7),
-    })),
-  );
-
-  const weekdays = computed(() =>
-    days.value.slice(0, 7).map((cell) => weekday(cell.date)),
-  );
-
-  const period = computed(() => month(shown.value));
-
-  return { period, weekdays, days, move, select, reset };
-};
-
-export const useSelectedDay = (events: MaybeRefOrGetter<ChurchEvent[]>) => {
-  const today = useToday();
-  const format = useEventDate({
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-
-  const picked = ref<string | null>(null);
-  const selected = computed({
-    get: () => picked.value ?? today.value,
-    set: (date: string) => {
-      picked.value = date;
-    },
-  });
-
-  const held = computed(() => eventsOn(toValue(events), selected.value));
-  const date = computed(() => format(selected.value));
-
-  return { selected, held, date };
 };
 
 export const useEventArticle = (

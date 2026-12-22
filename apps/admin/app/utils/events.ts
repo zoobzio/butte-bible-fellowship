@@ -1,48 +1,10 @@
-import type { EventDay, EventRecord, EventWindow } from "@bbf/schema/types";
+import type { EventRecord, EventWindow } from "@bbf/schema/types";
 
 import type { CalendarEntry, CalendarFetchParams } from "~/types/calendar";
 
+import { toDuration, toRecurrence } from "@bbf/utils/dto/event";
+
 import { toFilterQuery } from "~/utils/listing";
-
-/** A day of the week as a calendar's rule names it. */
-const WEEKDAYS = {
-  sunday: "su",
-  monday: "mo",
-  tuesday: "tu",
-  wednesday: "we",
-  thursday: "th",
-  friday: "fr",
-  saturday: "sa",
-} as const satisfies Record<EventDay, string>;
-
-/** A time of day, HH:MM, as minutes from midnight. */
-const minutes = (time: string): number =>
-  Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-
-/**
- * How long an event runs, as a calendar reads it: from its start to its
- * end, which the schema holds to after it. One with no end runs no time.
- */
-export const toDuration = (start: string, end: string): string => {
-  const span = minutes(end) - minutes(start);
-  return `PT${Math.floor(span / 60)}H${span % 60}M`;
-};
-
-/**
- * How a recurring event repeats, as a calendar's rule: every week, or in
- * the weeks of the month it picks, the first Tuesday and the third, each
- * the nth of its day in the month, as the site counts them.
- */
-const toRule = ({ day, weeks }: Pick<EventRecord, "day" | "weeks">) =>
-  weeks === undefined || weeks.length === 0
-    ? { frequency: "weekly" as const }
-    : {
-        frequency: "monthly" as const,
-        byDay: weeks.map((week) => ({
-          day: WEEKDAYS[day],
-          nthOfPeriod: week,
-        })),
-      };
 
 /**
  * An event as the calendar lays it out: held on its date from its start,
@@ -64,7 +26,9 @@ export const toEntry = (
   ...(record.end !== undefined && {
     duration: toDuration(record.start, record.end),
   }),
-  ...(record.recurring && { recurrenceRule: toRule(record) }),
+  ...(record.recurring && {
+    recurrenceRule: toRecurrence(record.day, record.weeks),
+  }),
 });
 
 /**

@@ -49,6 +49,7 @@
     "@vercel/blob": "catalog:",
     "@zoobzio/operations": "catalog:",
     "@zoobzio/schema": "catalog:",
+    "@zoobzio/time": "catalog:",
     "@zoobzio/utils": "catalog:",
     "objectively": "catalog:"
   },

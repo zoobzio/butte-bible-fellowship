@@ -8,6 +8,7 @@ and writes them, runs the same ones, declared once here.
 
 A transform is a pure function, typed against both packages. `dto/` takes a
 row and builds the model the API answers with: `toChurchEvent`,
+`toCalendarEvent`, an event of the site as the JSCalendar entry a calendar holds,
 `toStaffMember`, `toSermon`, `toContentDocument`
 and `toConnectDocument`, a page of the site as the document its app renders. `dao/` takes an input a request carries and
 builds the arguments a query takes: `toEventArguments`,
@@ -24,7 +25,7 @@ src/dto/        a row into the model the API answers with, one file per kind
   connect.ts    toConnectRecord: the connect page's row into a ConnectRecord; toConnectDocument: into the document the site renders, how to reach the church in its front matter
   content.ts    toContentRecord: a page's row into a ContentRecord; toContentDocument: into the document the site renders
   document.ts   toDocument: front matter over a body, every heading with an id; ContentDocument, its shape
-  event.ts      toChurchEvent: any row of the events into a ChurchEvent
+  event.ts      toChurchEvent: any row of the events into a ChurchEvent; toCalendarEvent: a ChurchEvent into a JSCalendar entry, with toRecurrence, its rule, and toDuration, how long it runs
   hast.ts       toHast: a column of Markdown into the Hast the API answers with
   person.ts     toStaffMember: a row of the staff into a StaffMember; toPersonRecord: a row of the people into a PersonRecord
   sermon.ts     toSermon: any row of the sermons into a Sermon
@@ -106,12 +107,15 @@ church in the front matter beside them; both go through `toDocument`. The admin'
 writes no id on a heading, so each is given one here, by `rehype-slug`, as
 the page is served, for the table of contents to link to.
 
-When an event is held is `src/events.ts`'s to say, for the transforms
-and the site's calendar alike: `occursOn` and `eventsOn`, the events of a
-calendar day, `heldOn`, those of a day of every week, `addDays`, `toDate`
-and `dateOfDay`, `minutes`, and `slugOf` and `pathOf`, what an event goes
-by and the address of its page. A date is a calendar day, and its
-arithmetic is done in UTC, so a change of the clocks never shifts one.
+When an event is held is a calendar's to say: `toCalendarEvent` builds
+the JSCalendar entry of one, held from its start in the church's time
+zone, with the rule it recurs by, every week on its day or the weeks of
+the month it picks, and `@zoobzio/time` expands the entries over a
+range. A recurring event starts the first time its rule holds it, since
+an entry is held at its start whatever its rule says. `src/events.ts`
+keeps what an event's own page words it with: `heldOn`, the events of a
+day of every week, `dateOfDay`, `toDate` and `minutes`, and `slugOf` and
+`pathOf`, what an event goes by and the address of its page.
 
 An editor holds a bio as HTML, so `toHtml` writes the record's tree
 through `hast-util-to-html` and `fromHtml` reads the editor's string back

@@ -2,17 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { eventWindow } from "@bbf/schema";
 import { DINNER, WORSHIP } from "#test/support/records";
-import { toDuration, toEntry, toWindowQuery } from "~/utils/events";
+import { toEntry, toWindowQuery } from "~/utils/events";
 
 const TIME_ZONE = "America/Los_Angeles";
-
-describe("toDuration", () => {
-  it("is the time from an event's start to its end, as a calendar reads it", () => {
-    expect(toDuration("10:00", "11:30")).toBe("PT1H30M");
-    expect(toDuration("08:45", "09:30")).toBe("PT0H45M");
-    expect(toDuration("00:00", "23:59")).toBe("PT23H59M");
-  });
-});
 
 describe("toEntry", () => {
   it("reads a one-off as an entry held on its date from its start, known by its row's number", () => {
@@ -50,6 +42,7 @@ describe("toEntry", () => {
     for (const weeks of [undefined, []]) {
       expect(toEntry({ ...WORSHIP, weeks }, TIME_ZONE).recurrenceRule).toEqual({
         frequency: "weekly",
+        byDay: [{ day: "su" }],
       });
     }
   });

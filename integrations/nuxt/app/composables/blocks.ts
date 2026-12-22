@@ -1,18 +1,20 @@
-import type { ChurchEvent, Sermon } from "@bbf/schema/types";
+import type { Sermon } from "@bbf/schema/types";
 import type { Sdk } from "@bbf/sdk";
 import type { BlockRenderers } from "@zoobzio/vue/types/components/blocks";
 import type {} from "#layers/bbf/app/types/blocks";
 
 import { toOutlined } from "@bbf/utils/dto/document";
-import { addDays, eventsOn, pathOf } from "@bbf/utils/events";
+import { toCalendarEvent } from "@bbf/utils/dto/event";
 import { fromHtml } from "@bbf/utils/vm/hast";
 import { defineAdapter } from "@zoobzio/blocks";
 import { FORM_FIELD_REGISTRY } from "@zoobzio/form";
+import { defineCalendarBlock } from "@zoobzio/nuxt/utils/datasets";
+import { dayOf, expand, utc, zoned } from "@zoobzio/time";
 import { z } from "zod";
 
 import { usePress } from "#imports";
 import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
-import { churchDate } from "#layers/bbf/shared/utils/time";
+import { TIME_ZONE } from "#layers/bbf/shared/constants/time";
 
 /** The renderers the site has of its own, over Foundation's. */
 export const SITE_RENDERERS: BlockRenderers = {
@@ -56,13 +58,6 @@ const sermons = z.object({
   limit: z.int().min(1).max(12).default(3),
   action,
 });
-
-/**
- * The time an event starts on a day: the time on the church's clock,
- * written as if it were UTC, which the list formats it in.
- */
-const startsAt = (event: ChurchEvent, date: string): string | undefined =>
-  /^\d{2}:\d{2}$/.test(event.start) ? `${date}T${event.start}:00Z` : undefined;
 
 /** The day a sermon was preached, in words. A calendar day, so UTC keeps it. */
 const preached = new Intl.DateTimeFormat("en-US", {
@@ -123,31 +118,40 @@ export const useSiteAdapters = () => {
       }),
     }),
     // The events of the days from today on, at the church: an entry for
-    // each time one is held, day by day and the earliest first.
+    // each time one is held, the earliest first.
     events: defineAdapter({
       renderer: "list",
       schema: events,
       label: "admin.blocks.events",
       description: "admin.blocks.eventsDescription",
-      draw: { time: { zone: "UTC", date: "full", time: "short" } },
+      draw: { time: { zone: TIME_ZONE, date: "full", time: "short" } },
       fetch: async ({ heading, days = 7, action }) => {
-        const from = churchDate(new Date());
-        const held = await api.web.events.list({ query: { from } });
+        const today = dayOf(new Date(), TIME_ZONE);
+        const from = zoned(`${today}T00:00:00`, TIME_ZONE);
+        const listed = await api.web.events.list({ query: { from: today } });
+        const held = expand(
+          listed.map((event) => toCalendarEvent(event, TIME_ZONE)),
+          { start: utc(from), end: utc(from.add({ days })) },
+          TIME_ZONE,
+        );
         return {
           heading: heading || undefined,
-          items: Array.from({ length: days }, (_, day) =>
-            addDays(from, day),
-          ).flatMap((date) =>
-            eventsOn(held, date).map((event) => ({
-              key: `${date}:${pathOf(event)}`,
-              title: event.title,
-              time: startsAt(event, date),
-              link: { to: pathOf(event) },
-            })),
-          ),
+          items: held.map(({ occurrence }) => ({
+            key: occurrence.key,
+            title: occurrence.entry.title ?? "",
+            time: occurrence.start,
+            link: { to: `/events/${occurrence.uid}` },
+          })),
           action: acted(action),
         };
       },
+    }),
+    // The church's calendar: the events the app was built with, read in
+    // the visitor's browser.
+    calendar: defineCalendarBlock({
+      label: "admin.blocks.calendar",
+      description: "admin.blocks.calendarDescription",
+      datasets: ["events"],
     }),
     // The latest sermons, each a card under its picture, its title
     // leading to its recording.

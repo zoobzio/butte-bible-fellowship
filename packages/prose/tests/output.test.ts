@@ -86,7 +86,6 @@ describe("bundles", () => {
       "appearance.scheme",
       "footer.copyright",
       "sermons.play",
-      "events.day",
       "events.weekly",
       "events.monthly",
       "events.week",
@@ -132,9 +131,6 @@ describe("bundles", () => {
     expect(
       prosary.format("admin.sermons.watch", { title: "Faith & Works" }),
     ).toBe("Watch “Faith & Works” on YouTube");
-    expect(
-      prosary.format("events.day", { date: "Sunday, October 4", count: 3 }),
-    ).toBe("Sunday, October 4, 3 events");
     expect(prosary.format("events.weekly", { day: "Sunday" })).toBe(
       "Every Sunday",
     );

@@ -174,7 +174,12 @@ An adapter is the whole of a block: the schema of what is written of it,
 which the design system reads its form from, and the `fetch` that makes
 of that the props of its renderer. A hero and rich text hold their words
 as rich text, a document of HTML, and draw the tree of it; the events and
-the sermons ask the API for the records they list. The site and the
+the sermons ask the API for the records they list, and the events are
+laid out over the days to come by `@zoobzio/time`, each a JSCalendar
+entry. A calendar is Foundation's `defineCalendarBlock` over the
+`events` dataset, `datasets/events.ts`: the events the API lists as an
+app starts or is built, which the block reads in the visitor's browser.
+The datasets are the layer's, so both apps are built with them. The site and the
 admin draw a block through the same adapter, so the admin edits a page as
 the site draws it. They are made in setup, as the API's client is. The
 blocks are named from `admin/blocks.json` of `@bbf/prose` and the kinds
@@ -228,8 +233,8 @@ app/types/theme.ts              the themes and settings, as types
 app/utils/locale.ts             languageName: a language's name in that language
 app/utils/navigation.ts         isWithin: whether a path is a section's page or under it; parentPath: the page a page is under
 app/utils/theme.ts              transition: a change as a view-transition cross-fade
+datasets/events.ts              the church's calendar, as a dataset: the events the API lists, each a JSCalendar entry
 shared/constants/pages.ts       SITE_KINDS and SITE_KIND: the kinds of page the site has
-shared/utils/time.ts            churchDate: the date it is at the church
 testing/                        the test support the apps share
 tests/                          the layer's own tests
 ```

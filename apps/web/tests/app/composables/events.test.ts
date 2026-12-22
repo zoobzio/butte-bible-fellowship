@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { nextTick, ref } from "vue";
 
@@ -11,10 +11,8 @@ import {
   setAppConfig,
   setLocale,
   setRoutePath,
-  useState,
 } from "#imports";
 import {
-  useEventCalendar,
   useEventDate,
   useEventDays,
   useEventDetails,
@@ -24,10 +22,7 @@ import {
   useEventArticle,
   useEvents,
   useEventsHeldOn,
-  useEventStart,
-  useSelectedDay,
   useEventTime,
-  useToday,
 } from "~/composables/events";
 import { document } from "#test/support/content";
 import { withSetup } from "@bbf/nuxt/testing/mount";
@@ -48,14 +43,6 @@ const SCHOOL: ChurchEvent = {
   end: "09:30",
 };
 
-const STAMPS: ChurchEvent = {
-  title: "Stamp Ministry",
-  slug: "stamp-ministry",
-  day: "tuesday",
-  weeks: [1, 3],
-  start: "13:00",
-};
-
 const DINNER: ChurchEvent = {
   title: "Harvest Dinner",
   slug: "harvest-dinner",
@@ -71,32 +58,6 @@ const OPEN_HOUSE: ChurchEvent = {
 
 afterEach(() => {
   vi.useRealTimers();
-});
-
-describe("useToday", () => {
-  it("is the date at the church", () => {
-    vi.useFakeTimers({
-      now: new Date("2026-10-05T03:00:00Z"),
-      toFake: ["Date"],
-    });
-    expect(withSetup(useToday).result.value).toBe("2026-10-04");
-  });
-
-  it("puts right, once mounted, the day a page was rendered on", () => {
-    vi.useFakeTimers({
-      now: new Date("2026-10-07T20:00:00Z"),
-      toFake: ["Date"],
-    });
-    useState("events:today", () => "2026-10-01");
-    expect(withSetup(useToday).result.value).toBe("2026-10-07");
-  });
-
-  it("is one date for everything that asks", () => {
-    const first = withSetup(useToday).result;
-    const second = withSetup(useToday).result;
-    first.value = "2026-01-01";
-    expect(second.value).toBe("2026-01-01");
-  });
 });
 
 describe("useEventTime", () => {
@@ -207,24 +168,6 @@ describe("useEventDate", () => {
   });
 });
 
-describe("useEventStart", () => {
-  const said = (event: ChurchEvent) => withSetup(useEventStart).result(event);
-
-  it("says when an event starts, and not when it ends", () => {
-    expect(said(WORSHIP)).toBe("10:00 AM");
-    expect(said(DINNER)).toBe("5:30 PM");
-  });
-
-  it("has nothing to say when the start cannot be read", () => {
-    expect(said(OPEN_HOUSE)).toBeUndefined();
-  });
-
-  it("says the time as the reader's language writes it", () => {
-    setLocale("es");
-    expect(said(DINNER)).toBe("17:30");
-  });
-});
-
 describe("useEventLink", () => {
   const linked = (event: ChurchEvent) => withSetup(useEventLink).result(event);
 
@@ -329,138 +272,6 @@ describe("useEventDetails", () => {
   });
 });
 
-describe("useEventCalendar", () => {
-  const EVENTS = [WORSHIP, SCHOOL, STAMPS, DINNER];
-
-  const setUp = (events = EVENTS, selected = "2026-10-05") => {
-    const onSelect = vi.fn();
-    const picked = ref(selected);
-    const { result } = withSetup(() =>
-      useEventCalendar(events, picked, onSelect),
-    );
-    return { ...result, onSelect, picked };
-  };
-
-  const marked = (
-    days: ReturnType<typeof setUp>["days"],
-    mark: "today" | "selected" | "outside",
-  ) => days.value.filter((day) => day[mark]).map((day) => day.date);
-
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date("2026-10-05T20:00:00Z"),
-      toFake: ["Date"],
-    });
-  });
-
-  it("opens on the month today is in, in whole weeks, headed by the days of the week", () => {
-    const { period, weekdays, days } = setUp();
-    expect(period.value).toBe("October 2026");
-    expect(weekdays.value).toEqual([
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat",
-    ]);
-    expect(days.value.length).toBe(35);
-    expect(days.value[0]!.date).toBe("2026-09-27");
-    expect(days.value[34]!.date).toBe("2026-10-31");
-  });
-
-  it("names each day by its date and how much is on, and numbers it", () => {
-    const { days } = setUp();
-    const day = (date: string) => days.value.find((day) => day.date === date)!;
-    expect(day("2026-10-04").number).toBe(4);
-    expect(day("2026-10-04").label).toBe("Sunday, October 4, 2 events");
-    expect(day("2026-10-05").label).toBe("Monday, October 5, no events");
-    expect(day("2026-10-24").label).toBe("Saturday, October 24, 1 event");
-  });
-
-  it("lists a day's events from the earliest, each with its start and link", () => {
-    const { days } = setUp();
-    const day = (date: string) => days.value.find((day) => day.date === date)!;
-    expect(
-      day("2026-10-04").events.map((event) => ({
-        ...event,
-        time: event.time,
-      })),
-    ).toEqual([
-      { title: "Sunday School", time: "8:45 AM", to: "/events/sunday-school" },
-      {
-        title: "Worship Service",
-        time: "10:00 AM",
-        to: "/events/worship-service",
-      },
-    ]);
-    expect(day("2026-10-05").events).toEqual([]);
-    expect(
-      ["2026-10-06", "2026-10-13", "2026-10-20", "2026-10-27"].map(
-        (date) => day(date).events.length,
-      ),
-    ).toEqual([1, 0, 1, 0]);
-  });
-
-  it("marks today, the selected day, and the days of the months beside", () => {
-    const { days } = setUp(EVENTS, "2026-10-08");
-    expect(marked(days, "today")).toEqual(["2026-10-05"]);
-    expect(marked(days, "selected")).toEqual(["2026-10-08"]);
-    expect(marked(days, "outside")).toEqual([
-      "2026-09-27",
-      "2026-09-28",
-      "2026-09-29",
-      "2026-09-30",
-    ]);
-  });
-
-  it("follows the selection it was handed", async () => {
-    const { days, picked } = setUp();
-    picked.value = "2026-10-24";
-    await nextTick();
-    expect(marked(days, "selected")).toEqual(["2026-10-24"]);
-  });
-
-  it("asks for the day selected, turning to its month when it is of another", () => {
-    const { period, select, onSelect } = setUp();
-    select("2026-10-24");
-    expect(onSelect).toHaveBeenLastCalledWith("2026-10-24");
-    expect(period.value).toBe("October 2026");
-    select("2026-09-29");
-    expect(onSelect).toHaveBeenLastCalledWith("2026-09-29");
-    expect(period.value).toBe("September 2026");
-  });
-
-  it("moves a month at a time, asking for nothing", () => {
-    const { period, days, move, onSelect } = setUp();
-    move(1);
-    expect(period.value).toBe("November 2026");
-    expect(marked(days, "today")).toEqual([]);
-    move(-2);
-    expect(period.value).toBe("September 2026");
-    expect(onSelect).not.toHaveBeenCalled();
-  });
-
-  it("comes back to today, and asks for it", () => {
-    const { period, move, reset, onSelect } = setUp(EVENTS, "2026-10-24");
-    move(1);
-    reset();
-    expect(period.value).toBe("October 2026");
-    expect(onSelect).toHaveBeenCalledWith("2026-10-05");
-  });
-
-  it("writes the month, the days and the times in the reader's language", () => {
-    setLocale("es");
-    const { period, weekdays, days } = setUp();
-    expect(period.value).toBe("octubre de 2026");
-    expect(weekdays.value[0]).toBe("dom");
-    const dinner = days.value.find((day) => day.date === "2026-10-24")!;
-    expect(dinner.events[0]!.time).toBe("17:30");
-    expect(dinner.events[0]!.to).toBe("/events/harvest-dinner");
-  });
-});
-
 /** The API listing the events given, or away when there are none to give. */
 const listEvents = (events?: unknown) => {
   const fetch = vi.fn(async () => {
@@ -552,49 +363,6 @@ describe("useEvent", () => {
     listEvents();
     setRoutePath("/events/harvest-dinner");
     expect((await useEvent()).value).toBeUndefined();
-  });
-});
-
-describe("useSelectedDay", () => {
-  const EVENTS = [WORSHIP, SCHOOL, DINNER];
-
-  beforeEach(() => {
-    vi.useFakeTimers({
-      now: new Date("2026-10-04T20:00:00Z"),
-      toFake: ["Date"],
-    });
-  });
-
-  it("is today until a day is picked, with its events from the earliest", () => {
-    const { result } = withSetup(() => useSelectedDay(EVENTS));
-    expect(result.selected.value).toBe("2026-10-04");
-    expect(result.date.value).toBe("Sunday, October 4");
-    expect(result.held.value).toEqual([SCHOOL, WORSHIP]);
-  });
-
-  it("is the day picked, with its events", () => {
-    const { result } = withSetup(() => useSelectedDay(EVENTS));
-    result.selected.value = "2026-10-24";
-    expect(result.selected.value).toBe("2026-10-24");
-    expect(result.date.value).toBe("Saturday, October 24");
-    expect(result.held.value).toEqual([DINNER]);
-    result.selected.value = "2026-10-05";
-    expect(result.held.value).toEqual([]);
-  });
-
-  it("says the day in the reader's language", () => {
-    setLocale("es");
-    const { result } = withSetup(() => useSelectedDay(EVENTS));
-    expect(result.date.value).toBe("domingo, 4 de octubre");
-  });
-
-  it("follows the events it was handed", async () => {
-    const events = ref<ChurchEvent[]>([]);
-    const { result } = withSetup(() => useSelectedDay(events));
-    expect(result.held.value).toEqual([]);
-    events.value = EVENTS;
-    await nextTick();
-    expect(result.held.value).toEqual([SCHOOL, WORSHIP]);
   });
 });
 

@@ -12,13 +12,14 @@ import {
   toStaffMember,
   toStoredFile,
 } from "@bbf/utils";
+import { dayOf } from "@zoobzio/time";
 import { NotFoundException } from "open-apiary";
 
+import { TIME_ZONE } from "../constants/time";
 import { ConnectionContract } from "../contracts/connection";
 import { SiteContract } from "../contracts/web";
 import { ContentNotFound } from "../exceptions/content";
 import { EventNotFound, SermonNotFound } from "../exceptions/records";
-import { churchDate } from "../utils/time";
 
 /**
  * What the site reads, over the queries of the `web` role: each runs as
@@ -38,7 +39,7 @@ export default class PublishedSite implements SiteProvider {
     return row === null ? { patch: {}, input: {} } : toAppearance(row);
   }
 
-  async events(from: string = churchDate(new Date())) {
+  async events(from: string = dayOf(new Date(), TIME_ZONE)) {
     const rows = await this.db.events.list({ from });
     return rows.map(toChurchEvent);
   }

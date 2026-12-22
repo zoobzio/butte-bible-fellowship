@@ -1,7 +1,16 @@
 import { churchEvent, eventRecord } from "@bbf/schema";
 import { describe, expect, it } from "vitest";
 
-import { toChurchEvent, toEventDay, toEventRecord } from "../../src/dto/event";
+import { expand } from "@zoobzio/time";
+
+import {
+  toCalendarEvent,
+  toChurchEvent,
+  toDuration,
+  toEventDay,
+  toEventRecord,
+  toRecurrence,
+} from "../../src/dto/event";
 
 const BODY = {
   type: "root",
@@ -166,5 +175,122 @@ describe("toEventRecord", () => {
       eventRecord.safeParse(toEventRecord({ ...ADMIN_ROW, body: BODY }))
         .success,
     ).toBe(true);
+  });
+});
+
+describe("toDuration", () => {
+  it("is the time from an event's start to its end, as a calendar reads it", () => {
+    expect(toDuration("10:00", "11:30")).toBe("PT1H30M");
+    expect(toDuration("08:45", "09:30")).toBe("PT0H45M");
+    expect(toDuration("00:00", "23:59")).toBe("PT23H59M");
+  });
+});
+
+describe("toRecurrence", () => {
+  it("holds an event that picks no weeks on its day of every week", () => {
+    for (const weeks of [undefined, []]) {
+      expect(toRecurrence("sunday", weeks)).toEqual({
+        frequency: "weekly",
+        byDay: [{ day: "su" }],
+      });
+    }
+  });
+
+  it("reads the weeks an event picks as the nth of its day in each month", () => {
+    expect(toRecurrence("tuesday", [1, 3])).toEqual({
+      frequency: "monthly",
+      byDay: [
+        { day: "tu", nthOfPeriod: 1 },
+        { day: "tu", nthOfPeriod: 3 },
+      ],
+    });
+  });
+});
+
+describe("toCalendarEvent", () => {
+  const ZONE = "America/Los_Angeles";
+  const NOW = new Date("2026-12-22T19:00:00Z");
+
+  /** When an entry is held in a range, each as the church's clock reads. */
+  const held = (
+    entry: ReturnType<typeof toCalendarEvent>,
+    from: string,
+    to: string,
+  ) =>
+    expand(
+      [entry],
+      { start: `${from}T08:00:00Z`, end: `${to}T08:00:00Z` },
+      ZONE,
+    ).map(
+      (found) => found.occurrence.recurrenceId ?? found.occurrence.entry.start,
+    );
+
+  it("reads an event held once as an entry on its date from its start, known by its slug", () => {
+    expect(
+      toCalendarEvent(
+        {
+          slug: "harvest-dinner",
+          title: "Harvest Dinner",
+          date: "2026-10-24",
+          start: "17:30",
+        },
+        ZONE,
+        NOW,
+      ),
+    ).toEqual({
+      "@type": "Event",
+      uid: "harvest-dinner",
+      updated: "2026-12-22T19:00:00Z",
+      title: "Harvest Dinner",
+      start: "2026-10-24T17:30:00",
+      timeZone: ZONE,
+    });
+  });
+
+  it("reads a weekly event as held on its day of every week, with its summary and how long it runs", () => {
+    const entry = toCalendarEvent(
+      {
+        slug: "worship-service",
+        title: "Worship Service",
+        summary: "We gather on Sunday morning.",
+        day: "sunday",
+        start: "10:00",
+        end: "11:30",
+      },
+      ZONE,
+      NOW,
+    );
+    expect(entry).toMatchObject({
+      description: "We gather on Sunday morning.",
+      // The first Sunday the rule holds it: an entry is held at its start.
+      start: "2026-01-04T10:00:00",
+      duration: "PT1H30M",
+      recurrenceRule: { frequency: "weekly", byDay: [{ day: "su" }] },
+    });
+    expect(held(entry, "2026-12-01", "2026-12-15")).toEqual([
+      "2026-12-06T10:00:00",
+      "2026-12-13T10:00:00",
+    ]);
+  });
+
+  it("holds an event of some weeks of the month in those alone, from the first of them", () => {
+    const entry = toCalendarEvent(
+      {
+        slug: "prayer",
+        title: "Prayer",
+        day: "tuesday",
+        weeks: [2, 5],
+        start: "18:00",
+      },
+      ZONE,
+      NOW,
+    );
+    expect(entry.start).toBe("2026-01-13T18:00:00");
+    expect(held(entry, "2026-01-01", "2026-04-01")).toEqual([
+      "2026-01-13T18:00:00",
+      "2026-02-10T18:00:00",
+      "2026-03-10T18:00:00",
+      "2026-03-31T18:00:00",
+    ]);
   });
 });

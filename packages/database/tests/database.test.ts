@@ -41,7 +41,7 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 describe("the build", () => {
-  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, the content's files, and About Us's move into the pages", () => {
+  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, the content's files, About Us's move into the pages, and the events page's", () => {
     expect(
       migrations.map((migration) => [
         "source" in migration ? migration.source : undefined,
@@ -62,6 +62,7 @@ describe("the build", () => {
       [undefined, "home_blocks"],
       [undefined, "files"],
       [undefined, "about_blocks"],
+      [undefined, "events_page"],
     ]);
   });
 
@@ -230,7 +231,7 @@ describe("web", () => {
     }
   });
 
-  it("reads the home page as the root of the pages and About Us under it, and no query of their own", async () => {
+  it("reads the home page as the root of the pages, About Us and the events page under it, and no query of their own", async () => {
     expect(Object.keys(contract.queries).join()).not.toMatch(
       /\.(home|about)\./,
     );
@@ -248,6 +249,13 @@ describe("web", () => {
         title: "About Us",
         description:
           "A clean canvas: passing the baton to a new generation of Christ followers.",
+      },
+      {
+        path: "/events",
+        parent_id: tree[0]!.id,
+        title: "Events",
+        description:
+          "Our gatherings at 2255 Pillsbury Road. Everyone is welcome.",
       },
     ]);
   });
@@ -1538,7 +1546,7 @@ describe("the home page", () => {
       config: {},
     });
     const [root, ...rest] = await db.pages.tree();
-    expect(rest.map((page) => page.path)).toEqual(["/about-us"]);
+    expect(rest.map((page) => page.path)).toEqual(["/about-us", "/events"]);
     // Written once since the preset made it: by the migration.
     expect(root).toMatchObject({
       id: (await home()).id,
@@ -1710,6 +1718,39 @@ describe("About Us", () => {
         .selectNoFrom((eb) => eb.fn("hast_html", [eb.val("{}")]).as("written"))
         .execute(),
     ).rejects.toThrow(/function hast_html\(.*\) does not exist/);
+  });
+});
+
+describe("the events page", () => {
+  it("is a page under the root, at the address it had: published, listed, a header over the calendar of the events dataset", async () => {
+    const home = await db.pages.published.resolve.first({ path: "/" });
+    const events = await db.pages.published.resolve.first({ path: "/events" });
+    expect(events).toMatchObject({
+      path: "/events",
+      slug: "events",
+      parent_id: home!.id,
+      position: 1,
+      nav: true,
+      title: "Events",
+      description:
+        "Our gatherings at 2255 Pillsbury Road. Everyone is welcome.",
+      kind: "stack",
+      config: {},
+      regions: {
+        main: [
+          {
+            id: "header",
+            type: "header",
+            payload: {
+              title: "Events",
+              description:
+                "Our gatherings at 2255 Pillsbury Road. Everyone is welcome.",
+            },
+          },
+          { id: "calendar", type: "calendar", payload: { dataset: "events" } },
+        ],
+      },
+    });
   });
 });
 
@@ -3245,7 +3286,7 @@ describe("admin.pages", () => {
 
   it("moves the mark of the pages with a page made, written or removed, and leaves it where nothing is", async () => {
     const before = await mark();
-    expect(before).toMatch(/^2:\d/);
+    expect(before).toMatch(/^3:\d/);
     const home = await db.pages.tree.first();
     expect(await mark()).toBe(before);
 
@@ -3260,14 +3301,14 @@ describe("admin.pages", () => {
       regions: "{}",
     });
     const added = await mark();
-    expect(added).toMatch(/^3:/);
+    expect(added).toMatch(/^4:/);
 
     await db.pages.publish.first({ id: made!.id });
     const written = await mark();
     expect(written).not.toBe(added);
 
     await db.pages.delete.first({ id: made!.id });
-    expect(await mark()).toMatch(/^2:/);
+    expect(await mark()).toMatch(/^3:/);
     expect(await mark()).not.toBe(written);
   });
 });
@@ -3425,7 +3466,11 @@ describe("roles", () => {
 
   it("reads the pages that are on the site as web, the home page and what it is made of among them", async () => {
     const tree = await web.pages.published.tree();
-    expect(tree.map((page) => page.path)).toEqual(["/", "/about-us"]);
+    expect(tree.map((page) => page.path)).toEqual([
+      "/",
+      "/about-us",
+      "/events",
+    ]);
     const home = await web.pages.published.resolve.first({ path: "/" });
     expect(home).toMatchObject({
       id: tree[0]!.id,
@@ -3454,7 +3499,7 @@ describe("roles", () => {
     await expect(web.build.deleteFrom("pages").execute()).rejects.toThrow(
       /permission denied for table pages/,
     );
-    expect(await web.pages.published.tree()).toHaveLength(2);
+    expect(await web.pages.published.tree()).toHaveLength(3);
   });
 
   it("keeps a folder's totals as admin writes under it", async () => {

@@ -5,10 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   dateOfDay,
-  eventsOn,
   heldOn,
   minutes,
-  occursOn,
   pathOf,
   slugOf,
   toDate,
@@ -161,104 +159,6 @@ describe("pathOf", () => {
   it("is the address of the event's own page", () => {
     expect(pathOf(WORSHIP)).toBe("/events/worship-service");
     expect(pathOf({ ...BREAKFAST, slug: "" })).toBe("/events/mens-breakfast");
-  });
-});
-
-describe("occursOn", () => {
-  it("holds a one-off on its date, and on no other", () => {
-    expect(occursOn(POTLUCK, "2026-10-18")).toBe(true);
-    expect(occursOn(POTLUCK, "2026-10-17")).toBe(false);
-    // A week on is the same day of the week, and not its date.
-    expect(occursOn(POTLUCK, "2026-10-25")).toBe(false);
-  });
-
-  it("reads the day of a date written with a time", () => {
-    expect(
-      occursOn({ ...POTLUCK, date: "2026-10-18T12:30:00Z" }, "2026-10-18"),
-    ).toBe(true);
-  });
-
-  it("holds a weekly event on its day of every week", () => {
-    expect(occursOn(WORSHIP, "2026-10-18")).toBe(true);
-    expect(occursOn(WORSHIP, "2026-10-25")).toBe(true);
-    expect(occursOn(WORSHIP, "2026-10-19")).toBe(false);
-    expect(occursOn(PRAYER, "2026-10-21")).toBe(true);
-    expect(occursOn(PRAYER, "2026-10-18")).toBe(false);
-  });
-
-  it("holds an event of some weeks of the month on its day of those weeks alone", () => {
-    // The Saturdays of October 2026: the 3rd, 10th, 17th, 24th and 31st.
-    expect(occursOn(BREAKFAST, "2026-10-03")).toBe(true);
-    expect(occursOn(BREAKFAST, "2026-10-10")).toBe(false);
-    expect(occursOn(BREAKFAST, "2026-10-17")).toBe(true);
-    expect(occursOn(BREAKFAST, "2026-10-24")).toBe(false);
-    expect(occursOn(BREAKFAST, "2026-10-31")).toBe(false);
-    // Another day of a week it is held in is not its day.
-    expect(occursOn(BREAKFAST, "2026-10-02")).toBe(false);
-  });
-
-  it("counts a month's weeks from its first day: the 7th is in the first, the 8th in the second, the 29th in the fifth", () => {
-    const first = { ...BREAKFAST, weeks: [1] };
-    expect(occursOn(first, "2026-11-07")).toBe(true);
-    expect(occursOn({ ...first, day: "sunday" }, "2026-11-08")).toBe(false);
-    expect(
-      occursOn({ ...BREAKFAST, day: "sunday", weeks: [2] }, "2026-11-08"),
-    ).toBe(true);
-    expect(
-      occursOn({ ...BREAKFAST, day: "sunday", weeks: [5] }, "2026-11-29"),
-    ).toBe(true);
-  });
-
-  it("holds an event with no weeks named every week", () => {
-    expect(occursOn({ ...BREAKFAST, weeks: [] }, "2026-10-10")).toBe(true);
-  });
-
-  it("holds an event with neither a date nor a day on no day", () => {
-    const { day: _, ...never } = WORSHIP;
-    expect(occursOn(never, "2026-10-18")).toBe(false);
-  });
-
-  it("holds an event with both a date and a day on its date alone", () => {
-    const both = { ...POTLUCK, day: "sunday" as const };
-    expect(occursOn(both, "2026-10-18")).toBe(true);
-    expect(occursOn(both, "2026-10-25")).toBe(false);
-  });
-});
-
-describe("eventsOn", () => {
-  it("is the events held on a calendar day, the earliest first", () => {
-    expect(slugs(eventsOn(EVENTS, "2026-10-18"))).toEqual([
-      "sunday-school",
-      "worship-service",
-      "harvest-potluck",
-    ]);
-    expect(slugs(eventsOn(EVENTS, "2026-10-21"))).toEqual(["prayer-meeting"]);
-    expect(slugs(eventsOn(EVENTS, "2026-10-17"))).toEqual(["mens-breakfast"]);
-  });
-
-  it("is none for a day nothing is held on", () => {
-    expect(eventsOn(EVENTS, "2026-10-19")).toEqual([]);
-    expect(eventsOn([], "2026-10-18")).toEqual([]);
-  });
-
-  it("puts an event whose start does not read before the rest, and leaves the list it was given as it was", () => {
-    const events = [
-      WORSHIP,
-      { ...SUNDAY_SCHOOL, slug: "early", start: "early" },
-    ];
-    expect(slugs(eventsOn(events, "2026-10-18"))).toEqual([
-      "early",
-      "worship-service",
-    ]);
-    expect(slugs(events)).toEqual(["worship-service", "early"]);
-  });
-
-  it("keeps events that start together in the order they were given", () => {
-    const twin = { ...WORSHIP, slug: "childrens-church" };
-    expect(slugs(eventsOn([WORSHIP, twin], "2026-10-18"))).toEqual([
-      "worship-service",
-      "childrens-church",
-    ]);
   });
 });
 

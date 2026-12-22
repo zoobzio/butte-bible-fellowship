@@ -198,6 +198,12 @@ written, as a document of HTML; the page is published and listed in the
 site's menus, and the table is dropped. The old layout drew the contents
 of what is written beside it, which a block of prose does not.
 
+The events page had no table: the site drew it from the events. The
+events page migration makes it a page of the tree at `/events`, the
+second under the root: a `stack` that holds under `main` a `header`, the
+title and the line the page opened with, and a `calendar` that names the
+`events` dataset an app is built with. The events stay in their table.
+
 `web.connect.fetch` reads the connect page the same way: its title and
 description, the header it opens with, and how to find and reach the
 church — the `address`, which the site draws the page's map from too, the

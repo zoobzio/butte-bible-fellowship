@@ -23,6 +23,10 @@ export default defineNuxtConfig({
 
   imports: { autoImport: false },
 
+  // The datasets are the layer's, so the site and the admin, which draws
+  // a page as the site does, are built with the same ones.
+  datasets: { dir: fileURLToPath(new URL("datasets", import.meta.url)) },
+
   components: { dirs: [] },
 
   iconSheets: { preset: "@bbf/icons" },

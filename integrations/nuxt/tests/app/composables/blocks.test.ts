@@ -39,6 +39,7 @@ describe("useSiteAdapters", () => {
       ["header", "header"],
       ["prose", "prose"],
       ["events", "list"],
+      ["calendar", "calendar"],
       ["sermons", "cards"],
     ]);
   });
@@ -57,7 +58,7 @@ describe("useSiteAdapters", () => {
     const adapters = useSiteAdapters();
     expect(adapters.hero.draw).toEqual({ media: "end" });
     expect(adapters.events.draw).toEqual({
-      time: { zone: "UTC", date: "full", time: "short" },
+      time: { zone: "America/Los_Angeles", date: "full", time: "short" },
     });
     expect(adapters.sermons.draw).toEqual({ columns: "3" });
     expect(adapters.prose.draw).toBeUndefined();
@@ -153,7 +154,7 @@ describe("useSiteAdapters", () => {
     });
   });
 
-  it("lists the events of the days from today at the church, each on the days it is held, the earliest first", async () => {
+  it("lists the events of the days from today at the church, each when it is held, the earliest first", async () => {
     // A Sunday noon in Chico.
     vi.useFakeTimers({ now: new Date("2026-01-04T20:00:00Z") });
     const fetch = vi.fn(async () => [
@@ -171,29 +172,43 @@ describe("useSiteAdapters", () => {
     expect(fetch).toHaveBeenCalledWith("/api/web/events", {
       query: { from: "2026-01-04" },
     });
+    // Each at the instant it starts: the church is eight hours behind UTC.
     expect(list).toEqual({
       heading: "This week",
       items: [
         {
-          key: "2026-01-04:/events/school",
+          key: "school#2026-01-04T09:00:00",
           title: "Sunday School",
-          time: "2026-01-04T09:00:00Z",
+          time: "2026-01-04T17:00:00Z",
           link: { to: "/events/school" },
         },
         {
-          key: "2026-01-04:/events/worship",
+          key: "worship#2026-01-04T10:30:00",
           title: "Worship",
-          time: "2026-01-04T10:30:00Z",
+          time: "2026-01-04T18:30:00Z",
           link: { to: "/events/worship" },
         },
         {
-          key: "2026-01-07:/events/prayer",
+          key: "prayer#2026-01-07T18:30:00",
           title: "Prayer",
-          time: "2026-01-07T18:30:00Z",
+          time: "2026-01-08T02:30:00Z",
           link: { to: "/events/prayer" },
         },
       ],
       action: { label: "All events", to: "/events" },
+    });
+  });
+
+  it("offers the church's calendar: the events dataset, named by a block and never read as a page is built", async () => {
+    const { calendar } = useSiteAdapters();
+    expect(calendar.schema.parse({ dataset: "events" })).toEqual({
+      dataset: "events",
+    });
+    expect(calendar.schema.safeParse({ dataset: "sermons" }).success).toBe(
+      false,
+    );
+    expect(await answer("calendar", { dataset: "events" })).toEqual({
+      dataset: "events",
     });
   });
 
