@@ -1,4 +1,7 @@
-import { defineComponent, h } from "vue";
+import { defineComponent, h, toRaw } from "vue";
+import { createBlocks } from "@zoobzio/nuxt/factories/blocks";
+import PageCore from "@zoobzio/vue/components/page.vue";
+import { wrap } from "@zoobzio/vue/utils/wrap";
 
 export * from "@bbf/nuxt/testing/components";
 
@@ -18,8 +21,25 @@ export { default as Calendar } from "@zoobzio/vue/components/calendar.vue";
 export { default as Dialog } from "@zoobzio/vue/components/dialog.vue";
 export { default as Editor } from "@zoobzio/vue/components/editor.vue";
 export { default as Form } from "@zoobzio/vue/components/form.vue";
-export { default as Page } from "@zoobzio/vue/components/page.vue";
 export { default as ImageInput } from "@zoobzio/vue/components/image-input.vue";
 export { default as Table } from "@zoobzio/vue/components/table.vue";
 export { default as Tabs } from "@zoobzio/vue/components/tabs.vue";
 export { default as Views } from "@zoobzio/vue/components/views.vue";
+
+/**
+ * The layer's Page: Foundation's, with the blocks service of each region
+ * the layer's own, over its blocks store, where the page names none.
+ */
+export const Page = wrap(PageCore, {
+  props: (props) => ({
+    ...props,
+    blocks:
+      props.blocks ??
+      ((seed) =>
+        createBlocks(seed.id, {
+          adapters: toRaw(props.adapters),
+          context: seed.context,
+          initial: { blocks: seed.blocks },
+        })()),
+  }),
+});

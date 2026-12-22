@@ -1,6 +1,7 @@
 /*
  * Foundation's data form, as every form of the admin wears it: its fields
- * in one column, each a small-caps label over its control. Each rule holds
+ * in one column, each a small-caps label over its control. The fields of
+ * a block's picture, in the page builder, are drawn as its are. Each rule holds
  * to one class, or to the form's root through `:where`, so that a rule a
  * component scopes to its own wrapper wins over it whichever loads first.
  * How wide the form is and what parts its own controls is the component's
@@ -25,7 +26,8 @@
   min-width: 0;
 }
 
-.f-data-form-field-label {
+.f-data-form-field-label,
+:where(.f-block-media-input-field) > .f-span {
   font: var(--type-label);
   font-variant-caps: all-small-caps;
   letter-spacing: calc(var(--type-label-letter-spacing) * 2);
@@ -41,6 +43,8 @@
 
 .f-data-form-input,
 .f-data-form-textarea,
+.f-block-media-input-src,
+.f-block-media-input-alt,
 :where(.f-data-form) .f-select-trigger {
   box-sizing: border-box;
   width: 100%;
@@ -55,6 +59,8 @@
 
 .f-data-form-input:focus-visible,
 .f-data-form-textarea:focus-visible,
+.f-block-media-input-src:focus-visible,
+.f-block-media-input-alt:focus-visible,
 :where(.f-data-form) .f-select-trigger:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 1px;

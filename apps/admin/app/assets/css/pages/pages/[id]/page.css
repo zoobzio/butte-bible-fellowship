@@ -122,9 +122,22 @@
   white-space: nowrap;
 }
 
+/*
+ * The buttons of the builder, an icon each, named for a screen reader and
+ * on hover by the layer: a bar's two, the one between two blocks, and
+ * the one under them all.
+ */
 .page-builder
-  :is(.f-block-editor-add, .f-block-editor-edit, .f-block-editor-remove) {
-  padding: var(--space-1) var(--space-3);
+  :is(
+    .f-block-editor-add,
+    .f-block-editor-edit,
+    .f-block-editor-insert,
+    .f-block-editor-remove
+  ) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: var(--space-1);
   border: 1px var(--stroke-solid) var(--rule);
   border-radius: var(--shape-full);
   background: none;
@@ -134,6 +147,18 @@
   transition:
     background-color var(--transition-base),
     color var(--transition-base);
+}
+
+.page-builder
+  :is(
+    .f-block-editor-add,
+    .f-block-editor-edit,
+    .f-block-editor-insert,
+    .f-block-editor-remove
+  )
+  svg {
+  width: var(--space-4);
+  height: var(--space-4);
 }
 
 .page-builder
@@ -157,10 +182,56 @@
 }
 
 .page-builder .f-block-editor-add {
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-3);
   border-color: transparent;
   background: var(--primary);
   color: var(--on-primary);
+}
+
+/*
+ * The button that adds a block between two: in the gap under a row, on a
+ * rule across it. It shows as a block's bar does, while the gap is under
+ * the pointer or holds the focus, and always where nothing hovers.
+ */
+.page-builder .f-block-editor-between {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: clamp(var(--space-8), 8vw, var(--space-9));
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.page-builder .f-block-editor-between:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .page-builder .f-block-editor-between {
+    opacity: 1;
+  }
+}
+
+.page-builder .f-block-editor-between::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 1px;
+  background: var(--rule);
+}
+
+.page-builder .f-block-editor-insert {
+  grid-area: 1 / 1;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.page-builder .f-block-editor-insert:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .page-builder .f-block-editor-empty {
@@ -255,8 +326,9 @@
 }
 
 /*
- * Rich text in a block: the editor in a box of its own, its tools along
- * the top, and the writing under them, as tall as a few lines at least.
+ * Rich text in a block's form: the editor in a box of its own, its tools
+ * along the top, and the writing under them, as tall as a few lines at
+ * least. The tools are the same where a text is written in the page.
  */
 .f-dialog-content .f-data-editor {
   display: grid;
@@ -275,7 +347,8 @@
   border-bottom: 1px var(--stroke-solid) var(--rule);
 }
 
-.f-dialog-content :is(.f-data-editor-block, .f-data-editor-tool) {
+:is(.f-dialog-content, .page-builder [data-writing])
+  :is(.f-data-editor-block, .f-data-editor-tool) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -289,33 +362,37 @@
   cursor: pointer;
 }
 
-.f-dialog-content .f-data-editor-toolbar svg {
+:is(.f-dialog-content, .page-builder [data-writing])
+  .f-data-editor-toolbar
+  svg {
   flex: none;
   width: var(--space-4);
   height: var(--space-4);
 }
 
-.f-dialog-content .f-data-editor-block {
+:is(.f-dialog-content, .page-builder [data-writing]) .f-data-editor-block {
   justify-content: space-between;
   min-width: 8rem;
   padding-inline: var(--space-3);
   border-color: var(--rule);
 }
 
-.f-dialog-content .f-data-editor-separator {
+:is(.f-dialog-content, .page-builder [data-writing]) .f-data-editor-separator {
   align-self: stretch;
   width: 1px;
   margin-inline: var(--space-1);
   background: var(--rule);
 }
 
-.f-dialog-content .f-data-editor-tool[aria-pressed="true"] {
+:is(.f-dialog-content, .page-builder [data-writing])
+  .f-data-editor-tool[aria-pressed="true"] {
   border-color: var(--primary);
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
 
-.f-dialog-content :is(.f-data-editor-block, .f-data-editor-tool):disabled {
+:is(.f-dialog-content, .page-builder [data-writing])
+  :is(.f-data-editor-block, .f-data-editor-tool):disabled {
   opacity: 0.6;
   cursor: default;
 }
@@ -338,7 +415,13 @@
   gap: var(--space-3);
 }
 
-.f-dialog-content :is(.f-block-editor-cancel, .f-block-editor-save) {
+:is(.f-dialog-content, .f-block-media-input)
+  :is(
+    .f-block-editor-cancel,
+    .f-block-editor-save,
+    .f-block-media-input-remove,
+    .f-block-media-input-submit
+  ) {
   padding: var(--space-3) var(--space-5);
   border: 1px var(--stroke-solid) transparent;
   border-radius: var(--shape-full);
@@ -348,13 +431,15 @@
   cursor: pointer;
 }
 
-.f-dialog-content .f-block-editor-cancel {
+.f-dialog-content .f-block-editor-cancel,
+.f-block-media-input .f-block-media-input-remove {
   border-color: var(--rule);
   background: transparent;
   color: var(--on-surface);
 }
 
-.f-dialog-content .f-block-editor-save {
+.f-dialog-content .f-block-editor-save,
+.f-block-media-input .f-block-media-input-submit {
   background: var(--primary);
   color: var(--on-primary);
   box-shadow: var(--elevation-low);
@@ -363,4 +448,130 @@
 .f-dialog-content .f-block-editor-save:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/*
+ * A text of a block that is written where it is drawn: a header's title,
+ * a hero's words, rich text. It is marked off as the pointer or the focus
+ * comes to it, and held so while it is written.
+ */
+.page-builder [data-editable] {
+  border-radius: var(--shape-sm);
+  outline: 1px dashed transparent;
+  outline-offset: var(--space-1);
+  cursor: text;
+  transition: outline-color var(--transition-base);
+}
+
+.page-builder [data-editable]:is(:hover, :focus-visible) {
+  outline-color: var(--rule);
+}
+
+.page-builder [data-editable]:is(:focus, [data-writing]) {
+  outline-color: var(--primary);
+}
+
+/*
+ * Rich text written in the page: the writing stays where the block draws
+ * it, bare, and its tools float over it as a block's bar does, kept under
+ * the header as the writing scrolls.
+ */
+.page-builder [data-writing] > .f-data-editor {
+  display: grid;
+  justify-self: stretch;
+  gap: var(--space-3);
+  min-width: 0;
+  animation: none;
+}
+
+.page-builder [data-writing] .f-data-editor-toolbar {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-2));
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px var(--stroke-solid) var(--rule);
+  border-radius: var(--shape-sm);
+  background: var(--surface);
+  box-shadow: var(--elevation-low);
+  font: var(--type-label);
+  text-align: start;
+}
+
+.page-builder [data-writing] .f-data-editor-content,
+.page-builder [data-writing] .f-data-editor-content :focus-visible {
+  outline: none;
+}
+
+/* A hero's words keep the hero's own layout while they are written. */
+.page-builder .f-block-hero-body .f-data-editor-content {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+
+.page-builder
+  .f-block-hero[data-align="center"]
+  .f-block-hero-body
+  .f-data-editor-content {
+  justify-items: center;
+}
+
+/*
+ * A hero's picture while the block is edited: a button the size of the
+ * picture, which opens the form that names another, and a dashed place
+ * for one where the block has none.
+ */
+.page-builder .f-block-hero-media-edit {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: none;
+  color: var(--on-surface-muted);
+  font: var(--type-label);
+  cursor: pointer;
+  transition: opacity var(--transition-base);
+}
+
+.page-builder .f-block-hero-media-edit:hover {
+  opacity: 0.85;
+}
+
+.page-builder .f-block-hero-media-edit[data-empty] {
+  border: 1px dashed var(--rule);
+}
+
+/*
+ * The form that names a picture portals to body, in a popover: its two
+ * fields as the admin's forms draw theirs, over its buttons, at its end.
+ */
+.f-block-media-input {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  width: 18rem;
+  max-width: 100%;
+}
+
+.f-block-media-input-field {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.f-block-media-input
+  :is(.f-block-media-input-remove, .f-block-media-input-submit) {
+  padding: var(--space-2) var(--space-4);
 }

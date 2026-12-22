@@ -64,7 +64,6 @@ const { dirty, saving, conflict, errors } = builder;
       :layouts="LAYOUTS"
       :adapters="builder.adapters"
       :renderers="SITE_RENDERERS"
-      :blocks="builder.blocks"
       :pt="EDITING"
     >
       <template #unread>

@@ -174,12 +174,15 @@ said here, as the design system takes it:
 An adapter is the whole of a block: the schema of what is written of it,
 which the design system reads its form from, and the `fetch` that makes
 of that the props of its renderer. A hero and rich text hold their words
-as rich text, a document of HTML, and draw the tree of it; the events and
+as rich text, a document of HTML, and draw the tree of it. Those two and
+the header have a `write`, the other way, so the admin's builder edits each
+where it is drawn; the events and
 the sermons ask the API for the records they list, and the events are
 laid out over the days to come by `@zoobzio/time`, each a JSCalendar
 entry. A calendar is Foundation's `defineCalendarBlock` over the
 `events` dataset, `datasets/events.ts`: the events the API lists as an
-app starts or is built, which the block reads in the visitor's browser,
+app starts or is built, each with the address of its own page as the
+dataset's `link`, which the block reads in the visitor's browser,
 and a timeline is `defineTimelineBlock` over the `sermons` dataset, the
 same way, drawn by `SermonTimeline`, which the admin lists the sermons with too. A dataset asks the API through
 `shared/utils/api.ts`, which waits for an API that starts beside the app.

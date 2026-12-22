@@ -84,7 +84,8 @@ lists are, and a row opens the page at `/pages/[id]`, whose first
 tab, Page, is its builder: the blocks of each part of the page, on cards
 down the side, added, written, ordered and removed
 beside the page as the site draws it, each block answered by the API as
-it is for the site. An edit is kept in a draft until the bar at the foot
+it is for the site. A hero, a header and rich text are written where
+they are drawn too, since what each holds is what it draws. An edit is kept in a draft until the bar at the foot
 saves it; a page written by someone else since it was opened is not
 written over without asking, and the header publishes the page or takes
 it off the site.
@@ -143,7 +144,8 @@ serving the two as one is for a CDN the repository does not have yet.
 Events is a page of the tree, at `/events`: a header over a calendar
 block, which names a dataset and holds no events itself. A dataset is
 Foundation's: the layer's `datasets/events.ts` asks the API for the
-events as an app starts or is built, holds each as a JSCalendar entry,
+events as an app starts or is built, holds each as a JSCalendar entry
+with the address of its own page, which the calendar links it to,
 and the app serves what was built as a file of its own, which the
 calendar reads, searches and steps through in the visitor's browser. So
 an event the admin writes is on the calendar when the site is next

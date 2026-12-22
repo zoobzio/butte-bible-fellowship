@@ -25,7 +25,7 @@ afterEach(() => {
 describe("SITE_RENDERERS", () => {
   it("holds the component of each renderer the site has of its own", () => {
     expect(SITE_RENDERERS).toEqual({
-      header: { component: BlockHeader },
+      header: { component: BlockHeader, editable: true },
       prose: { component: BlockProse },
       timeline: { component: BlockSermons },
     });
@@ -135,6 +135,80 @@ describe("useSiteAdapters", () => {
       media: undefined,
       actions: [],
     });
+  });
+
+  it("writes what was edited of a hero where it is drawn into what is stored of it: its words as HTML, and its picture", () => {
+    const { hero } = useSiteAdapters();
+    const stored = {
+      body: "<h1>Welcome</h1>",
+      image: { src: "/images/church.jpg", alt: "" },
+      action: { label: "Learn More", to: "/about-us" },
+    };
+    expect(
+      hero.write!(stored, {
+        body: {
+          type: "root",
+          children: [
+            {
+              type: "element",
+              tagName: "h1",
+              properties: {},
+              children: [{ type: "text", value: "Discover" }],
+            },
+          ],
+        },
+      }),
+    ).toEqual({ ...stored, body: "<h1>Discover</h1>" });
+    expect(
+      hero.write!(stored, { media: { src: "/images/arch.jpg", alt: "Arch" } }),
+    ).toEqual({ ...stored, image: { src: "/images/arch.jpg", alt: "Arch" } });
+    // A picture that was taken away is there, and undefined.
+    expect(hero.write!(stored, { media: undefined }).image).toBeUndefined();
+    expect(hero.write!(stored, {})).toEqual(stored);
+  });
+
+  it("writes a header's title and its line as they were edited, the line taken away where it was emptied", () => {
+    const { header } = useSiteAdapters();
+    const stored = { title: "About Us", description: "A canvas." };
+    expect(header.write!(stored, { title: "Who We Are" })).toEqual({
+      title: "Who We Are",
+      description: "A canvas.",
+    });
+    expect(header.write!(stored, { description: "A clean one." })).toEqual({
+      title: "About Us",
+      description: "A clean one.",
+    });
+    expect(
+      header.write!(stored, { description: undefined }).description,
+    ).toBeUndefined();
+  });
+
+  it("writes rich text as the HTML of the tree it was edited to", () => {
+    const { prose } = useSiteAdapters();
+    expect(
+      prose.write!(
+        { body: "<p>Read on.</p>" },
+        {
+          tree: {
+            type: "root",
+            children: [
+              {
+                type: "element",
+                tagName: "h2",
+                properties: {},
+                children: [{ type: "text", value: "Our Vision" }],
+              },
+            ],
+          },
+        },
+      ),
+    ).toEqual({ body: "<h2>Our Vision</h2>" });
+  });
+
+  it("edits the blocks that draw what the API lists through their forms alone", () => {
+    const { events, sermons } = useSiteAdapters();
+    expect(events.write).toBeUndefined();
+    expect(sermons.write).toBeUndefined();
   });
 
   it("draws a header as its title, over the line about the page where it has one", async () => {

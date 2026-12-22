@@ -1,17 +1,8 @@
-import type { Service as Blocks } from "@zoobzio/blocks";
 import type { Actions, Service } from "@zoobzio/pages";
-import type { PageRegionSeed } from "@zoobzio/vue/types/components/page";
 
 import { ConflictError } from "openapi-press/error";
 
-import {
-  computed,
-  createBlocks,
-  createPages,
-  ref,
-  useAsyncData,
-  useNuxtApp,
-} from "#imports";
+import { computed, createPages, ref, useAsyncData, useNuxtApp } from "#imports";
 import { useSiteAdapters } from "#layers/bbf/app/composables/blocks";
 import { SITE_KIND, SITE_KINDS } from "#layers/bbf/shared/constants/pages";
 import { useApi } from "~/composables/api";
@@ -105,14 +96,11 @@ const useAttempt = () => {
   return { error, attempt };
 };
 
-/** The edits of a list of blocks that change what its page holds. */
-const EDITS = ["inserted", "moved", "removed", "updated"] as const;
-
 /**
- * The editor of the page that is open. `blocks` makes the blocks service
- * of a region, as the layer's `Page` asks for one: the layer's own, over
- * the site's adapters, with each edit of its list written to the draft
- * as it is made, so the draft is what the bar saves.
+ * The editor of the page that is open, over the site's adapters. The
+ * layer's `Page` makes the blocks service of each region and writes each
+ * edit of its list to the draft as it is made, so the draft is what the
+ * bar saves.
  *
  * `save` stores the draft and `revert` puts it back as it was saved.
  * Where the page was written since it was opened, `conflict` holds until
@@ -123,24 +111,10 @@ const EDITS = ["inserted", "moved", "removed", "updated"] as const;
 export const usePageBuilder = (pages: Service) => {
   const adapters = useSiteAdapters();
 
-  const blocks = (seed: PageRegionSeed): Blocks => {
-    const region = createBlocks(seed.id, {
-      adapters,
-      initial: { blocks: seed.blocks },
-    })();
-    // The list as it stands, copied out of its container: the draft is
-    // the page's own, and a list of blocks is plain data, as it is stored.
-    const fill = () =>
-      pages.fill(seed.name, JSON.parse(JSON.stringify(region.blocks)));
-    for (const edit of EDITS) region.on(edit, fill);
-    return region;
-  };
-
   const { error, attempt } = useAttempt();
 
   return {
     adapters,
-    blocks,
     dirty: computed(() => pages.drifted),
     saving: computed(() => pages.saving),
     conflict: computed(() => pages.conflict !== null),
