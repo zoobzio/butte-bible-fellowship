@@ -4,16 +4,18 @@ import { describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 
 import { pageViewBody } from "@bbf/schema";
-import { Explorer, NuxtPage, Views } from "#components";
-import { navigateTo, setRoutePath } from "#imports";
+import { Dialog, Explorer, NuxtPage, Views } from "#components";
+import { navigateTo, setRoutePath, useRouter } from "#imports";
+import Select from "@zoobzio/vue/components/select.vue";
 import ContentBody from "~/components/ContentBody.vue";
+import PageEditor from "~/components/PageEditor.vue";
 import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
 import SitePage from "~/components/SitePage.vue";
 import SiteHeader from "~/components/SiteHeader.vue";
 import ConnectPage from "~/pages/pages/connect.vue";
 import Connect from "~/pages/pages/connect/content.vue";
 import Index from "~/pages/pages/index.vue";
-import { BRANCHES } from "#test/support/pages";
+import { ABOUT_ENTRY, BRANCHES, SITE_TREE } from "#test/support/pages";
 import { CONNECT_PAGE } from "#test/support/records";
 import { head } from "#test/support/head";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
@@ -23,7 +25,7 @@ const missing = () =>
     throw Object.assign(new Error("404"), { status: 404 });
   });
 
-type Request = { method?: string; body?: { path?: string } };
+type Request = { method?: string; body?: Record<string, unknown> };
 
 const ID = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
 
@@ -45,13 +47,14 @@ const DRAFTS: ViewRecord = {
 
 /**
  * The site's page in the admin, over an API that answers each search with
- * its branch, and holds the views given as whoever is signed in has saved
- * them.
+ * its branch, holds the views given as whoever is signed in has saved
+ * them, and answers with the tree of the pages, whole.
  */
 const visitSite = async (saved: ViewRecord[] = []) => {
   const fetch = vi.fn(async (url: string, request: Request = {}) => {
     if (url.startsWith("/api/views/")) return saved;
-    return BRANCHES[request.body?.path ?? "/"] ?? null;
+    if (url === "/api/pages") return SITE_TREE;
+    return BRANCHES[String(request.body?.path ?? "/")] ?? null;
   });
   vi.stubGlobal("$fetch", fetch);
   const { wrapper, error } = await mountSuspended(Index);
@@ -69,17 +72,16 @@ describe("site page", () => {
     expect(navigateTo).toHaveBeenCalledWith("/pages/abc");
   });
 
-  it("heads the pages of the site, with no way back, no tabs and nothing to add", async () => {
+  it("heads the pages of the site with the way to a new page, no way back and no tabs", async () => {
     const { wrapper } = await visitSite();
     expect(wrapper.findComponent(PageHeader).props()).toMatchObject({
       title: "Pages",
       description:
         "The pages of the site, as a tree. Search, filter and sort to find one.",
       back: undefined,
-      action: undefined,
+      action: "New page",
       tabs: undefined,
     });
-    expect(wrapper.find(".page-header-actions").exists()).toBe(false);
     expect(wrapper.find(".page-header-tabs").exists()).toBe(false);
     expect(head()).toEqual({ title: "Pages" });
   });
@@ -112,6 +114,8 @@ describe("site page", () => {
       ["/api/views/pages", undefined],
       // The top is read once: no folder of it starts open.
       ["/api/pages/search", { path: "/" }],
+      // The tree whole, for the parent of a new page to be picked from.
+      ["/api/pages", undefined],
     ]);
   });
 
@@ -135,8 +139,157 @@ describe("site page", () => {
 
   it("draws nothing under the tree: no cards of the site's own pages", async () => {
     const { wrapper } = await visitSite();
-    expect(wrapper.find("section.site-tree ~ *").exists()).toBe(false);
     expect(wrapper.find(".site-cards").exists()).toBe(false);
+  });
+});
+
+describe("new page dialog", () => {
+  type Visited = Awaited<ReturnType<typeof visitSite>>["wrapper"];
+
+  /** The page's own dialog, the new page's: the views have theirs too. */
+  const adding = (wrapper: Visited) =>
+    wrapper
+      .findAllComponents(Dialog)
+      .find((dialog) => dialog.props("title") === "New page")!;
+
+  /** The control of the page a new one is made under. */
+  const parent = (editor: ReturnType<Visited["findComponent"]>) =>
+    editor
+      .findAllComponents(Select)
+      .find((control) => control.find("#page-parentId").exists())!;
+
+  const open = async () => {
+    const visited = await visitSite();
+    await visited.wrapper.find("button.page-header-action").trigger("click");
+    await flushPromises();
+    return visited;
+  };
+
+  /** The new page as the API answers with it, once made. */
+  const STORY = {
+    id: "5a1c3d2e-8b7f-4c6d-9e0a-1b2c3d4e5f60",
+    parentId: ABOUT_ENTRY.id,
+    slug: "our-story",
+    position: 1,
+    path: "/about/our-story",
+    title: "Our Story",
+    description: null,
+    nav: false,
+    status: "draft",
+    kind: "stack",
+    config: {},
+    regions: {},
+    revision: 1,
+  };
+
+  it("stays shut until a new page is asked for", async () => {
+    const { wrapper } = await visitSite();
+    expect(adding(wrapper).props("open")).toBe(false);
+    expect(wrapper.findComponent(PageEditor).exists()).toBe(false);
+    expect(document.body.querySelector(".f-dialog-content")).toBeNull();
+  });
+
+  it("opens the form over the tree, named and described, the home page picked to hold the new one", async () => {
+    const { wrapper } = await open();
+    const dialog = adding(wrapper);
+    expect(dialog.props()).toMatchObject({
+      open: true,
+      title: "New page",
+      description: "You can build the page and publish it after saving.",
+    });
+    const editor = dialog.findComponent(PageEditor);
+    expect((editor.find("#page-title").element as HTMLInputElement).value).toBe(
+      "",
+    );
+    // The home page stands picked, and every page of the tree is on offer.
+    expect(editor.find("#page-parentId").text()).toBe("Home (/)");
+    expect(
+      parent(editor)
+        .props("options")
+        .map((option: { label: string }) => option.label),
+    ).toEqual([
+      "Home (/)",
+      "About Us (/about)",
+      "Our Staff (/about/staff)",
+      "Events (/events)",
+    ]);
+    expect(wrapper.findComponent(Explorer).exists()).toBe(true);
+  });
+
+  it("shuts from its corner, and opens blank the next time", async () => {
+    const { wrapper } = await open();
+    const editor = adding(wrapper).findComponent(PageEditor);
+    await editor.find("#page-title").setValue("Our Story");
+    // The dialog is drawn on the body, outside the page's own element.
+    const close = document.body.querySelector<HTMLButtonElement>(
+      ".f-dialog-content .pages-new-close",
+    )!;
+    expect(close.getAttribute("aria-label")).toBe("Cancel");
+    close.click();
+    await flushPromises();
+    expect(adding(wrapper).props("open")).toBe(false);
+    expect(wrapper.findComponent(PageEditor).exists()).toBe(false);
+    await wrapper.find("button.page-header-action").trigger("click");
+    await flushPromises();
+    const title = wrapper.findComponent(PageEditor).find("#page-title");
+    expect((title.element as HTMLInputElement).value).toBe("");
+  });
+
+  it("makes the page under the one picked, a draft with nothing on it, and leads on to its page", async () => {
+    const { wrapper } = await open();
+    const fetch = vi.fn(async () => STORY);
+    vi.stubGlobal("$fetch", fetch);
+    const editor = adding(wrapper).findComponent(PageEditor);
+    await editor.find("#page-title").setValue(" Our Story ");
+    await editor.find("#page-slug").setValue("our-story");
+    parent(editor).vm.$emit("update:modelValue", {
+      value: ABOUT_ENTRY.id,
+      label: ABOUT_ENTRY.title,
+    });
+    await editor.find("form").trigger("submit");
+    await vi.waitFor(() =>
+      expect(useRouter().push).toHaveBeenCalledWith(`/pages/${STORY.id}`),
+    );
+    // The service makes the page, then reads the tree again to place it.
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      "/api/pages",
+      "/api/pages",
+    ]);
+    expect(fetch).toHaveBeenNthCalledWith(1, "/api/pages", {
+      method: "POST",
+      body: expect.objectContaining({
+        parentId: ABOUT_ENTRY.id,
+        slug: "our-story",
+        title: "Our Story",
+        description: null,
+        kind: "stack",
+      }),
+    });
+  });
+
+  it("asks for nothing while the slug is no slug, and says what the API refused", async () => {
+    const { wrapper } = await open();
+    const fetch = vi.fn(async () => {
+      throw Object.assign(new Error("409"), {
+        status: 409,
+        data: { detail: "A page beside it has that slug." },
+      });
+    });
+    vi.stubGlobal("$fetch", fetch);
+    const editor = adding(wrapper).findComponent(PageEditor);
+    await editor.find("#page-title").setValue("Our Story");
+    await editor.find("#page-slug").setValue("Our Story");
+    await editor.find("form").trigger("submit");
+    await flushPromises();
+    expect(fetch).not.toHaveBeenCalled();
+
+    await editor.find("#page-slug").setValue("our-story");
+    await editor.find("form").trigger("submit");
+    await vi.waitFor(() =>
+      expect(editor.find(".record-form-error").exists()).toBe(true),
+    );
+    expect(useRouter().push).not.toHaveBeenCalled();
+    expect(adding(wrapper).props("open")).toBe(true);
   });
 });
 

@@ -18,10 +18,6 @@
   color: var(--on-surface-muted);
 }
 
-.record-form-title::before {
-  content: none;
-}
-
 /* One column of a record's details, as narrow as the panel it stands in. */
 .record-form .f-data-form {
   display: grid;

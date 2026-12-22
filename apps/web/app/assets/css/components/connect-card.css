@@ -37,10 +37,6 @@
     color-mix(in oklab, var(--primary) 45%, transparent);
 }
 
-.connect-card h2::before {
-  content: none;
-}
-
 .connect-card p {
   margin: 0;
   padding-block: var(--space-3);

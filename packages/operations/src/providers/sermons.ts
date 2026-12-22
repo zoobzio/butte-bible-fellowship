@@ -31,8 +31,6 @@ const DAY_COLUMNS = { date: "date" } as const;
  */
 const toSearch = (query: SermonBatchQuery) => ({
   q: query.q === undefined || query.q === "" ? null : query.q,
-  status_is: query.statusIs ?? null,
-  status_not: query.statusNot ?? null,
   ...toTextSearch(TEXT_COLUMNS, query),
   ...toDaySearch(DAY_COLUMNS, query),
 });

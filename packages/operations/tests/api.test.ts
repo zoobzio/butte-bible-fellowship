@@ -1126,8 +1126,8 @@ describe("the pages", () => {
   const folders = async (body?: Record<string, unknown>) =>
     (await search(body)).folders.map((page) => page.slug);
 
-  // Home holds About Us and Events as the site has them, at `/about-us`
-  // and `/events`, and under it the pages made here: About, which holds
+  // Home holds About Us, Events and Sermons as the site has them, at
+  // `/about-us`, `/events` and `/sermons`, and under it the pages made here: About, which holds
   // Staff and Beliefs, and Visit.
   // About and Staff are published, the rest made here are drafts.
   beforeAll(async () => {
@@ -1153,7 +1153,7 @@ describe("the pages", () => {
     const top = await search();
     expect(top).not.toHaveProperty("page");
     expect(top.files).toEqual([
-      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 4 }),
+      expect.objectContaining({ id: ids.home, path: "/", slug: "", count: 5 }),
       expect.objectContaining({
         slug: "about-us",
         path: "/about-us",
@@ -1169,6 +1169,13 @@ describe("the pages", () => {
         count: 0,
       }),
       expect.objectContaining({
+        slug: "sermons",
+        path: "/sermons",
+        status: "published",
+        position: 2,
+        count: 0,
+      }),
+      expect.objectContaining({
         id: ids.about,
         parentId: ids.home,
         slug: "about",
@@ -1177,7 +1184,7 @@ describe("the pages", () => {
         status: "published",
         kind: "stack",
         nav: true,
-        position: 2,
+        position: 3,
         count: 2,
       }),
       expect.objectContaining({ slug: "visit", status: "draft", count: 0 }),
@@ -1214,6 +1221,7 @@ describe("the pages", () => {
       "",
       "about-us",
       "events",
+      "sermons",
       "about",
     ]);
     expect(await folders({ filters: published })).toEqual(["about"]);
@@ -1241,7 +1249,7 @@ describe("the pages", () => {
     // The home page is first whatever the order: it is over the rest.
     expect(
       await slugs({ sort: { field: "title", direction: "desc" } }),
-    ).toEqual(["", "visit", "events", "about-us", "about"]);
+    ).toEqual(["", "visit", "sermons", "events", "about-us", "about"]);
     expect(await slugs({ path: "/about", sort: { field: "slug" } })).toEqual([
       "beliefs",
       "staff",

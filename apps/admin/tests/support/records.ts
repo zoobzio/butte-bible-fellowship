@@ -206,7 +206,7 @@ export const APPEARANCE_SET: AppearanceRecord = {
   updatedAt: "2026-11-19T18:00:00.000Z",
 };
 
-/** A sermon on the site, and one synced from YouTube and not yet on it. */
+/** A sermon with who preached it, and one synced from YouTube without. */
 export const FAITH: SermonRecord = {
   id: 12,
   slug: "faith-and-works",
@@ -214,7 +214,6 @@ export const FAITH: SermonRecord = {
   speaker: "Pastor Name",
   video: "dQw4w9WgXcQ",
   date: "2026-10-04",
-  status: "published",
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-18T09:30:00.000Z",
 };
@@ -225,7 +224,6 @@ export const GRACE: SermonRecord = {
   title: "Grace",
   video: "a_b-c123456",
   date: "2026-10-11",
-  status: "draft",
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-18T09:30:00.000Z",
 };
@@ -236,7 +234,6 @@ export const HOPE: SermonRecord = {
   slug: "hope",
   title: "Hope",
   date: "2026-09-27",
-  status: "archived",
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-18T09:30:00.000Z",
 };

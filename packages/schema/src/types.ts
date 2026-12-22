@@ -28,7 +28,7 @@ import type {
 } from "./input/event";
 import type { folderBody, folderSort } from "./input/folder";
 import type { listingQuery, sortDirection } from "./input/listing";
-import type { pageSearch, pageSort } from "./input/pages";
+import type { pageForm, pageSearch, pageSort } from "./input/pages";
 import type { pageBranch, pageEntry, pageStatus } from "./models/pages";
 import type {
   DATE_OPERATORS,
@@ -110,7 +110,6 @@ import type {
   personRecord,
   personRole,
 } from "./models/person";
-import type { contentStatus } from "./models/status";
 import type { viewRecord, viewRecords, viewSurface } from "./models/view";
 
 export type Slug = z.infer<typeof slug>;
@@ -134,8 +133,6 @@ export type Hast = z.infer<typeof hast>;
 export type HastElement = z.infer<typeof hastElement>;
 
 export type HastText = z.infer<typeof hastText>;
-
-export type ContentStatus = z.infer<typeof contentStatus>;
 
 export type PersonRole = z.infer<typeof personRole>;
 
@@ -242,6 +239,8 @@ export type PageBranch = z.infer<typeof pageBranch>;
 export type PageSort = z.infer<typeof pageSort>;
 
 export type PageSearch = z.infer<typeof pageSearch>;
+
+export type PageForm = z.infer<typeof pageForm>;
 
 export type EventPath = z.infer<typeof eventPath>;
 

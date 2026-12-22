@@ -19,7 +19,6 @@ describe("toSermonArguments", () => {
       image: null,
       video: null,
       date: "2026-10-04",
-      status: "published",
     });
   });
 
@@ -33,7 +32,6 @@ describe("toSermonArguments", () => {
       image: "https://cdn.example.com/sermons/faith-and-works.jpg",
       video: "dQw4w9WgXcQ",
       date: "2026-10-04",
-      status: "published",
     });
     expect(toSermonArguments(body)).toEqual({
       slug: "faith-and-works",
@@ -44,7 +42,6 @@ describe("toSermonArguments", () => {
       image: "https://cdn.example.com/sermons/faith-and-works.jpg",
       video: "dQw4w9WgXcQ",
       date: "2026-10-04",
-      status: "published",
     });
   });
 });

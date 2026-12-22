@@ -11,5 +11,4 @@ export const toSermonArguments = (body: SermonBody): SermonArguments => ({
   image: body.image ?? null,
   video: body.video ?? null,
   date: body.date,
-  status: body.status,
 });

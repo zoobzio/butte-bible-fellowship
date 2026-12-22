@@ -4,7 +4,7 @@
 -- sermon's body is left out, as a list of the site's leaves it. The batch
 -- is of the sermons the search finds: every part of it left out, all of
 -- them, in the same order either way, so a cursor holds under a search.
-SELECT id, slug, title, speaker, summary, image, video, date, status, created_at, updated_at
+SELECT id, slug, title, speaker, summary, image, video, date, created_at, updated_at
 FROM sermons
 WHERE (:after_date::date IS NULL
     OR :after_id::bigint IS NULL
@@ -13,8 +13,6 @@ WHERE (:after_date::date IS NULL
   -- whatever its case.
   AND (:q::text IS NULL
     OR concat_ws(' ', title, speaker, summary) ILIKE '%' || like_escape(:q::text) || '%')
-  AND (:status_is::content_status IS NULL OR status = :status_is::content_status)
-  AND (:status_not::content_status IS NULL OR status <> :status_not::content_status)
   -- A text column held, or not: the value, whatever its case, or whether
   -- the column is filled in, an empty one counted as missing; and the text
   -- it carries, or does not, or starts or ends with, as typed. A column

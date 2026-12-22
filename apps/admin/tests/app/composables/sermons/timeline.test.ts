@@ -26,26 +26,20 @@ describe("useSermonsTimeline", () => {
     expect(timeline.sync).toBeDefined();
   });
 
-  it("searches by free text, and filters on the title, the speaker, the status, the day preached and the summary, each named by the prose", () => {
+  it("searches by free text, and filters on the title, the speaker, the day preached and the summary, each named by the prose", () => {
     const { query } = mounted(() => ({ items: [], cursor: null })).timeline;
     expect(
       Object.entries(query.fields).map(([key, field]) => [key, field.label]),
     ).toEqual([
       ["title", "Title"],
       ["speaker", "Speaker"],
-      ["status", "Status"],
       ["date", "Preached"],
       ["summary", "Summary"],
     ]);
     expect(Object.keys(query.literals)).toEqual(["text"]);
     expect(query.fields.title?.values).toBeUndefined();
     expect(query.fields.speaker?.values).toEqual(["present", "missing"]);
-    expect(query.fields.status?.values).toEqual([
-      "draft",
-      "published",
-      "archived",
-    ]);
-    expect(query.fields.status?.operators).toEqual(["is", "not"]);
+    expect(query.fields).not.toHaveProperty("status");
     // The days are offered as they are typed, and so are no list.
     expect(query.fields.date?.values).toBeTypeOf("function");
     expect(query.fields.date?.operators).toEqual([
@@ -65,7 +59,6 @@ describe("useSermonsTimeline", () => {
     }));
     await timeline.init();
     timeline.query.add({ kind: "literal", key: "text", value: "grace" });
-    timeline.query.add({ kind: "filter", key: "status", value: "draft" });
     timeline.query.add({
       kind: "filter",
       key: "speaker",
@@ -82,7 +75,6 @@ describe("useSermonsTimeline", () => {
     const query = {
       limit: 30,
       q: "grace",
-      statusIs: "draft",
       speakerIs: "missing",
       dateOnOrAfter: "2026-10-01",
     };
@@ -140,7 +132,7 @@ describe("useSermonsTimeline", () => {
       { items: [FAITH, HOPE], cursor: null, since: "7" },
       "",
       {
-        items: [GRACE, { ...FAITH, status: "draft" }],
+        items: [GRACE, { ...FAITH, speaker: "Guest Speaker" }],
         cursor: null,
         since: "8",
       },
@@ -159,7 +151,7 @@ describe("useSermonsTimeline", () => {
     // The new sermon leads, the changed one is replaced where it stands.
     expect(timeline.records).toEqual([
       GRACE,
-      { ...FAITH, status: "draft" },
+      { ...FAITH, speaker: "Guest Speaker" },
       HOPE,
     ]);
     expect(timeline.sync!.since).toBe("8");

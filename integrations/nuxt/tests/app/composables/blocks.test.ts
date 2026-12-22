@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useNuxtApp } from "#imports";
 import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
+import BlockProse from "#layers/bbf/app/components/blocks/BlockProse";
+import BlockSermons from "#layers/bbf/app/components/blocks/BlockSermons";
 import {
   SITE_RENDERERS,
   useSiteAdapters,
@@ -22,7 +24,11 @@ afterEach(() => {
 
 describe("SITE_RENDERERS", () => {
   it("holds the component of each renderer the site has of its own", () => {
-    expect(SITE_RENDERERS).toEqual({ header: { component: BlockHeader } });
+    expect(SITE_RENDERERS).toEqual({
+      header: { component: BlockHeader },
+      prose: { component: BlockProse },
+      timeline: { component: BlockSermons },
+    });
   });
 });
 
@@ -40,6 +46,7 @@ describe("useSiteAdapters", () => {
       ["prose", "prose"],
       ["events", "list"],
       ["calendar", "calendar"],
+      ["timeline", "timeline"],
       ["sermons", "cards"],
     ]);
   });
@@ -210,6 +217,20 @@ describe("useSiteAdapters", () => {
     expect(await answer("calendar", { dataset: "events" })).toEqual({
       dataset: "events",
     });
+  });
+
+  it("offers the sermons as a timeline, a month to a group: the sermons dataset, named by a block and never read as a page is built", async () => {
+    const { timeline } = useSiteAdapters();
+    expect(timeline.draw).toEqual({ group: "month" });
+    expect(timeline.schema.parse({ dataset: "sermons" })).toEqual({
+      dataset: "sermons",
+    });
+    expect(timeline.schema.safeParse({ dataset: "events" }).success).toBe(
+      false,
+    );
+    expect(
+      await answer("timeline", { dataset: "sermons", heading: "Archive" }),
+    ).toEqual({ dataset: "sermons", heading: "Archive" });
   });
 
   it("shows the latest sermons as cards, each under its picture, its title leading to its recording", async () => {

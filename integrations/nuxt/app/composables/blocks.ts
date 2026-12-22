@@ -1,4 +1,3 @@
-import type { Sermon } from "@bbf/schema/types";
 import type { Sdk } from "@bbf/sdk";
 import type { BlockRenderers } from "@zoobzio/vue/types/components/blocks";
 import type {} from "#layers/bbf/app/types/blocks";
@@ -8,17 +7,29 @@ import { toCalendarEvent } from "@bbf/utils/dto/event";
 import { fromHtml } from "@bbf/utils/vm/hast";
 import { defineAdapter } from "@zoobzio/blocks";
 import { FORM_FIELD_REGISTRY } from "@zoobzio/form";
-import { defineCalendarBlock } from "@zoobzio/nuxt/utils/datasets";
+import {
+  defineCalendarBlock,
+  defineTimelineBlock,
+} from "@zoobzio/nuxt/utils/datasets";
 import { dayOf, expand, utc, zoned } from "@zoobzio/time";
 import { z } from "zod";
 
 import { usePress } from "#imports";
 import BlockHeader from "#layers/bbf/app/components/blocks/BlockHeader.vue";
+import BlockProse from "#layers/bbf/app/components/blocks/BlockProse";
+import BlockSermons from "#layers/bbf/app/components/blocks/BlockSermons";
 import { TIME_ZONE } from "#layers/bbf/shared/constants/time";
+import { thumbnail, watch } from "#layers/bbf/shared/utils/sermons";
 
-/** The renderers the site has of its own, over Foundation's. */
+/**
+ * The renderers the site has of its own, over Foundation's: a header,
+ * rich text that lists its contents as the site does, and a timeline that
+ * draws a sermon as the site and the admin list one.
+ */
 export const SITE_RENDERERS: BlockRenderers = {
   header: { component: BlockHeader },
+  prose: { component: BlockProse },
+  timeline: { component: BlockSermons },
 };
 
 /* What the admin writes of each block: the schema its form is read from. */
@@ -64,13 +75,6 @@ const preached = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
   timeZone: "UTC",
 });
-
-/** The picture of a sermon: its own, or the frame YouTube keeps of its recording. */
-const pictureOf = (sermon: Sermon): string | undefined =>
-  sermon.image ??
-  (sermon.video === undefined
-    ? undefined
-    : `https://i.ytimg.com/vi/${sermon.video}/hqdefault.jpg`);
 
 /**
  * The blocks the site has, each under the `type` a block is stored by:
@@ -153,6 +157,14 @@ export const useSiteAdapters = () => {
       description: "admin.blocks.calendarDescription",
       datasets: ["events"],
     }),
+    // The sermons the app was built with, the latest first, a month to a
+    // group, read a batch at a time in the visitor's browser.
+    timeline: defineTimelineBlock({
+      label: "admin.blocks.timeline",
+      description: "admin.blocks.timelineDescription",
+      datasets: ["sermons"],
+      draw: { group: "month" },
+    }),
     // The latest sermons, each a card under its picture, its title
     // leading to its recording.
     sermons: defineAdapter({
@@ -166,16 +178,14 @@ export const useSiteAdapters = () => {
         return {
           heading: heading || undefined,
           items: latest.map((sermon) => {
-            const picture = pictureOf(sermon);
+            const picture = thumbnail(sermon, "hqdefault");
             return {
               key: sermon.slug,
               eyebrow: preached.format(new Date(`${sermon.date}T00:00:00Z`)),
               title: sermon.title,
               subtitle: sermon.speaker,
               media: picture ? { src: picture, alt: "" } : undefined,
-              link: sermon.video
-                ? { to: `https://www.youtube.com/watch?v=${sermon.video}` }
-                : undefined,
+              link: sermon.video ? { to: watch(sermon.video) } : undefined,
             };
           }),
           action: acted(action),

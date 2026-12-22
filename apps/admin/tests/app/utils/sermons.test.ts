@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FAITH } from "#test/support/records";
-import { toBatchQuery, toFetchResult, toPreached } from "~/utils/sermons";
+import { toBatchQuery, toFetchResult } from "~/utils/sermons";
 
 describe("toBatchQuery", () => {
   it("asks for the first batch with how many alone", () => {
@@ -42,13 +42,5 @@ describe("toFetchResult", () => {
       data: [],
       cursor: null,
     });
-  });
-});
-
-describe("toPreached", () => {
-  it("writes the day as the locale does, the same day whatever the time zone", () => {
-    expect(toPreached("2026-10-04", "en-US")).toBe("October 4, 2026");
-    expect(toPreached("2026-01-01", "en-US")).toBe("January 1, 2026");
-    expect(toPreached("2026-10-04", "es")).toBe("4 de octubre de 2026");
   });
 });

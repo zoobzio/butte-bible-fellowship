@@ -30,3 +30,6 @@ export const Body = defineComponent({
 });
 
 export { default as Blocks } from "@zoobzio/vue/components/blocks.vue";
+export { default as BlockProse } from "@zoobzio/vue/components/block-prose.vue";
+export { default as BlockTimeline } from "@zoobzio/vue/components/block-timeline.vue";
+export { default as Timeline } from "@zoobzio/vue/components/timeline.vue";

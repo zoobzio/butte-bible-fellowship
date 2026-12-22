@@ -14,7 +14,6 @@ const RECORD: SermonRecord = {
   image: "https://cdn.example.com/sermons/faith-and-works.jpg",
   video: "dQw4w9WgXcQ",
   date: "2026-10-04",
-  status: "published",
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-18T09:30:00.000Z",
 };
@@ -30,7 +29,6 @@ describe("toSermonForm", () => {
       image: "https://cdn.example.com/sermons/faith-and-works.jpg",
       video: "dQw4w9WgXcQ",
       date: "2026-10-04",
-      status: "published",
     });
     expect(sermonForm.parse(form)).toEqual(form);
   });

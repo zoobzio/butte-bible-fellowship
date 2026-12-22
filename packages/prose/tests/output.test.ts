@@ -85,7 +85,6 @@ describe("bundles", () => {
     const taking = [
       "appearance.scheme",
       "footer.copyright",
-      "sermons.play",
       "events.weekly",
       "events.monthly",
       "events.week",
@@ -95,7 +94,7 @@ describe("bundles", () => {
       "admin.content.uploadFailed",
       "admin.people.confirmMany",
       "admin.sermons.added",
-      "admin.sermons.watch",
+      "sermons.watch",
       "connect.map",
       "admin.appearance.pick",
     ];
@@ -119,18 +118,15 @@ describe("bundles", () => {
     expect(prosary.format("footer.copyright", { year: "2026" })).toBe(
       "© 2026 Butte Bible Fellowship",
     );
-    expect(prosary.format("sermons.play", { title: "Faith & Works" })).toBe(
-      "Play “Faith & Works”",
-    );
     expect(prosary.format("admin.sermons.added", { count: 1 })).toBe(
       "1 sermon added.",
     );
     expect(prosary.format("admin.sermons.added", { count: 3 })).toBe(
       "3 sermons added.",
     );
-    expect(
-      prosary.format("admin.sermons.watch", { title: "Faith & Works" }),
-    ).toBe("Watch “Faith & Works” on YouTube");
+    expect(prosary.format("sermons.watch", { title: "Faith & Works" })).toBe(
+      "Watch “Faith & Works” on YouTube",
+    );
     expect(prosary.format("events.weekly", { day: "Sunday" })).toBe(
       "Every Sunday",
     );

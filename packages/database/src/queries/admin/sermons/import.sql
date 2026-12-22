@@ -1,6 +1,5 @@
--- Adds the recordings the sermons do not hold yet, each published, as a
--- sermon is unless told otherwise, and so on the site at once, in one
--- statement: `entries` is a JSON array of them, each with its `video`,
+-- Adds the recordings the sermons do not hold yet, each on the site at
+-- once, in one statement: `entries` is a JSON array of them, each with its `video`,
 -- YouTube's id for it, its `title`, its `speaker`, its `summary`, the `date` it was
 -- preached, and the `slug` it goes by, with the `fallback` it goes by
 -- instead where another sermon has taken the slug. A video the sermons

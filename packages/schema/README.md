@@ -28,7 +28,6 @@ src/models/      what the API answers with: one file per kind of thing
   event.ts       an event of the church, the list of them, and the days and times it names
   hast.ts        rich text as the API serves it: an HTML syntax tree of elements and text
   person.ts      someone of the church as the admin reads them, the staff as the site lists them, and their roles
-  status.ts      the statuses a sermon passes through
   sermon.ts      a sermon preached at the church, and the list of them
   page.ts        a page's front matter: its title, description and image
   slug.ts        what names a thing in an address
@@ -58,7 +57,7 @@ that directory's `index.ts`, and a type beside it in `types.ts`.
 A model is the response: `churchEvent`, `staffMember`, `sermon`,
 `page`, with `churchEvents`, `staffMembers` and `sermons`, the lists the
 API answers with, and the primitives they are built from — `eventDay`,
-`eventTime`, `slug`, `contentStatus`, `personRole`, `mime`, and `hast`, rich text
+`eventTime`, `slug`, `personRole`, `mime`, and `hast`, rich text
 as an HTML syntax tree. A column written as Markdown — a sermon's `body` —
 goes over the wire as `hast`: the tree the site's pages are built to,
 which the app renders with its own components, so the wire never carries
@@ -122,10 +121,8 @@ recurring event picks its weeks, and an end comes after its start — the
 rules the database's constraints keep, checked before a query runs. A person's phone number is ten digits, however they are
 typed: `personPhone` takes the usual ways of writing one and keeps it one
 way, as `530-555-0100`. Only a write is held to it, so a record with an
-older number still reads. A sermon's body also carries what the site never
-shows: the `status` that decides whether it reaches the site, a draft
-until the body says otherwise. A person and an event carry none: whoever
-serves the church, and whatever event is written, is on the site.
+older number still reads. A sermon, a person and an event carry no status: whoever
+serves the church, and whatever sermon or event is written, is on the site.
 
 A page of the site's tree, the home page among them, is the preset's,
 and so are its schemas: nothing here says what a page or a block of one
@@ -171,7 +168,7 @@ Every schema is documented where it is declared. A model or a body is
 `components.schemas` and refers to it from every operation that uses it:
 `ChurchEvent`, `StaffMember`, `Sermon`, `Page`, `EventBody`,
 `PersonBody`, `PersonBio`, `SermonBody`. A primitive used by both — `EventDay`, `EventTime`,
-`ContentStatus`, `PersonRole`, `Mime` — is one component too, and so is `Hast`, with
+`PersonRole`, `Mime` — is one component too, and so is `Hast`, with
 `HastElement` and `HastText`, which refer to each other as a tree does; rendered the same in a request and a response. A field is
 `.meta({ description, examples })`, and its format comes from its zod type:
 `z.iso.date()` is `date`, `z.iso.datetime()` is `date-time`, `z.url()` is
@@ -216,7 +213,7 @@ what it renders: the components, their references, the parameters.
   alone. `@bbf/schema/models/event` and the like reach one file.
 - `@bbf/schema/types`: the type each schema infers, under its `PascalCase`
   name — `ChurchEvent`, `ChurchEvents`, `EventDay`, `EventTime`, `Hast`, `HastElement`,
-  `HastText`, `ContentStatus`, `PersonRole`, `Mime`, `StaffMember`, `StaffMembers`,
+  `HastText`, `PersonRole`, `Mime`, `StaffMember`, `StaffMembers`,
   `PersonRecord`, `PersonListing`,
   `Page`, `PageDocument`, `ConnectDocument`, `Sermon`, `Sermons`, `Slug`, `EventPath`, `EventsQuery`,
   `EventBody`, `ContentRecord`, `ContentRecords`, `ContentBody`, `ContentForm`,
@@ -240,7 +237,8 @@ const found: ChurchEvent = churchEvent.parse(row);
 
 `useEventPage` checks a page's front matter against `page` as it reads it, so a
 page is typed where it is queried. `useStaff` parses the API's answer with
-`staffMembers` and `useSermons` with `sermons`, rather than trusting it.
+`staffMembers`, and the sermons dataset with `sermons`, rather than
+trusting it.
 
 ## Scripts
 

@@ -20,12 +20,12 @@ h1 {
   text-wrap: balance;
 }
 
-:is(.prose, .f-block-prose) > h1 {
+:is(.prose, .f-block-prose, .f-block-prose-body) > h1 {
   padding-bottom: var(--space-5);
   position: relative;
 }
 
-:is(.prose, .f-block-prose) > h1::after {
+:is(.prose, .f-block-prose, .f-block-prose-body) > h1::after {
   content: "";
   position: absolute;
   inset: auto auto 0 0;
@@ -46,7 +46,18 @@ h2 {
   gap: var(--space-4);
 }
 
-h2::before {
+/*
+ * The dash before a heading belongs to what is written, as the dash before
+ * a line of a list does, and to the heading a block stands under. A
+ * heading anywhere else is a component's own.
+ */
+:where(.prose, .f-block-prose, .f-block-prose-body, .f-data-editor-content)
+  > h2::before,
+:where(
+  .f-block-list-heading,
+  .f-block-cards-heading,
+  .f-block-timeline-heading
+)::before {
   content: "";
   flex: none;
   width: var(--space-5);
@@ -96,15 +107,28 @@ ul {
 /*
  * The dash before a line of a list belongs to what is written: a page's
  * prose, and the editor it is written in. A list anywhere else is a
- * component's own, and draws what it likes.
+ * component's own, and draws what it likes: the contents a block of prose
+ * lists beside its text among them, so there the text alone is reached.
  */
-:where(.prose, .f-block-prose, .f-data-editor-content) li {
+:where(
+    .prose,
+    .f-block-prose:not([data-toc]),
+    .f-block-prose-body,
+    .f-data-editor-content
+  )
+  li {
   position: relative;
   line-height: 1.75;
   padding-left: var(--space-4);
 }
 
-:where(.prose, .f-block-prose, .f-data-editor-content) li::before {
+:where(
+    .prose,
+    .f-block-prose:not([data-toc]),
+    .f-block-prose-body,
+    .f-data-editor-content
+  )
+  li::before {
   content: "";
   position: absolute;
   left: 0;

@@ -26,13 +26,17 @@
   gap: var(--space-4);
 }
 
-/* The region as the site draws it, framed. */
+/*
+ * The region as the site draws it, with nothing around it: the admin's own
+ * page is its margin, so the stack gives up the gutter the site keeps.
+ */
 .page-builder .f-block-editor > .f-blocks {
   min-width: 0;
-  padding: var(--space-4);
-  border: 1px var(--stroke-solid) var(--rule);
-  border-radius: var(--shape-sm);
-  background: var(--surface);
+}
+
+.page-builder .page-stack {
+  width: auto;
+  margin-inline: 0;
 }
 
 /*

@@ -1,6 +1,6 @@
 import type { SermonForm, SermonRecord } from "@bbf/schema/types";
 
-import { CONTENT_STATUSES, sermonForm } from "@bbf/schema";
+import { sermonForm } from "@bbf/schema";
 import { toSermonForm } from "@bbf/utils/vm";
 import { createForm, useNuxtApp } from "#imports";
 
@@ -46,16 +46,6 @@ export const useSermonForm = (record: SermonRecord) => {
         type: "text",
         key: "slug",
         label: $t.admin.editor.slug(),
-        disabled: true,
-      },
-      {
-        type: "select",
-        key: "status",
-        label: $t.admin.sermon.status(),
-        options: CONTENT_STATUSES.map((value) => ({
-          value,
-          label: $t.admin.sermons[value](),
-        })),
         disabled: true,
       },
       {

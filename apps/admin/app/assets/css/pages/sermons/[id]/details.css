@@ -36,10 +36,6 @@
   color: var(--on-surface-muted);
 }
 
-.sermon-page-title::before {
-  content: none;
-}
-
 /* The player's frame, the shape of a recording, whatever fills it. */
 .sermon-recording-frame {
   display: grid;

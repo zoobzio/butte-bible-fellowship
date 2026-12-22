@@ -71,11 +71,11 @@ The home page is the root of the site's tree of pages, the `pages` table
 [`@bbf/database`](packages/database) takes from its preset: a row with a
 title and a description, of the kind `stack`, whose blocks stand one under
 another in its one part, `main`. A block is stored as its type and what is
-written of it, and the site has six types: a `hero`, its words as rich
+written of it, and the site has seven types: a `hero`, its words as rich
 text beside a picture and a button, a `header`, a page's title over a
 line about it, `prose`, rich text, `events`, the events held in the days
-to come, `calendar`, the church's calendar, and `sermons`, the latest
-published. The home page is a hero, prose, the events and the sermons, in
+to come, `calendar`, the church's calendar, `sermons`, the latest
+as cards, and `timeline`, every sermon in order, drawn as the admin lists them. The home page is a hero, prose, the events and the sermons, in
 that order, which a migration made of the table of one row
 it had. A page is a draft until it is published, and only a published one
 is on the site. The admin's Pages section lists the tree, the home page and
@@ -151,11 +151,14 @@ built, or its dev server next started, and an app waits for the API to
 answer as it starts. An event's own page, `/events/[event]`, is still a
 layout of the site's own over the event the API serves.
 
-Sermons is not a page of the tree yet: it is its own layout over the
-sermons the API serves, and its title is a message of
-[`@bbf/prose`](packages/prose), translated with the rest of the
-interface, as the headings and labels of the connect page's cards are. What is kept in the database
-is written in one language, as an event is.
+Sermons is a page of the tree too, at `/sermons`: a header over a
+timeline block, which names the layer's `datasets/sermons.ts`, the
+sermons the API lists, the latest first, a month to a group. A sermon's
+row is the layer's `SermonTimeline`, the one the admin lists them with:
+its picture, which is the link to its recording, and its title over who
+preached it and the day. A sermon has no status: it is on the site from
+the moment it is synced.
+What is kept in the database is written in one language, as an event is.
 
 The sermons come from the church's YouTube channel, named by its id in
 the layer's `runtimeConfig.public.youtube.channel`. The admin's Sermons

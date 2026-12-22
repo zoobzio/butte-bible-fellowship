@@ -14,5 +14,4 @@ export * from "./resource";
 export * from "./sermon";
 export * from "./slug";
 export * from "./person";
-export * from "./status";
 export * from "./view";

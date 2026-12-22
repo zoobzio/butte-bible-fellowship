@@ -7,6 +7,7 @@
  */
 @import "./search.css";
 @import "./calendar.css";
+@import "./timeline.css";
 
 /* A stack: the page's blocks, one under another, in the site's measure. */
 .page-stack {
@@ -202,12 +203,56 @@
   display: flow-root;
 }
 
-.f-block-prose > :first-child {
+.f-block-prose > :first-child,
+.f-block-prose-body > :first-child {
   margin-top: 0;
 }
 
 .f-block-prose[data-width="narrow"] {
   max-width: 70ch;
+}
+
+/*
+ * With its contents: the contents in a column to the left, kept in view
+ * under the header as the text beside them scrolls, and the measure the
+ * block was given kept by the text.
+ */
+.f-block-prose[data-toc] {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(var(--space-5), 3vw, var(--space-7));
+  max-width: none;
+}
+
+.f-block-prose-toc {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-5));
+  max-height: calc(100dvh - var(--header-height) - var(--space-5));
+  overflow-y: auto;
+  padding-bottom: var(--space-5);
+}
+
+.f-block-prose-body {
+  display: flow-root;
+  min-width: 0;
+}
+
+.f-block-prose[data-toc][data-width="narrow"] .f-block-prose-body {
+  max-width: 70ch;
+}
+
+@media (max-width: 60rem) {
+  .f-block-prose[data-toc] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .f-block-prose-toc {
+    position: static;
+    max-height: none;
+    padding-bottom: 0;
+  }
 }
 
 /* A list: an entry to a column, each under the time it is at. */

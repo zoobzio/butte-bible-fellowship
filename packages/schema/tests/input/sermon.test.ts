@@ -48,8 +48,9 @@ describe("sermonBody", () => {
     date: "2026-10-04",
   };
 
-  it("takes a slug, a title and a date, and is published until told otherwise", () => {
-    expect(sermonBody.parse(BODY)).toEqual({ ...BODY, status: "published" });
+  it("takes a slug, a title and a date, and holds no status", () => {
+    expect(sermonBody.parse(BODY)).toEqual(BODY);
+    expect(sermonBody.parse({ ...BODY, status: "draft" })).toEqual(BODY);
   });
 
   it("carries every field a sermon is written with", () => {
@@ -60,7 +61,6 @@ describe("sermonBody", () => {
       body: "## James 2\n\nWhat faith does.",
       image: "https://cdn.example.com/sermons/faith-and-works.jpg",
       video: "dQw4w9WgXcQ",
-      status: "published",
     };
     expect(sermonBody.parse(full)).toEqual(full);
   });
@@ -81,9 +81,6 @@ describe("sermonBody", () => {
       false,
     );
     expect(sermonBody.safeParse({ ...BODY, video: "" }).success).toBe(false);
-    expect(sermonBody.safeParse({ ...BODY, status: "hidden" }).success).toBe(
-      false,
-    );
   });
 });
 
@@ -103,7 +100,6 @@ describe("sermonForm", () => {
       speaker: "Pastor Name",
       video: "dQw4w9WgXcQ",
       date: "2026-10-04",
-      status: "published",
     };
     expect(sermonForm.parse({ ...details, body: "## James 2" })).toEqual(
       details,
@@ -131,11 +127,9 @@ describe("sermonBatchQuery", () => {
     ]);
   });
 
-  it("carries the search: the free text, trimmed, and a filter on the status, each text column and the day preached", () => {
+  it("carries the search: the free text, trimmed, and a filter on each text column and the day preached", () => {
     const search = {
       q: "faith",
-      statusIs: "draft",
-      statusNot: "archived",
       titleStartsWith: "Faith",
       speakerIs: "missing",
       summaryNotContains: "James",
@@ -148,10 +142,7 @@ describe("sermonBatchQuery", () => {
     });
   });
 
-  it("rejects a status that is none, and a day that is not one", () => {
-    expect(sermonBatchQuery.safeParse({ statusIs: "live" }).success).toBe(
-      false,
-    );
+  it("rejects a day that is not one", () => {
     expect(sermonBatchQuery.safeParse({ dateOn: "October" }).success).toBe(
       false,
     );

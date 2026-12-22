@@ -328,7 +328,6 @@ describe("the components", () => {
       "ContentRecord",
       "ContentRecords",
       "ContentResource",
-      "ContentStatus",
       "ContentView",
       "ContentViewBody",
       "EventBody",
@@ -478,7 +477,6 @@ describe("the components", () => {
       required: ["slug", "title", "date"],
       properties: {
         body: { type: "string" },
-        status: { $ref: "#/components/schemas/ContentStatus" },
       },
     });
     expect(schemas.ChurchEvent).toMatchObject({

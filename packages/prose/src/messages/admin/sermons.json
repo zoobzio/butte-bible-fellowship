@@ -17,27 +17,11 @@
   },
   "added": {
     "defaultMessage": "{count, plural, one {# sermon} other {# sermons}} added.",
-    "description": "What the sermons page says after a sync that added sermons. `count` is how many were added. Each is published, and so on the site at once."
+    "description": "What the sermons page says after a sync that added sermons. `count` is how many were added. Each is on the site at once."
   },
   "current": {
     "defaultMessage": "Already up to date.",
     "description": "What the sermons page says after a sync that found no recording the sermons did not already hold."
-  },
-  "draft": {
-    "defaultMessage": "Draft",
-    "description": "The label of a sermon that has not been put on the site yet."
-  },
-  "published": {
-    "defaultMessage": "Published",
-    "description": "The label of a sermon that is on the site."
-  },
-  "archived": {
-    "defaultMessage": "Archived",
-    "description": "The label of a sermon that was taken off the site and kept."
-  },
-  "watch": {
-    "defaultMessage": "Watch “{title}” on YouTube",
-    "description": "The accessible name of the link beside a sermon to its recording on YouTube. `title` is the sermon's title."
   },
   "allView": {
     "defaultMessage": "All sermons",

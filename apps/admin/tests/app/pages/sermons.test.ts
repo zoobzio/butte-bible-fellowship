@@ -19,13 +19,13 @@ type Request = { method?: string; body?: object; query?: object };
 
 const ID = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
 
-/** A view whoever is signed in saved: the published sermons, kept alive. */
+/** A view whoever is signed in saved: the sermons with a speaker, kept alive. */
 const LIVE: ViewRecord = {
   id: ID,
   surface: "sermons",
-  name: "On the site",
+  name: "With a speaker",
   payload: {
-    clauses: [{ kind: "filter", key: "status", op: "is", value: "published" }],
+    clauses: [{ kind: "filter", key: "speaker", op: "is", value: "present" }],
     interval: 30_000,
   },
   createdAt: "2026-10-17T18:00:00.000Z",
@@ -59,17 +59,16 @@ const mountSermons = async (
 
 type Mounted = Awaited<ReturnType<typeof mountSermons>>["wrapper"];
 
-/** Each sermon's row: its title, who preached it and when, and its status. */
+/** Each sermon's row: its title, and who preached it and when. */
 const cards = (wrapper: Mounted) =>
   wrapper
     .findAll(".f-data-timeline-record")
     .map((card) => [
       card.find(".f-data-timeline-record-label").text(),
-      card.find(".sermons-speaker").exists()
-        ? card.find(".sermons-speaker").text()
+      card.find(".sermon-speaker").exists()
+        ? card.find(".sermon-speaker").text()
         : null,
       card.find("time").text(),
-      card.find(".sermons-status").text(),
     ]);
 
 describe("sermons page", () => {
@@ -91,7 +90,7 @@ describe("sermons page", () => {
     expect(wrapper.find('[role="status"]').exists()).toBe(false);
   });
 
-  it("lists each sermon under its month, with who preached it and the day, and whether it is on the site", async () => {
+  it("lists each sermon under its month, with who preached it and the day, and no status", async () => {
     const { wrapper } = await mountSermons([GRACE, FAITH, HOPE]);
     expect(
       wrapper
@@ -99,15 +98,11 @@ describe("sermons page", () => {
         .map((group) => group.attributes("data-group")),
     ).toEqual(["2026-10", "2026-09"]);
     expect(cards(wrapper)).toEqual([
-      ["Grace", null, "October 11, 2026", "Draft"],
-      ["Faith & Works", "Pastor Name", "October 4, 2026", "Published"],
-      ["Hope", null, "September 27, 2026", "Archived"],
+      ["Grace", null, "October 11, 2026"],
+      ["Faith & Works", "Pastor Name", "October 4, 2026"],
+      ["Hope", null, "September 27, 2026"],
     ]);
-    expect(
-      wrapper
-        .findAll(".sermons-status")
-        .map((status) => status.attributes("data-status")),
-    ).toEqual(["draft", "published", "archived"]);
+    expect(wrapper.find(".sermons-status").exists()).toBe(false);
     // Nothing on the page changes a sermon.
     expect(wrapper.findAll(".f-data-timeline-record button")).toEqual([]);
     expect(
@@ -135,7 +130,7 @@ describe("sermons page", () => {
       FAITH,
       HOPE,
     ]);
-    const frames = wrapper.findAll(".sermons-thumbnail");
+    const frames = wrapper.findAll(".sermon-thumbnail");
     expect(
       frames.map((frame) => {
         const picture = frame.find("img");
@@ -148,7 +143,8 @@ describe("sermons page", () => {
     ]);
     // The picture says nothing the title beside it does not.
     expect(frames[0]!.find("img").attributes("alt")).toBe("");
-    expect(frames[2]!.find("svg").exists()).toBe(true);
+    expect(frames[2]!.element.tagName).toBe("SPAN");
+    expect(frames[2]!.element.children).toHaveLength(0);
   });
 
   it("offers the search over the timeline", async () => {
@@ -156,11 +152,11 @@ describe("sermons page", () => {
     expect(wrapper.find(".f-data-timeline-search").exists()).toBe(true);
   });
 
-  it("links each recorded sermon to its recording, and one with none to nothing", async () => {
+  it("makes each recorded sermon's picture the link to its recording, and one with none no link", async () => {
     const { wrapper } = await mountSermons([GRACE, FAITH, HOPE]);
     expect(
       wrapper
-        .findAll("a.sermons-watch")
+        .findAll("a.sermon-thumbnail")
         .map((link) => [
           link.attributes("href"),
           link.attributes("aria-label"),
@@ -244,7 +240,7 @@ describe("sermons views", () => {
     const { views, timeline } = services(wrapper);
     expect(views.views).toMatchObject([
       { id: "all", origin: "system" },
-      { id: ID, name: "On the site", origin: "user" },
+      { id: ID, name: "With a speaker", origin: "user" },
     ]);
     expect(views.stale).toEqual([]);
 
@@ -253,7 +249,7 @@ describe("sermons views", () => {
     expect(views.active).toBe(ID);
     expect(timeline.snapshot()).toEqual(LIVE.payload);
     expect(fetch).toHaveBeenLastCalledWith("/api/sermons", {
-      query: { limit: 30, statusIs: "published" },
+      query: { limit: 30, speakerIs: "present" },
     });
     expect(views.drifted).toBe(false);
   });

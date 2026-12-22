@@ -41,7 +41,7 @@ beforeAll(async () => {
 afterAll(() => db.close());
 
 describe("the build", () => {
-  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, the content's files, About Us's move into the pages, and the events page's", () => {
+  it("carries the preset's users, views and pages migrations, then the site's own: search, people, events, sermons, content, pages, appearance and changes, the home page's move into the pages, the content's files, About Us's move into the pages, and the events page's and the sermons page's", () => {
     expect(
       migrations.map((migration) => [
         "source" in migration ? migration.source : undefined,
@@ -63,6 +63,7 @@ describe("the build", () => {
       [undefined, "files"],
       [undefined, "about_blocks"],
       [undefined, "events_page"],
+      [undefined, "sermons_page"],
     ]);
   });
 
@@ -75,12 +76,8 @@ describe("the build", () => {
     ]);
   });
 
-  it("reads the statuses content passes through from the schema", () => {
-    expect(contract.enums.content_status).toEqual([
-      "draft",
-      "published",
-      "archived",
-    ]);
+  it("holds no status for content: what is written is on the site", () => {
+    expect(contract.enums).not.toHaveProperty("content_status");
   });
 
   it("reads the roles of the people from the schema, in the order they are listed, the members last", () => {
@@ -231,7 +228,7 @@ describe("web", () => {
     }
   });
 
-  it("reads the home page as the root of the pages, About Us and the events page under it, and no query of their own", async () => {
+  it("reads the home page as the root of the pages, About Us, the events page and the sermons page under it, and no query of their own", async () => {
     expect(Object.keys(contract.queries).join()).not.toMatch(
       /\.(home|about)\./,
     );
@@ -256,6 +253,12 @@ describe("web", () => {
         title: "Events",
         description:
           "Our gatherings at 2255 Pillsbury Road. Everyone is welcome.",
+      },
+      {
+        path: "/sermons",
+        parent_id: tree[0]!.id,
+        title: "Sermons",
+        description: "The latest messages from our Sunday worship services.",
       },
     ]);
   });
@@ -1546,7 +1549,11 @@ describe("the home page", () => {
       config: {},
     });
     const [root, ...rest] = await db.pages.tree();
-    expect(rest.map((page) => page.path)).toEqual(["/about-us", "/events"]);
+    expect(rest.map((page) => page.path)).toEqual([
+      "/about-us",
+      "/events",
+      "/sermons",
+    ]);
     // Written once since the preset made it: by the migration.
     expect(root).toMatchObject({
       id: (await home()).id,
@@ -1748,6 +1755,40 @@ describe("the events page", () => {
             },
           },
           { id: "calendar", type: "calendar", payload: { dataset: "events" } },
+        ],
+      },
+    });
+  });
+});
+
+describe("the sermons page", () => {
+  it("is a page under the root, at the address it had: published, listed, a header over the timeline of the sermons dataset", async () => {
+    const home = await db.pages.published.resolve.first({ path: "/" });
+    const sermons = await db.pages.published.resolve.first({
+      path: "/sermons",
+    });
+    expect(sermons).toMatchObject({
+      path: "/sermons",
+      slug: "sermons",
+      parent_id: home!.id,
+      position: 2,
+      nav: true,
+      title: "Sermons",
+      description: "The latest messages from our Sunday worship services.",
+      kind: "stack",
+      config: {},
+      regions: {
+        main: [
+          {
+            id: "header",
+            type: "header",
+            payload: {
+              title: "Sermons",
+              description:
+                "The latest messages from our Sunday worship services.",
+            },
+          },
+          { id: "timeline", type: "timeline", payload: { dataset: "sermons" } },
         ],
       },
     });
@@ -2650,14 +2691,11 @@ describe("admin.sermons", () => {
     speaker: "Pastor Name",
     video: "abc123",
     date: "2026-10-04",
-    status: "published" as const,
   };
 
   /* Every part of a batch's search left out: null. */
   const NO_SERMON_SEARCH = {
     q: null as string | null,
-    status_is: null as "draft" | "published" | "archived" | null,
-    status_not: null as "draft" | "published" | "archived" | null,
     ...(Object.fromEntries(
       [
         ...["title", "speaker", "summary"].flatMap((column) =>
@@ -2694,7 +2732,6 @@ describe("admin.sermons", () => {
       image: null,
       video: "abc123",
       date: "2026-10-04",
-      status: "published",
     });
 
     const updated = await db.admin.sermons.update.first({
@@ -2797,7 +2834,6 @@ describe("admin.sermons", () => {
     expect(first.map((row) => row.slug)).toEqual(["late", "early", "second"]);
     expect(first[0]).not.toHaveProperty("body");
     expect(first[0]).toMatchObject({
-      status: "published",
       date: "2026-10-04",
       video: "late",
     });
@@ -2825,7 +2861,6 @@ describe("admin.sermons", () => {
         speaker: null,
         summary: "Ephesians 2.",
         date: "2026-10-11",
-        status: "draft" as const,
       },
       {
         slug: "faith",
@@ -2833,7 +2868,6 @@ describe("admin.sermons", () => {
         speaker: "Pastor Name",
         summary: "James 2.",
         date: "2026-10-04",
-        status: "published" as const,
       },
       {
         slug: "hope",
@@ -2841,7 +2875,6 @@ describe("admin.sermons", () => {
         speaker: "Guest Speaker",
         summary: null,
         date: "2026-09-27",
-        status: "archived" as const,
       },
     ]) {
       made.push(
@@ -2871,8 +2904,6 @@ describe("admin.sermons", () => {
     // What is typed is text, and no pattern.
     expect(await found({ q: "100%" })).toEqual(["hope"]);
     expect(await found({ q: "%" })).toEqual(["hope"]);
-    expect(await found({ status_is: "draft" })).toEqual(["grace"]);
-    expect(await found({ status_not: "draft" })).toEqual(["faith", "hope"]);
     expect(await found({ title_starts_with: "fa" })).toEqual(["faith"]);
     expect(await found({ title_not_contains: "works" })).toEqual([
       "grace",
@@ -2899,12 +2930,12 @@ describe("admin.sermons", () => {
       }),
     ).toEqual(["faith"]);
     // Every part of a search narrows it.
-    expect(await found({ q: "2", status_not: "draft" })).toEqual(["faith"]);
+    expect(await found({ q: "2", speaker_is: "present" })).toEqual(["faith"]);
 
     // A cursor holds under a search: the batch after it is of the same search.
     const [first] = await db.admin.sermons.batch({
       ...NO_SERMON_SEARCH,
-      status_not: "published",
+      title_not_contains: "works",
       after_date: null,
       after_id: null,
       size: 1,
@@ -2912,7 +2943,7 @@ describe("admin.sermons", () => {
     expect(first?.slug).toBe("grace");
     const rest = await db.admin.sermons.batch({
       ...NO_SERMON_SEARCH,
-      status_not: "published",
+      title_not_contains: "works",
       after_date: first!.date,
       after_id: first!.id,
       size: 5,
@@ -2974,8 +3005,6 @@ describe("admin.sermons", () => {
       summary: "James 2, again.",
       speaker: "Guest Speaker",
       date: "2026-10-11",
-      // No status is written: a sermon is published unless told otherwise.
-      status: "published",
     });
     // What an entry leaves out is left empty.
     expect(
@@ -2991,38 +3020,6 @@ describe("admin.sermons", () => {
     for (const row of [held!, ...added]) {
       expect(await db.admin.sermons.delete({ id: row.id })).toBe(1);
     }
-  });
-
-  it("keeps a draft or an archived sermon off the site", async () => {
-    const draft = await db.admin.sermons.create.first({
-      ...sermon,
-      slug: "draft",
-      video: null,
-      status: "draft",
-    });
-    const archived = await db.admin.sermons.create.first({
-      ...sermon,
-      slug: "archived",
-      video: null,
-      status: "archived",
-    });
-
-    expect(await db.admin.sermons.list()).toHaveLength(2);
-    expect(await db.web.sermons.list({ limit: 5 })).toEqual([]);
-    expect(await db.web.sermons.fetch.first({ slug: "draft" })).toBeNull();
-
-    await db.admin.sermons.update({
-      ...sermon,
-      id: draft!.id,
-      slug: "draft",
-      video: null,
-    });
-    expect(await db.web.sermons.fetch.first({ slug: "draft" })).toMatchObject({
-      title: "Faith & Works",
-    });
-
-    expect(await db.admin.sermons.delete({ id: draft!.id })).toBe(1);
-    expect(await db.admin.sermons.delete({ id: archived!.id })).toBe(1);
   });
 
   it("refuses a slug or a video already taken", async () => {
@@ -3286,7 +3283,7 @@ describe("admin.pages", () => {
 
   it("moves the mark of the pages with a page made, written or removed, and leaves it where nothing is", async () => {
     const before = await mark();
-    expect(before).toMatch(/^3:\d/);
+    expect(before).toMatch(/^4:\d/);
     const home = await db.pages.tree.first();
     expect(await mark()).toBe(before);
 
@@ -3301,14 +3298,14 @@ describe("admin.pages", () => {
       regions: "{}",
     });
     const added = await mark();
-    expect(added).toMatch(/^4:/);
+    expect(added).toMatch(/^5:/);
 
     await db.pages.publish.first({ id: made!.id });
     const written = await mark();
     expect(written).not.toBe(added);
 
     await db.pages.delete.first({ id: made!.id });
-    expect(await mark()).toMatch(/^3:/);
+    expect(await mark()).toMatch(/^4:/);
     expect(await mark()).not.toBe(written);
   });
 });
@@ -3470,6 +3467,7 @@ describe("roles", () => {
       "/",
       "/about-us",
       "/events",
+      "/sermons",
     ]);
     const home = await web.pages.published.resolve.first({ path: "/" });
     expect(home).toMatchObject({
@@ -3499,7 +3497,7 @@ describe("roles", () => {
     await expect(web.build.deleteFrom("pages").execute()).rejects.toThrow(
       /permission denied for table pages/,
     );
-    expect(await web.pages.published.tree()).toHaveLength(3);
+    expect(await web.pages.published.tree()).toHaveLength(4);
   });
 
   it("keeps a folder's totals as admin writes under it", async () => {

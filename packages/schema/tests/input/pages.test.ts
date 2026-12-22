@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PAGE_SORT_KEYS, pageSearch } from "../../src/input/pages";
+import { PAGE_SORT_KEYS, pageForm, pageSearch } from "../../src/input/pages";
 
 describe("pageSearch", () => {
   it("is the branch of the home page, as the site has it, when it names nothing", () => {
@@ -44,5 +44,37 @@ describe("pageSearch", () => {
     expect(pageSearch.safeParse({ sort: { field: "path" } }).success).toBe(
       false,
     );
+  });
+});
+
+describe("pageForm", () => {
+  const parentId = "0b1f4c4e-6f0a-4d0e-9a57-3f0c1c2d4e5f";
+
+  it("is a new page as its form holds it: the page it is under, its title, trimmed, and its slug", () => {
+    expect(
+      pageForm.parse({ parentId, title: " Our Story ", slug: "our-story" }),
+    ).toEqual({ parentId, title: "Our Story", slug: "our-story" });
+    expect(
+      pageForm.parse({
+        parentId,
+        title: "Our Story",
+        slug: "our-story",
+        description: " How the church began. ",
+      }).description,
+    ).toBe("How the church began.");
+  });
+
+  it("refuses a page under none, with no title, or with a slug that is no slug", () => {
+    const page = { parentId, title: "Our Story", slug: "our-story" };
+    expect(pageForm.safeParse({ ...page, parentId: "home" }).success).toBe(
+      false,
+    );
+    expect(pageForm.safeParse({ ...page, parentId: undefined }).success).toBe(
+      false,
+    );
+    expect(pageForm.safeParse({ ...page, title: "   " }).success).toBe(false);
+    for (const slug of ["", "Our Story", "our_story", "-story", "a/b"]) {
+      expect(pageForm.safeParse({ ...page, slug }).success, slug).toBe(false);
+    }
   });
 });

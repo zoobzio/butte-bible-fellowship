@@ -34,7 +34,6 @@ through the `@bbf/nuxt` layer.
 | `appearance.json` | the header's controls: color scheme, theme and its settings |
 | `language.json`   | the language picker: its button, its list and its search    |
 | `page.json`       | page-level words: not found, contents, the way back         |
-| `sermons.json`    | the sermons page: its titles, play button, channel link     |
 | `events.json`     | the events pages, their title, an event’s days, the week    |
 | `connect.json`    | the connect page: its cards’ headings and labels, its map   |
 | `roles.json`      | a person's roles, as the site and the admin name them       |

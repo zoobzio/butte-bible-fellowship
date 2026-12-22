@@ -7,7 +7,6 @@ SET slug = :slug,
     image = :image,
     video = :video,
     date = :date::date,
-    status = :status,
     updated_at = now()
 WHERE id = :id
 RETURNING id, slug, updated_at;

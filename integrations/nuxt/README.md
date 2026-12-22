@@ -144,7 +144,8 @@ changed through a view-transition cross-fade where the browser has one.
 ### The table of contents
 
 A page's headings as a list of links beside it, the ones whose sections are
-on screen marked: the admin lists the page being written.
+on screen marked: the admin lists the page being written, and a block of
+rich text that asks for its contents lists them with it.
 
 | file                             | what it is                                                                |
 | -------------------------------- | ------------------------------------------------------------------------- |
@@ -167,7 +168,7 @@ said here, as the design system takes it:
 | `shared/constants/pages.ts` | `SITE_KINDS`, the kinds of page, a `stack`; `SITE_KIND`, the kind a new page is                                                            |
 | `composables/blocks.ts`     | `useSiteAdapters`: the blocks, each tied to its renderer, its schema and its name; `SITE_RENDERERS`, the renderers the site has of its own |
 | `types/blocks.ts`           | the site's own renderers, added to the design system's `Renderers`                                                                         |
-| `components/blocks/`        | the components of the site's own renderers: `BlockHeader`                                                                                  |
+| `components/blocks/`        | the components of the site's own renderers: `BlockHeader`; `BlockProse` and `BlockSermons`, Foundation's with the site's parts in them     |
 | `components/PageStack.vue`  | the layout of a stack: the blocks of its one part, `main`, one under another                                                               |
 
 An adapter is the whole of a block: the schema of what is written of it,
@@ -178,7 +179,10 @@ the sermons ask the API for the records they list, and the events are
 laid out over the days to come by `@zoobzio/time`, each a JSCalendar
 entry. A calendar is Foundation's `defineCalendarBlock` over the
 `events` dataset, `datasets/events.ts`: the events the API lists as an
-app starts or is built, which the block reads in the visitor's browser.
+app starts or is built, which the block reads in the visitor's browser,
+and a timeline is `defineTimelineBlock` over the `sermons` dataset, the
+same way, drawn by `SermonTimeline`, which the admin lists the sermons with too. A dataset asks the API through
+`shared/utils/api.ts`, which waits for an API that starts beside the app.
 The datasets are the layer's, so both apps are built with them. The site and the
 admin draw a block through the same adapter, so the admin edits a page as
 the site draws it. They are made in setup, as the API's client is. The
@@ -225,7 +229,7 @@ virtual modules to its mocks and `#layers/bbf` to the layer, as Nuxt would.
 ```
 nuxt.config.ts                  the layer
 app/app.config.ts               the header's default, which an app's config merges over
-app/components/                 AppHeader and AppMobileNav; PageHeader; LanguagePicker, ColorMode, ThemePicker and ThemeSettings; PageStack
+app/components/                 AppHeader and AppMobileNav; PageHeader; SermonTimeline, a sermon's row over Foundation's timeline, and blocks/BlockSermons, the timeline block drawn with it; LanguagePicker, ColorMode, ThemePicker and ThemeSettings; PageStack
 app/assets/css/components/      the stylesheet of each component here that has one, which its `<style>` block imports
 app/composables/                useNavigation and useHeaderHeight; usePageBack and usePageTabs; useLanguages, useColorMode, useThemes and useModifiers; useSiteAdapters
 app/types/navigation.ts         HeaderConfig and its links, as an app configures them and as they render; PageLink, a link of a page's header
@@ -234,6 +238,9 @@ app/utils/locale.ts             languageName: a language's name in that language
 app/utils/navigation.ts         isWithin: whether a path is a section's page or under it; parentPath: the page a page is under
 app/utils/theme.ts              transition: a change as a view-transition cross-fade
 datasets/events.ts              the church's calendar, as a dataset: the events the API lists, each a JSCalendar entry
+datasets/sermons.ts             the church's sermons, as a dataset: the sermons the API lists
+shared/utils/sermons.ts         watch, thumbnail and toPreached: a sermon's recording, its picture, and its day as a locale writes it
+shared/utils/api.ts             listed: what the API lists at a path, as a dataset asks while an app is built
 shared/constants/pages.ts       SITE_KINDS and SITE_KIND: the kinds of page the site has
 testing/                        the test support the apps share
 tests/                          the layer's own tests

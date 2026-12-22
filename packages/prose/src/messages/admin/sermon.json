@@ -7,10 +7,6 @@
     "defaultMessage": "Speaker",
     "description": "The label of who preached a sermon: the field of a sermon's page, and what the search of the sermons names the field it filters on."
   },
-  "status": {
-    "defaultMessage": "Status",
-    "description": "The label of whether a sermon reaches the site, a draft, published or archived: the field of a sermon's page, and what the search of the sermons names the field it filters on."
-  },
   "preached": {
     "defaultMessage": "Preached",
     "description": "The label of the day a sermon was preached: the field of a sermon's page, and what the search of the sermons names the field it filters on."

@@ -15,8 +15,7 @@ export const toSermon = (row: SermonRow): Sermon => ({
 });
 
 /**
- * A sermon as the admin lists it: its row, less what is written about it,
- * with whether it reaches the site.
+ * A sermon as the admin lists it: its row, less what is written about it.
  */
 export const toSermonRecord = (row: SermonRecordRow): SermonRecord => ({
   id: row.id,
@@ -27,7 +26,6 @@ export const toSermonRecord = (row: SermonRecordRow): SermonRecord => ({
   image: row.image ?? undefined,
   video: row.video ?? undefined,
   date: row.date,
-  status: row.status,
   createdAt: row.created_at.toISOString(),
   updatedAt: row.updated_at.toISOString(),
 });

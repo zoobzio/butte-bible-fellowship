@@ -3,7 +3,6 @@ import { z } from "zod";
 import { hast } from "./hast";
 import { mark } from "./listing";
 import { slug } from "./slug";
-import { contentStatus } from "./status";
 
 export const sermon = z
   .object({
@@ -77,7 +76,6 @@ export const sermonRecord = z
         examples: [1],
       }),
     ...sermon.omit({ body: true }).shape,
-    status: contentStatus,
     createdAt: z.iso.datetime().meta({
       description: "When its row was written.",
       examples: ["2026-10-17T18:00:00.000Z"],
@@ -90,7 +88,7 @@ export const sermonRecord = z
   .meta({
     id: "SermonRecord",
     description:
-      "A sermon as the admin lists it: every column of its row but what is written about it, a draft and an archived one among them.",
+      "A sermon as the admin lists it: every column of its row but what is written about it.",
   });
 
 export const sermonDetail = z
@@ -156,5 +154,5 @@ export const sermonSync = z
   .meta({
     id: "SermonSync",
     description:
-      "What a sync from the church's YouTube channel came to: the recordings its feed listed, and the sermons added from them, each published.",
+      "What a sync from the church's YouTube channel came to: the recordings its feed listed, and the sermons added from them, each on the site at once.",
   });

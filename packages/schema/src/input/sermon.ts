@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 import { slug } from "../models/slug";
-import { contentStatus } from "../models/status";
-import { dayColumn, matchColumn, since, textColumn } from "./listing";
+import { dayColumn, since, textColumn } from "./listing";
 
 export const sermonPath = z.object({
   slug: slug.meta({
@@ -60,9 +59,6 @@ export const sermonBody = z
     date: z.iso.date().meta({
       description: "The day it was preached, as YYYY-MM-DD.",
       examples: ["2026-10-04"],
-    }),
-    status: contentStatus.default("published").meta({
-      description: "Whether it reaches the site. Left out, published.",
     }),
   })
   .meta({
@@ -126,7 +122,6 @@ export const sermonBatchQuery = z.object({
         "Free text the sermons are searched for, in the title, the speaker and the summary, without regard to case. Left out or empty, every sermon.",
       examples: ["faith"],
     }),
-  ...matchColumn("status", contentStatus, "status"),
   ...textColumn("title", "title", "faith"),
   ...textColumn("speaker", "speaker", "pastor"),
   ...textColumn("summary", "summary", "James"),

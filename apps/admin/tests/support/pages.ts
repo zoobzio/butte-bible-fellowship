@@ -67,3 +67,15 @@ export const BRANCHES: Record<string, PageBranch> = {
   },
   "/about": { folders: [], files: [STAFF_ENTRY], since: "4:1" },
 };
+
+/** A page as the tree of the pages service holds it, over its entry. */
+const node = (entry: PageEntry, children: object[] = []) => {
+  const { count: _, ...placed } = entry;
+  return { ...placed, revision: 1, children };
+};
+
+/** The tree of the site of the tests, whole: Staff under About Us, and Events beside it. */
+export const SITE_TREE = node(HOME_ENTRY, [
+  node(ABOUT_ENTRY, [node(STAFF_ENTRY)]),
+  node(EVENTS_ENTRY),
+]);

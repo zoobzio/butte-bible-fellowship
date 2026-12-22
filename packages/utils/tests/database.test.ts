@@ -397,7 +397,6 @@ describe("sermons", () => {
       body: "What **faith** does.",
       video: "abc123",
       date: "2026-10-04",
-      status: "published",
     });
     const created = await db.admin.sermons.create.first(
       toSermonArguments(body),
@@ -449,7 +448,6 @@ describe("sermons", () => {
       slug: "faith-and-works",
       title: "Faith and Works",
       date: "2026-10-11",
-      status: "published",
     });
     await db.admin.sermons.update({ ...toSermonArguments(unrecorded), id });
     const found = await db.web.sermons.fetch.first({ slug: "faith-and-works" });
@@ -462,27 +460,14 @@ describe("sermons", () => {
     expect(await db.admin.sermons.delete({ id })).toBe(1);
   });
 
-  it("writes a sermon with no status as published, which the site lists, and a draft it does not", async () => {
+  it("writes a sermon, which the site lists at once", async () => {
     const body = { slug: "written", title: "Written", date: "2026-10-04" };
-    const published = await db.admin.sermons.create.first(
+    const written = await db.admin.sermons.create.first(
       toSermonArguments(sermonBody.parse(body)),
     );
     expect(
       (await db.web.sermons.list({ limit: 3 })).map((row) => row.slug),
     ).toEqual(["written"]);
-
-    const draft = await db.admin.sermons.create.first(
-      toSermonArguments(
-        sermonBody.parse({ ...body, slug: "draft", status: "draft" }),
-      ),
-    );
-    expect(
-      (await db.web.sermons.list({ limit: 3 })).map((row) => row.slug),
-    ).toEqual(["written"]);
-    expect(await db.web.sermons.fetch.first({ slug: "draft" })).toBeNull();
-
-    for (const row of [published!, draft!]) {
-      expect(await db.admin.sermons.delete({ id: row.id })).toBe(1);
-    }
+    expect(await db.admin.sermons.delete({ id: written!.id })).toBe(1);
   });
 });

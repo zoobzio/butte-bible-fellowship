@@ -86,6 +86,7 @@ describe("usePageBuilder", () => {
       ["prose", "Text"],
       ["events", "Upcoming events"],
       ["calendar", "Calendar"],
+      ["timeline", "Sermon archive"],
       ["sermons", "Latest sermons"],
     ]);
   });

@@ -52,10 +52,9 @@ been through: a row for the `people`, one for the `content`, its
 documents and its folders together, and one for the `sermons`, each a
 `version` that a trigger makes one more with every statement that writes
 to the list's tables.
-A sermon carries a `content_status` — draft, published, archived —
-published unless told otherwise, and only the published reaches the site; the people and the events carry none,
-and whoever serves the church, and whatever event or page is written, is on
-the site.
+Nothing but a page carries a status: a sermon is on the site from the
+moment it is added, as whoever serves the church and whatever event is
+written are.
 
 The queries are grouped by the app that runs them. `web` is the reads the
 site needs and nothing else; `admin` is the full set of reads and writes
@@ -95,7 +94,7 @@ falls on, Sunday first, then the one-offs on or after a date — and
 own; `web.events.fetch` is an event's own page by slug, and alone carries
 the event's `body`, the rich text written about it, which the lists leave
 out. `web.sermons.list`
-takes the newest published sermons, as many as asked, and
+takes the newest sermons, as many as asked, and
 `web.sermons.fetch` is a sermon's own page by slug, which alone carries its
 `body`, as an event's does.
 
@@ -165,10 +164,10 @@ then the one-offs by date. An event's day of the week is never stored:
 first, or from after the sermon `after_date` and `after_id` name together,
 the last of the batch before. It is searched as a list is, in the same
 order: `q` is free text, read in the title, the speaker and the summary,
-`status_is` and `status_not` a status held or not, each of `title`,
+each of `title`,
 `speaker` and `summary` takes the text operators, and `date`, the day
 preached, the day operators; each left null narrows nothing. `import` adds the recordings of the church's
-YouTube channel the sermons do not hold yet, each published, in one
+YouTube channel the sermons do not hold yet, each on the site at once, in one
 statement: `entries` is a JSON array, each entry a `video`, a `title`, a
 `speaker`, a `summary`, the `date` it was preached, and a `slug` with the
 `fallback` it goes by where another sermon has the slug. A video held
@@ -203,6 +202,9 @@ events page migration makes it a page of the tree at `/events`, the
 second under the root: a `stack` that holds under `main` a `header`, the
 title and the line the page opened with, and a `calendar` that names the
 `events` dataset an app is built with. The events stay in their table.
+The sermons page migration makes the sermons page the same way, at
+`/sermons`, the third under the root: a `header` over a `timeline` that
+names the `sermons` dataset.
 
 `web.connect.fetch` reads the connect page the same way: its title and
 description, the header it opens with, and how to find and reach the
@@ -322,7 +324,7 @@ An argument written into a column the schema lets be null — a summary, a
 title, an address, a birthday, a
 bio, a body, an image, an end time, a sermon's `speaker` or `video`, an
 event's `weeks` — is optional, and takes `null`; left out, it is null.
-Every other argument is required, a sermon's `status` and an event's
+Every other argument is required, an event's
 `date` and `recurring` among them. Only a recurring event picks its
 `weeks`, and the schema refuses anything else. A sermon's `slug` and its `video`,
 YouTube's id for its recording, are each taken once; a sermon not yet

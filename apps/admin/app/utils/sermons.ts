@@ -35,13 +35,3 @@ export const toFetchResult = (
   cursor: batch.cursor,
   ...(batch.since === undefined ? {} : { since: batch.since }),
 });
-
-/**
- * The day a sermon was preached, as the locale writes a day. It is a
- * calendar day, read in UTC so that no time zone moves it.
- */
-export const toPreached = (date: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale, {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));

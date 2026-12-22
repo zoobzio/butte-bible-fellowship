@@ -2,3 +2,29 @@
 .site-tree {
   padding-bottom: var(--space-8);
 }
+
+/* The way out of the dialog, in its corner, level with its title. */
+.pages-new-close {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--shape-full);
+  background: transparent;
+  color: var(--on-surface-muted);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.pages-new-close:hover {
+  color: var(--on-surface-high-contrast);
+}
+
+.pages-new-close svg {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+}

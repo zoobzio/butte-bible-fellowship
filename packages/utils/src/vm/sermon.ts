@@ -9,5 +9,4 @@ export const toSermonForm = (record: SermonRecord): SermonForm => ({
   image: record.image,
   video: record.video,
   date: record.date,
-  status: record.status,
 });

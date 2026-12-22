@@ -38,8 +38,8 @@ const refresh: TimelineRefresh<SermonRecord> = async ({ since, ...params }) => {
 /**
  * The sermons timeline: the config of the constants over the API.
  * Each change to the search asks the API for the first batch of what it
- * finds. It reads a batch at a time and writes nothing itself: a sync and a
- * sermon's status are the sermons page's to carry out.
+ * finds. It reads a batch at a time and writes nothing itself: a sync is
+ * the sermons page's to carry out.
  */
 export const useSermonsTimeline = createTimeline<SermonRecord>("sermons", {
   ...SERMONS_TIMELINE,

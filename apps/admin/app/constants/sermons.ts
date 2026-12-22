@@ -4,10 +4,10 @@ import type { AppProsaryMessage } from "#imports";
 import type { RecordLink } from "~/types/listing";
 import type { TimelineConfig } from "~/types/timeline";
 
-import { CONTENT_STATUSES, sermonView } from "@bbf/schema";
+import { sermonView } from "@bbf/schema";
 import { dateValues } from "@zoobzio/query";
 import { TIME_ZONE } from "#layers/bbf/shared/constants/time";
-import { dated, matching, optional, textual } from "~/constants/listing";
+import { dated, optional, textual } from "~/constants/listing";
 
 /**
  * The way to a sermon's details: the page its row of the timeline leads
@@ -23,8 +23,7 @@ export const link: RecordLink<Pick<SermonRecord, "id">> = (record) =>
  * the timeline reads it in UTC, where it stays the day it is. The free
  * text searches the title, the speaker and the summary; beside it, the
  * title filters on the text it holds, carries, starts or ends with, the
- * speaker and the summary on whether they are filled in too, the status on
- * a value held or not, and the day preached on before, after or on, or on
+ * speaker and the summary on whether they are filled in too, and the day preached on before, after or on, or on
  * or after or on or before. The days the search offers run back from
  * today, in the church's time zone. Each field's label is a message of the
  * prose, which the layer's factory resolves, as it names the search's text
@@ -40,12 +39,6 @@ export const SERMONS_TIMELINE: TimelineConfig<SermonRecord> = {
   fields: {
     title: { label: "admin.sermon.title", icon: "text", ...textual },
     speaker: { label: "admin.sermon.speaker", icon: "user", ...optional },
-    status: {
-      label: "admin.sermon.status",
-      icon: "badge",
-      values: [...CONTENT_STATUSES],
-      ...matching,
-    },
     date: {
       label: "admin.sermon.preached",
       icon: "calendar",
@@ -73,10 +66,6 @@ export const SERMON_VIEWS: {
   },
 ];
 
-/** Where a sermon's recording is watched, by YouTube's id for it. */
-export const watch = (video: string): string =>
-  `https://www.youtube.com/watch?v=${encodeURIComponent(video)}`;
-
 /**
  * Where a sermon's recording plays within a page, by YouTube's id for it:
  * the player YouTube serves without its cookies, as the site's own does.
@@ -87,16 +76,3 @@ export const embed = (video: string): string =>
 /** What a page lets the player it frames do. */
 export const PLAYER_ALLOW =
   "accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";
-
-/**
- * A sermon's picture, as its row of the timeline shows it: its own where
- * it has one, and otherwise the frame YouTube keeps of its recording, at
- * the size that is the recording's own shape. One with neither has none.
- */
-export const thumbnail = (
-  sermon: Pick<SermonRecord, "image" | "video">,
-): string | undefined =>
-  sermon.image ??
-  (sermon.video === undefined
-    ? undefined
-    : `https://i.ytimg.com/vi/${encodeURIComponent(sermon.video)}/mqdefault.jpg`);

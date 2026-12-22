@@ -19,10 +19,6 @@
   color: var(--on-surface-muted);
 }
 
-.record-body-title::before {
-  content: none;
-}
-
 .record-body .f-data-editor {
   display: grid;
   gap: var(--space-5);

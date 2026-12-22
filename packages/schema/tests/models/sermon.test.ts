@@ -85,17 +85,14 @@ describe("sermons", () => {
 const RECORD = {
   id: 12,
   ...SERMON,
-  status: "draft",
   createdAt: "2026-10-17T18:00:00.000Z",
   updatedAt: "2026-10-18T09:30:00.000Z",
 };
 
 describe("sermonRecord", () => {
-  it("accepts a sermon as the admin lists it, whether or not it reaches the site", () => {
+  it("accepts a sermon as the admin lists it, and holds no status of it", () => {
     expect(sermonRecord.parse(RECORD)).toEqual(RECORD);
-    expect(sermonRecord.safeParse({ ...RECORD, status: "live" }).success).toBe(
-      false,
-    );
+    expect(sermonRecord.parse({ ...RECORD, status: "draft" })).toEqual(RECORD);
     expect(sermonRecord.safeParse(SERMON).success).toBe(false);
   });
 

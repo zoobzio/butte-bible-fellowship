@@ -71,12 +71,10 @@ describe("toSermon", () => {
       ...ROW,
       id: 7,
       body: null,
-      status: "published" as const,
       created_at: new Date(),
       updated_at: new Date(),
     };
     expect(toSermon(row)).not.toHaveProperty("id");
-    expect(toSermon(row)).not.toHaveProperty("status");
     expect(toSermon(row)).not.toHaveProperty("created_at");
   });
 
@@ -89,12 +87,11 @@ describe("toSermonRecord", () => {
   const RECORD_ROW = {
     ...ROW,
     id: 12,
-    status: "draft" as const,
     created_at: new Date("2026-10-17T18:00:00Z"),
     updated_at: new Date("2026-10-18T09:30:00Z"),
   };
 
-  it("builds a sermon as the admin lists it, with whether it reaches the site", () => {
+  it("builds a sermon as the admin lists it, its row less what is written about it", () => {
     const record = toSermonRecord(RECORD_ROW);
     expect(record).toEqual({
       id: 12,
@@ -102,7 +99,6 @@ describe("toSermonRecord", () => {
       title: "Faith & Works",
       video: "dQw4w9WgXcQ",
       date: "2026-10-04",
-      status: "draft",
       createdAt: "2026-10-17T18:00:00.000Z",
       updatedAt: "2026-10-18T09:30:00.000Z",
     });
@@ -132,7 +128,6 @@ describe("toSermonDetail", () => {
     ...ROW,
     id: 7,
     body: "## James 2\n\nWhat faith does.",
-    status: "published" as const,
     created_at: new Date("2026-10-17T18:00:00.000Z"),
     updated_at: new Date("2026-10-18T09:30:00.000Z"),
   };
