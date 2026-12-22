@@ -3,7 +3,8 @@ import type { Sermon } from "@bbf/schema/types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { buildSeriesDataset } from "@zoobzio/dataset";
-import { loadTimelineDataset } from "@zoobzio/nuxt/utils/datasets";
+import { loadSeriesDataset, openOnce } from "@zoobzio/nuxt/utils/datasets";
+import { openTimelineDataset } from "@zoobzio/timeline";
 
 import BlockSermons from "#layers/bbf/app/components/blocks/BlockSermons";
 import sermons from "#layers/bbf/datasets/sermons";
@@ -26,6 +27,12 @@ const LISTED: Sermon[] = [
   { slug: "hope", title: "Hope", date: "2026-09-27" },
 ];
 
+/** The app's sermons as a timeline reads them: what Foundation's layer hands the block it registers. */
+const load = openOnce(
+  (name: string) => loadSeriesDataset<Sermon>(name),
+  (dataset) => openTimelineDataset(dataset),
+);
+
 /**
  * The block over the sermons dataset as it is built from what the API
  * lists, served from where the app says its file is.
@@ -36,9 +43,8 @@ const mountBlock = async () => {
   vi.stubGlobal("fetch", fetch);
   const bundle = await buildSeriesDataset(sermons);
   fetch.mockImplementation(async () => answer(bundle));
-  // Foundation's layer opens the app's datasets for the block it registers.
   const wrapper = mount(BlockSermons, {
-    props: { dataset: "sermons", load: loadTimelineDataset },
+    props: { dataset: "sermons", load },
   });
   await vi.waitFor(() => {
     expect(wrapper.attributes("data-status")).toBe("ready");

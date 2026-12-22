@@ -46,6 +46,7 @@
     "@vitejs/plugin-vue": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vue/test-utils": "catalog:",
+    "@zoobzio/timeline": "catalog:",
     "happy-dom": "catalog:",
     "nuxt": "catalog:",
     "typescript": "catalog:",

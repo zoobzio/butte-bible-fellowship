@@ -109,56 +109,59 @@ catalogs:
       specifier: ^2.4.11
       version: 2.4.11
     '@zoobzio/blocks':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/database':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/dataset':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/editor':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/form':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/icons':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/nuxt':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/operations':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/pages':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/patents':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/prose':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/query':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/schema':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/theme':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/time':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
+    '@zoobzio/timeline':
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/utils':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     '@zoobzio/vue':
-      specifier: 0.1.18
-      version: 0.1.18
+      specifier: 0.1.19
+      version: 0.1.19
     bezoar:
       specifier: 0.0.8
       version: 0.0.8
@@ -235,8 +238,8 @@ catalogs:
       specifier: ^2.1.10
       version: 2.2.12
     zod:
-      specifier: ^4.6.5
-      version: 4.6.5
+      specifier: ^4.6.7
+      version: 4.6.7
     zod-openapi:
       specifier: ^6.0.2
       version: 6.0.2
@@ -295,22 +298,22 @@ importers:
         version: 3.32.0
       '@zoobzio/blocks':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/editor':
         specifier: 'catalog:'
-        version: 0.1.18(happy-dom@20.11.6)
+        version: 0.1.19(happy-dom@20.11.6)
       '@zoobzio/nuxt':
         specifier: 'catalog:'
-        version: 0.1.18(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))
+        version: 0.1.19(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))
       '@zoobzio/pages':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/query':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/vue':
         specifier: 'catalog:'
-        version: 0.1.18(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
+        version: 0.1.19(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
       github-slugger:
         specifier: 'catalog:'
         version: 2.0.0
@@ -331,7 +334,7 @@ importers:
         version: 3.5.41(typescript@5.9.3)
       zod:
         specifier: 'catalog:'
-        version: 4.6.5
+        version: 4.6.7
     devDependencies:
       '@bbf/toolbox':
         specifier: workspace:*
@@ -395,7 +398,7 @@ importers:
         version: 0.0.6
       '@open-apiary/h3':
         specifier: 'catalog:'
-        version: 0.0.8(h3@1.15.11)(zod@4.6.5)
+        version: 0.0.8(h3@1.15.11)(zod@4.6.7)
       bezoar:
         specifier: 'catalog:'
         version: 0.0.8
@@ -407,10 +410,10 @@ importers:
         version: 0.0.6
       open-apiary:
         specifier: 'catalog:'
-        version: 0.0.8(zod@4.6.5)
+        version: 0.0.8(zod@4.6.7)
       zod:
         specifier: 'catalog:'
-        version: 4.6.5
+        version: 4.6.7
     devDependencies:
       '@bbf/toolbox':
         specifier: workspace:*
@@ -499,16 +502,16 @@ importers:
         version: 0.0.11(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@zoobzio/blocks':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/nuxt':
         specifier: 'catalog:'
-        version: 0.1.18(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))
+        version: 0.1.19(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))
       '@zoobzio/pages':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/vue':
         specifier: 'catalog:'
-        version: 0.1.18(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
+        version: 0.1.19(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
       nuxt:
         specifier: 'catalog:'
         version: 4.6.1(@babel/plugin-syntax-jsx@7.29.7(@babel/core@7.29.7))(@babel/plugin-syntax-typescript@7.29.7(@babel/core@7.29.7))(@electric-sql/pglite@0.5.10)(@oxc-project/types@0.154.0)(@parcel/watcher@2.6.0)(@types/node@26.2.0)(@vercel/blob@2.8.2)(@vue/compiler-sfc@3.5.44)(acorn@8.18.0)(confbox@0.3.1)(db0@0.3.4(@electric-sql/pglite@0.5.10))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@9.39.5(jiti@2.7.0))(giget@3.3.1)(ioredis@5.11.1)(lightningcss@1.33.0)(mlly@1.8.2)(optionator@0.9.4)(oxlint@1.86.0)(rolldown@1.2.14)(rollup-plugin-visualizer@7.1.1(rolldown@1.2.14)(rollup@4.62.4))(rollup@4.62.4)(srvx@1.0.5)(terser@5.50.0)(tsx@4.23.15)(typescript@5.9.3)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vue-tsc@2.2.12(typescript@5.9.3))(yaml@2.9.1)
@@ -596,31 +599,31 @@ importers:
         version: 0.1.3(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@prosary/nuxt':
         specifier: 'catalog:'
-        version: 0.0.11(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
+        version: 0.0.11(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@untheme/nuxt':
         specifier: 'catalog:'
         version: 0.6.1(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@zoobzio/blocks':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/dataset':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/form':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/nuxt':
         specifier: 'catalog:'
-        version: 0.1.18(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))
+        version: 0.1.19(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))
       '@zoobzio/pages':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/time':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/vue':
         specifier: 'catalog:'
-        version: 0.1.18(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
+        version: 0.1.19(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
       openapi-press:
         specifier: 'catalog:'
         version: 0.1.3
@@ -632,7 +635,7 @@ importers:
         version: 0.6.1
       zod:
         specifier: 'catalog:'
-        version: 4.6.5
+        version: 4.6.7
     devDependencies:
       '@bbf/toolbox':
         specifier: workspace:*
@@ -649,6 +652,9 @@ importers:
       '@vue/test-utils':
         specifier: 'catalog:'
         version: 2.4.11(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.41(typescript@5.9.3))
+      '@zoobzio/timeline':
+        specifier: 'catalog:'
+        version: 0.1.19
       happy-dom:
         specifier: 'catalog:'
         version: 20.11.6
@@ -693,7 +699,7 @@ importers:
         version: 26.2.0
       '@zoobzio/database':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -705,7 +711,7 @@ importers:
     dependencies:
       '@zoobzio/icons':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       icon-sheets:
         specifier: 'catalog:'
         version: 0.0.8
@@ -739,16 +745,16 @@ importers:
         version: 2.8.2
       '@zoobzio/operations':
         specifier: 'catalog:'
-        version: 0.1.18(bezoar@0.0.8)(open-apiary@0.0.8(zod@4.6.5))(zod@4.6.5)
+        version: 0.1.19(bezoar@0.0.8)(open-apiary@0.0.8(zod@4.6.7))(zod@4.6.7)
       '@zoobzio/schema':
         specifier: 'catalog:'
-        version: 0.1.18(bezoar@0.0.8)(zod@4.6.5)
+        version: 0.1.19(bezoar@0.0.8)(zod@4.6.7)
       '@zoobzio/time':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       '@zoobzio/utils':
         specifier: 'catalog:'
-        version: 0.1.18(bezoar@0.0.8)(zod@4.6.5)
+        version: 0.1.19(bezoar@0.0.8)(zod@4.6.7)
       objectively:
         specifier: 'catalog:'
         version: 0.3.0
@@ -770,7 +776,7 @@ importers:
         version: 0.0.6
       '@open-apiary/kit':
         specifier: 'catalog:'
-        version: 0.0.8(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)
+        version: 0.0.8(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.7)
       '@types/node':
         specifier: 'catalog:'
         version: 26.2.0
@@ -779,7 +785,7 @@ importers:
         version: 0.0.8
       open-apiary:
         specifier: 'catalog:'
-        version: 0.0.8(zod@4.6.5)
+        version: 0.0.8(zod@4.6.7)
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -788,13 +794,13 @@ importers:
         version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@26.2.0)(@vitest/coverage-v8@5.0.3)(happy-dom@20.11.6)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
-        version: 4.6.5
+        version: 4.6.7
 
   packages/patents:
     dependencies:
       '@zoobzio/patents':
         specifier: 'catalog:'
-        version: 0.1.18(letters-patent@0.0.6)
+        version: 0.1.19(letters-patent@0.0.6)
       letters-patent:
         specifier: 'catalog:'
         version: 0.0.6
@@ -825,7 +831,7 @@ importers:
         version: 0.0.11
       '@zoobzio/prose':
         specifier: 'catalog:'
-        version: 0.1.18(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(prosary@0.0.11)
+        version: 0.1.19(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(prosary@0.0.11)
       prosary:
         specifier: 'catalog:'
         version: 0.0.11
@@ -850,16 +856,16 @@ importers:
         version: link:../theme
       '@zoobzio/schema':
         specifier: 'catalog:'
-        version: 0.1.18(bezoar@0.0.8)(zod@4.6.5)
+        version: 0.1.19(bezoar@0.0.8)(zod@4.6.7)
       objectively:
         specifier: 'catalog:'
         version: 0.3.0
       zod:
         specifier: 'catalog:'
-        version: 4.6.5
+        version: 4.6.7
       zod-openapi:
         specifier: 'catalog:'
-        version: 6.0.2(zod@4.6.5)
+        version: 6.0.2(zod@4.6.7)
     devDependencies:
       '@bbf/toolbox':
         specifier: workspace:*
@@ -907,7 +913,7 @@ importers:
         version: 0.6.1(yaml-to-momoa@0.1.0)
       '@zoobzio/theme':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       vitest:
         specifier: 'catalog:'
         version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@26.2.0)(@vitest/coverage-v8@5.0.3)(happy-dom@20.11.6)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -946,7 +952,7 @@ importers:
         version: 0.6.1
       '@zoobzio/time':
         specifier: 'catalog:'
-        version: 0.1.18
+        version: 0.1.19
       bezoar:
         specifier: 'catalog:'
         version: 0.0.8
@@ -3439,104 +3445,104 @@ packages:
   '@yuku-toolchain/types@0.19.0':
     resolution: {integrity: sha512-tFkNbsP4WXX9UMUC5syJGdK9dPMLK0PPaIuXCcCYH75sZ8MrebfBZ2XvCILRTw8AgLivSSCfDa4R67iYBDa4Kg==}
 
-  '@zoobzio/blocks@0.1.18':
-    resolution: {integrity: sha512-NVQnV6AS9LS0NYaMa9ue0ldsS99BF92WqJTiWuiy4D1IUaocOKBykBpsTNl/sc022yln1lZmoP6fvmey0zYXKA==}
+  '@zoobzio/blocks@0.1.19':
+    resolution: {integrity: sha512-/tDtQFJgF1yTdGHjSLinYpjSWJOzIHD5LxROIxvFqk1iLIwd4gRyeRmbqCBic9vSvd2MtlyMVVgypQi5USPjIA==}
 
-  '@zoobzio/browser@0.1.18':
-    resolution: {integrity: sha512-P8VUpWqaYzWDHXE/bLNMl3Yj0aLDsTWbhuCEMxXNwJPLQOy0p2bpJwRbedt2pc+Yf829msQRQ+4c8gzXP4GU0g==}
+  '@zoobzio/browser@0.1.19':
+    resolution: {integrity: sha512-+X9gmoKkPEmrC6RqSlVQ5W1PAr37xTd0lCfIprDS7qZjHI5YMgiK2yLB5X6elMqkyS7Z+r65um51kkJiN6I+jA==}
 
-  '@zoobzio/calendar@0.1.18':
-    resolution: {integrity: sha512-Nqqhouj8Z/FbL1ZLVXy7ius8wH3lcg+gNZ0GovcI+Qb2jHklo0r6kBHz8Nfd9rX32phYjeE+f00jyVGcYAuzFA==}
+  '@zoobzio/calendar@0.1.19':
+    resolution: {integrity: sha512-M3oCpfOPboDa7b2LA3Nc79UqHGGXiWvWlD9qzYrzsP6IuFrjkAnrNegMvo8TXhM2O/Tcs8c4cul7z8gKDNNlrg==}
 
-  '@zoobzio/code@0.1.18':
-    resolution: {integrity: sha512-lI6qh6Fja5VdE9fKMYBIiqywGpEU3wtov3aalBf/YIAd9dfGQy/u7Z844wE8+Xz32jk7s69PZmnMHZh7JhYKAA==}
+  '@zoobzio/code@0.1.19':
+    resolution: {integrity: sha512-9VpGlhj1OyZkqrbI3See7CsF7eqNoSEimaYiIXooTABGuxofATBtSDWUGQrEUcw7sB/jtfKKhIdLC7bQfKy8tg==}
 
-  '@zoobzio/database@0.1.18':
-    resolution: {integrity: sha512-A7WjFKtk0lNEEY4c90mvVnPk5krkJHLZXb4sXGlb8P2VLH/f6RDoAIzP+3kv+2NwlEjkMGo+AB6JhLRa11CQOw==}
+  '@zoobzio/database@0.1.19':
+    resolution: {integrity: sha512-w/KoFttRMFmHpYlnHtPRMAL+TNNuSi7I7aNUpp2tA8hyRW16jvLBOonknN7r8uCM3IJKcseYZo8vMOfkygLeRw==}
 
-  '@zoobzio/dataset@0.1.18':
-    resolution: {integrity: sha512-y3nXByQUU+gkkB63IIHD5wN0V7kHSzuNVPV+m+xdaAULzNqS3ibQNLwmOfA9a49W2Msnbg5sxv8TVZtVliv4Qw==}
+  '@zoobzio/dataset@0.1.19':
+    resolution: {integrity: sha512-oEMfd6ub9Su2dmw20IXfiJ+vI+RkwyaJiujlJecx2twzeCR5r1cMORZRDI7+jhzPsI8CzsPRHHffV2lyjmRfGA==}
 
-  '@zoobzio/editor@0.1.18':
-    resolution: {integrity: sha512-dkeUdHEeycuWdxZQn5+OgxIHv4VBYpWW4eCJp7wzfwukwirE1FMuzIU+5VmlJhlURFCBqtSjHEj72vOgOgq8QA==}
+  '@zoobzio/editor@0.1.19':
+    resolution: {integrity: sha512-TQBM8s1IzGoicd7t9ggH12jfyz27s7EzZ7M95x0I4FnuNw62SiVHzECjdZerST2YnpHGF/7KPmMaLxDYFhtqig==}
 
-  '@zoobzio/explorer@0.1.18':
-    resolution: {integrity: sha512-104NXisvL3zIT1uLP9461c+alcIcECsuhUdy/DTMuy0qc8Wv13Fwuz0u1Ug+Ax6hF0+uL0q2uERcrK4OQRy7wg==}
+  '@zoobzio/explorer@0.1.19':
+    resolution: {integrity: sha512-bGSw0jgBGA2J9cLjnPx/uPlhKdGnORX5vC4kgEqsY3Zwlq4TR5Oatc27fBaoea1mM/6AEbg7u2+UcJt1EskGeA==}
 
-  '@zoobzio/form@0.1.18':
-    resolution: {integrity: sha512-7Axpc8TSUayU9zIXjMR4bP+Rtdam2zpXMqDHvXdsB5kPDi/cGRjhYGfXV277LMtoeyZ9ND+h6ISTz0YkirkJHA==}
+  '@zoobzio/form@0.1.19':
+    resolution: {integrity: sha512-3ACJlniVxWptuO/8QaQIjsrGGtSFo0KHTiA0b5PjVVtaNR3QGradrA8fMJ1+IPdLgSgcJ6GP8Sx1i85CTzz9ag==}
 
-  '@zoobzio/icons@0.1.18':
-    resolution: {integrity: sha512-EoOxN3IkVT7cg9ufr9QmScLjYT23XXmekcEYOeQOUEgP1SpCAXpoD9/4T1zPv91LDFQJDqw0+e4JpauRBWU9SQ==}
+  '@zoobzio/icons@0.1.19':
+    resolution: {integrity: sha512-4S9nz77Wm7kW0e0D9ms7adbuEE3qj8PQm/sfAxr1Q7MxUDoQ8auPurUf6cvrJO7BtSSjvsVYbOn9QY0z4kempw==}
 
-  '@zoobzio/kit@0.1.18':
-    resolution: {integrity: sha512-PFIQAr/PV4ujZHHyVQgQi8dy29/YXGJvVsR8ivzQfI9Me4n8CfkzjU8qwoH8CEpxVP57B2aPOT07NgQKcmHf8g==}
+  '@zoobzio/kit@0.1.19':
+    resolution: {integrity: sha512-FvfGeQ1HkXVcYYHd4KpUqbFSIQiOUN3s9O5y+ae6O0Iojme/n8h+csItZ14NUmEbGnTOFEAbOowkYkQA//E39w==}
 
-  '@zoobzio/nuxt@0.1.18':
-    resolution: {integrity: sha512-V+iWCRdxUmz2d94alESvBcwpLLgIKvb+5KbjOTpGTEAOqVfQw/oxVKXPtq3GeIR6Kb7iBMiSUwoGrvDVGFAMaA==}
+  '@zoobzio/nuxt@0.1.19':
+    resolution: {integrity: sha512-o+P1084qkwWPEtuZ6Ezrd0WrKXss+Hmlevo+M8TYytwVfUDsxCH4TOoEf42EGeopqGn+gJK7+4O6H2p9Fff2+A==}
 
-  '@zoobzio/operations@0.1.18':
-    resolution: {integrity: sha512-7nYY5yiEHJA0p0VyYbIvngbvOFeTc6rpk0h8iJko0kUSgFnprd3XZRVJxvSfbHtRSm1dVSke9dXDGhGQNZRKeA==}
+  '@zoobzio/operations@0.1.19':
+    resolution: {integrity: sha512-zQGPz3d0OIHawQAnMJAhfAVc8Sst8qeoTYnxJqVGu80MA8TcFHlS/Zzm6n0cRjdLas0TvaDdQx7uIL6jGIw2VQ==}
     peerDependencies:
       bezoar: 0.0.8
       open-apiary: 0.0.8
       zod: ^4.6.5
 
-  '@zoobzio/pages@0.1.18':
-    resolution: {integrity: sha512-Y6H709AzV/h6hM/f8ejk/6X4lTpzeFV/tUcVxaVoIwJiCtF2+n6mU2tccgZA+oNv4mchqNpEgSSrJ/3rZqTSmw==}
+  '@zoobzio/pages@0.1.19':
+    resolution: {integrity: sha512-v9t36Wv0YIi008lttMXhiHZJ4BBZZxluIYFQQaCyQY7FduTjcYkNoI9fc9hBfcfm774P4c+LpQHnnQQ9ItktiA==}
 
-  '@zoobzio/patents@0.1.18':
-    resolution: {integrity: sha512-1RItVE9kaqOnoMigp2CQy+fYBINpCEY6tlJ3d4/4pO7Owh6lSnXBmDtwLauzE5CMcVvtZ4g5AU13YBr2xVtLVg==}
+  '@zoobzio/patents@0.1.19':
+    resolution: {integrity: sha512-ZvaH7M2FvIt+xz5E5Sceaw8SjDeT8T6hEEXbusYRBjHMvgQgj8ASZcwtO1HSFP/9dUCS1ICFl4RSet0F1yy5yw==}
     peerDependencies:
-      letters-patent: 0.0.5
+      letters-patent: 0.0.6
 
-  '@zoobzio/pdf@0.1.18':
-    resolution: {integrity: sha512-ouGrvdI9XdXtlRdmp6ZLXD+ExHliOfM52kR4LcXhxpUVBRZzoNO/1BU3j7tCciq62tvOYBTBPEdSOGUWuggtDg==}
+  '@zoobzio/pdf@0.1.19':
+    resolution: {integrity: sha512-cZEE4kgzC20fuVtzDPHdi9bUMQWf3blejtFAUiBrEQXh6phVpxw+kRSmesbKFZvKcMrQ2vG6OFsudy8KjuwozA==}
 
-  '@zoobzio/prose@0.1.18':
-    resolution: {integrity: sha512-WJkK7skAh3t1iuslkNw4UCwYjYuPTYaDnrIFpixdzdKHYFO9tGKsfIv5CyI1IjwtB5edL8nNcjn7uWcXS0JUbQ==}
+  '@zoobzio/prose@0.1.19':
+    resolution: {integrity: sha512-tHosHgeZEB2C9mY64/V88/0am4SrmUho8HTdAZzY+hF72QQBJZzfFZDxDsUwwwqDExtFaIh/Thh6vYe52FPKWg==}
     peerDependencies:
       '@prosary/kit': 0.0.11
       prosary: 0.0.11
 
-  '@zoobzio/query@0.1.18':
-    resolution: {integrity: sha512-kUmYW1bjaAnG1m23KW+Cf+0iniEV/purAlmdcdqLHO3F+xp/9mwtx8tErCe5D+W2wrrX0wOysEv7SDg39t1kSQ==}
+  '@zoobzio/query@0.1.19':
+    resolution: {integrity: sha512-qzmiC6IOLjDTDSuv/qiDy4IoTDv29Mb937KpPhZLVItEbaC084kPwIuEyY1Zhoiqry4VA24dEGdgUd+MgSMGAQ==}
 
-  '@zoobzio/schema@0.1.18':
-    resolution: {integrity: sha512-CXRkDVgZuXxTWxOYHoIuV0raKxNQapp4G/7P3LUJYNM/un9TZS3b1cgkgkPuzNaIsnXonK4IkiVwfr3WNHktUg==}
+  '@zoobzio/schema@0.1.19':
+    resolution: {integrity: sha512-HyYeAEx7k/QoP0MC4u14E14zOsA60pjsG3ocHYAXRL3hmcv+WzULXx96XPrjqwSf4Gwx7lzj7kiK3C33MLUb1Q==}
     peerDependencies:
       bezoar: 0.0.8
       zod: ^4.6.5
 
-  '@zoobzio/search@0.1.18':
-    resolution: {integrity: sha512-lcxalziJSb7WEgHzVXnovvS5aKolL1WIrLlNPPGUOVCZne1Gv3kDb2hqG0SGothoZ43BRNYK/d7O4rVOgCJ64Q==}
+  '@zoobzio/search@0.1.19':
+    resolution: {integrity: sha512-Ko7GzFNPGMpw0PeoB4tyoVGrTZgpeNQH1aG1qQK67zs78rxy4Xsllr9w0UqOHFUJzj5dxn5cgLnx5NpI7oCTyA==}
 
-  '@zoobzio/sync@0.1.18':
-    resolution: {integrity: sha512-CV5a4kirlqfCFa1BfDi1U/a3Km8R6RlCwF3qH1LS1I0CvhilLQS8eQSpsG9alGljB5Z/9tTPjYTwa01sgvBATA==}
+  '@zoobzio/sync@0.1.19':
+    resolution: {integrity: sha512-bpG5H9ZJM6OFeozxCbhTvf4JoM256S1FjwBt6wgyhLtr7O402v1Z4v/XTBgkeb9R4LYrIQNEEMamCIXndNhMfA==}
 
-  '@zoobzio/table@0.1.18':
-    resolution: {integrity: sha512-PxtbHWbRJWFh+VFbentSFfckkZYmE/MWiGIE/qXw9CPnfJ5UjIjrXgfHC+k+tsvb7AxWn3BtroQ0kfobRtvdzA==}
+  '@zoobzio/table@0.1.19':
+    resolution: {integrity: sha512-qbWqgKlyFTLSgQUjGQn668hPtFuPuGvORoaREZZqznDe6kFlh5X0hc1ZQRq6wis2DxQ/qzUzYjNEyBiGTyVwxw==}
 
-  '@zoobzio/theme@0.1.18':
-    resolution: {integrity: sha512-Urv06F4ljWsM+t/Jm3/BekK8OssuFon++odUWRDEPYCHlGxMIgEQR9N2sd3sCm0kkq/Dt/APRTjTmRAk4y2AqQ==}
+  '@zoobzio/theme@0.1.19':
+    resolution: {integrity: sha512-fKPRWEHIudHMWBsojp65FnZgQ3Ndo6Zjtf4iMonKeJvh69F//IVpdfbLdg7gqFGUFbtq3E1wgLuICYhFTCednQ==}
 
-  '@zoobzio/time@0.1.18':
-    resolution: {integrity: sha512-8IN2/vjz9FcJAA/FJtaeMPGkna0qMp37WiGWBZzcVUdJfJms/GLzBaa3DybOCFuO2pONyDaxWKPe+JVCTAk1UA==}
+  '@zoobzio/time@0.1.19':
+    resolution: {integrity: sha512-wzpXTtQNBWGdOyfbQ40db7aFboT4yh0Trh37bchoJ7Cow4Bhj10MTxDp/pghFhAUug8+sGYwCoBSfeO6/HLemQ==}
 
-  '@zoobzio/timeline@0.1.18':
-    resolution: {integrity: sha512-lKTMgVYARW7nm3aTioQNeYLcke2Qw7S3sVsRx+gE/BULVY2XD4YqeclsPtmi0/AKrZ2YId13EoMKgTfgC9Gyog==}
+  '@zoobzio/timeline@0.1.19':
+    resolution: {integrity: sha512-hEdaLXae4fDKDPNoS3IayA7JsqWlabgKBDpqwfmwdoP+z93j6CAMgZGFZbtmdcT4qw4ltOKIv/8LVG4dwGT5qA==}
 
-  '@zoobzio/utils@0.1.18':
-    resolution: {integrity: sha512-Ah3Adlg6q9EEppmyqWSOwSTwPO4/6PO9/Wd20MzaMm+IzJgFJL7mZ1GFjR5opZC9qOV5ccJRVcCxQIxVkXqAmw==}
+  '@zoobzio/utils@0.1.19':
+    resolution: {integrity: sha512-j6MXflApPcsjAG1uAZ9/s7gmdMYvq8T3WPd7pteEoWu3qiPyv6VAiUSoBMPVC30SOKncnawP+2ecUSgOKaFbig==}
     peerDependencies:
       bezoar: 0.0.8
       zod: ^4.6.5
 
-  '@zoobzio/views@0.1.18':
-    resolution: {integrity: sha512-gRQmVGQ0JAxy42lgzWy6IUXy1/daQMb1WrNXiYoCRbdKWwisrZYl1+VUD7Pra78duXob4eOnRYfLYMDwA+1qsQ==}
+  '@zoobzio/views@0.1.19':
+    resolution: {integrity: sha512-e63MMLzh/urnc0UfD9fOj2R6XU6a0qCfccdySosY8M4Fku/fdC+hl+4AVpcok1i+WSrK6bF+/nHHH8A0Sqvx2w==}
 
-  '@zoobzio/vue@0.1.18':
-    resolution: {integrity: sha512-4Zs0oql+SzWCPME/oqxBdhysvptngfmaT2cTOmt8xVDbnr3b+BRBsDDLzK4tciTOxYPyvN2k/egKcZfC905ycw==}
+  '@zoobzio/vue@0.1.19':
+    resolution: {integrity: sha512-KRz2GOpdgNRS+Z+IPXojPQ7WGGZ6F9O6Q+ondyOKmSvbBFhZzcVQt7AkLsHc8Lz4jBnC1IVt/UvjOh6e7XhlDg==}
     peerDependencies:
       vue: ^3.5.0
 
@@ -6889,9 +6895,6 @@ packages:
   zod@4.1.11:
     resolution: {integrity: sha512-WPsqwxITS2tzx1bzhIKsEs19ABD5vmCVa4xBo2tq/SrV4RNZtfws1EnCWQXM6yh8bD08a1idvkB5MZSBiZsjwg==}
 
-  zod@4.6.5:
-    resolution: {integrity: sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -6900,44 +6903,27 @@ packages:
 
 snapshots:
 
-  '@ai-sdk/anthropic@4.0.82(zod@4.6.5)':
-    dependencies:
-      '@ai-sdk/provider': 4.0.29
-      '@ai-sdk/provider-utils': 5.0.62(zod@4.6.5)
-      zod: 4.6.5
-    optional: true
-
   '@ai-sdk/anthropic@4.0.82(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.29
       '@ai-sdk/provider-utils': 5.0.62(zod@4.6.7)
       zod: 4.6.7
 
-  '@ai-sdk/gateway@4.0.103(zod@4.6.5)':
+  '@ai-sdk/gateway@4.0.103(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.21
-      '@ai-sdk/provider-utils': 5.0.53(zod@4.6.5)
+      '@ai-sdk/provider-utils': 5.0.53(zod@4.6.7)
       '@vercel/oidc': 3.2.0
-      zod: 4.6.5
+      zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.53(zod@4.6.5)':
+  '@ai-sdk/provider-utils@5.0.53(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.21
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.1
       undici: 7.30.0
-      zod: 4.6.5
-
-  '@ai-sdk/provider-utils@5.0.62(zod@4.6.5)':
-    dependencies:
-      '@ai-sdk/provider': 4.0.29
-      '@standard-schema/spec': 1.1.0
-      '@workflow/serde': 4.1.0
-      eventsource-parser: 3.1.1
-      undici: 7.30.0
-      zod: 4.6.5
-    optional: true
+      zod: 4.6.7
 
   '@ai-sdk/provider-utils@5.0.62(zod@4.6.7)':
     dependencies:
@@ -7188,7 +7174,7 @@ snapshots:
     dependencies:
       kysely: 0.29.7
       objectively: 0.3.0
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@bezoar/testing@0.0.8':
     dependencies:
@@ -8531,27 +8517,27 @@ snapshots:
 
   '@open-apiary/container@0.0.8': {}
 
-  '@open-apiary/core@0.0.8(zod@4.6.5)':
+  '@open-apiary/core@0.0.8(zod@4.6.7)':
     dependencies:
       '@open-apiary/container': 0.0.8
-      '@open-apiary/schema': 0.0.8(zod@4.6.5)
-      zod: 4.6.5
+      '@open-apiary/schema': 0.0.8(zod@4.6.7)
+      zod: 4.6.7
 
-  '@open-apiary/h3@0.0.8(h3@1.15.11)(zod@4.6.5)':
+  '@open-apiary/h3@0.0.8(h3@1.15.11)(zod@4.6.7)':
     dependencies:
       h3: 1.15.11
-      open-apiary: 0.0.8(zod@4.6.5)
+      open-apiary: 0.0.8(zod@4.6.7)
     transitivePeerDependencies:
       - zod
 
-  '@open-apiary/kit@0.0.8(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.5)':
+  '@open-apiary/kit@0.0.8(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(magicast@0.5.4)(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
-      '@open-apiary/schema': 0.0.8(zod@4.6.5)
+      '@open-apiary/schema': 0.0.8(zod@4.6.7)
       jiti: 2.7.0
       obuild: 0.4.45(@volar/typescript@2.4.15)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magicast@0.5.4)(typescript@5.9.3)
       openapi-typescript: 7.13.0(typescript@5.9.3)
       typescript: 5.9.3
-      zod: 4.6.5
+      zod: 4.6.7
     transitivePeerDependencies:
       - '@typescript/native-preview'
       - '@volar/typescript'
@@ -8562,10 +8548,10 @@ snapshots:
       - oxc-resolver
       - vue-tsc
 
-  '@open-apiary/schema@0.0.8(zod@4.6.5)':
+  '@open-apiary/schema@0.0.8(zod@4.6.7)':
     dependencies:
       '@open-apiary/container': 0.0.8
-      zod: 4.6.5
+      zod: 4.6.7
 
   '@openapi-press/call@0.1.3':
     dependencies:
@@ -8813,21 +8799,6 @@ snapshots:
     dependencies:
       '@prosary/schema': 0.0.11
 
-  '@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5)))':
-    dependencies:
-      '@formatjs/icu-messageformat-parser': 3.5.20
-      '@prosary/parse': 0.0.11
-      '@prosary/schema': 0.0.11
-      hast-util-to-html: 9.0.5
-      jiti: 2.7.0
-      objectively: 0.3.0
-      unist-util-visit: 5.1.0
-      vfile-message: 4.0.3
-    optionalDependencies:
-      '@prosary/translate': 0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))
-    transitivePeerDependencies:
-      - supports-color
-
   '@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7)))':
     dependencies:
       '@formatjs/icu-messageformat-parser': 3.5.20
@@ -8842,29 +8813,6 @@ snapshots:
       '@prosary/translate': 0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))
     transitivePeerDependencies:
       - supports-color
-
-  '@prosary/nuxt@0.0.11(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))':
-    dependencies:
-      '@nuxt/kit': 4.6.2(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
-      '@prosary/catalog': 0.0.11
-      '@prosary/vue': 0.0.11(vue@3.5.44(typescript@5.9.3))
-      '@types/hast': 3.0.5
-      prosary: 0.0.11
-      vue: 3.5.44(typescript@5.9.3)
-    optionalDependencies:
-      '@prosary/kit': 0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5)))
-    transitivePeerDependencies:
-      - '@nuxt/schema'
-      - confbox
-      - dotenv
-      - giget
-      - jiti
-      - magic-string
-      - mlly
-      - oxc-parser
-      - rolldown
-      - typescript
-      - unplugin
 
   '@prosary/nuxt@0.0.11(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))':
     dependencies:
@@ -8914,18 +8862,10 @@ snapshots:
       '@formatjs/icu-messageformat-parser': 3.5.20
       objectively: 0.3.0
 
-  '@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))':
-    dependencies:
-      ai: 7.0.127(zod@4.6.5)
-      zod: 4.6.5
-    optionalDependencies:
-      '@ai-sdk/anthropic': 4.0.82(zod@4.6.5)
-    optional: true
-
   '@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))':
     dependencies:
-      ai: 7.0.127(zod@4.6.5)
-      zod: 4.6.5
+      ai: 7.0.127(zod@4.6.7)
+      zod: 4.6.7
     optionalDependencies:
       '@ai-sdk/anthropic': 4.0.82(zod@4.6.7)
 
@@ -9893,44 +9833,44 @@ snapshots:
 
   '@yuku-toolchain/types@0.19.0': {}
 
-  '@zoobzio/blocks@0.1.18':
+  '@zoobzio/blocks@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
-      zod: 4.6.5
+      '@zoobzio/kit': 0.1.19
+      zod: 4.6.7
 
-  '@zoobzio/browser@0.1.18':
+  '@zoobzio/browser@0.1.19':
     dependencies:
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
+      '@zoobzio/dataset': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
       objectively: 0.3.0
 
-  '@zoobzio/calendar@0.1.18':
+  '@zoobzio/calendar@0.1.19':
     dependencies:
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
-      '@zoobzio/time': 0.1.18
+      '@zoobzio/dataset': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
+      '@zoobzio/time': 0.1.19
       temporal-polyfill: 1.0.8
 
-  '@zoobzio/code@0.1.18':
+  '@zoobzio/code@0.1.19':
     dependencies:
       '@codemirror/commands': 6.11.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
 
-  '@zoobzio/database@0.1.18': {}
+  '@zoobzio/database@0.1.19': {}
 
-  '@zoobzio/dataset@0.1.18':
+  '@zoobzio/dataset@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/search': 0.1.18
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/search': 0.1.19
 
-  '@zoobzio/editor@0.1.18(happy-dom@20.11.6)':
+  '@zoobzio/editor@0.1.19(happy-dom@20.11.6)':
     dependencies:
       '@tiptap/core': 3.32.0(@tiptap/pm@3.32.0)
       '@tiptap/extension-image': 3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))
@@ -9938,87 +9878,35 @@ snapshots:
       '@tiptap/pm': 3.32.0
       '@tiptap/starter-kit': 3.32.0
       '@types/hast': 3.0.5
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
       hast-util-from-html: 2.0.3
       hast-util-to-html: 9.0.5
     transitivePeerDependencies:
       - happy-dom
 
-  '@zoobzio/explorer@0.1.18':
+  '@zoobzio/explorer@0.1.19':
     dependencies:
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
+      '@zoobzio/dataset': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
       objectively: 0.3.0
 
-  '@zoobzio/form@0.1.18':
+  '@zoobzio/form@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
       objectively: 0.3.0
-      zod: 4.6.5
+      zod: 4.6.7
 
-  '@zoobzio/icons@0.1.18':
+  '@zoobzio/icons@0.1.19':
     dependencies:
       icon-sheets: 0.0.8
 
-  '@zoobzio/kit@0.1.18':
+  '@zoobzio/kit@0.1.19':
     dependencies:
       objectively: 0.3.0
 
-  '@zoobzio/nuxt@0.1.18(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))':
-    dependencies:
-      '@icon-sheets/nuxt': 0.0.8(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
-      '@nuxt/kit': 4.6.2(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
-      '@prosary/nuxt': 0.0.11(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
-      '@tanstack/table-core': 9.3.1
-      '@untheme/nuxt': 0.6.1(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
-      '@vueuse/core': 14.4.0(vue@3.5.41(typescript@5.9.3))
-      '@zoobzio/blocks': 0.1.18
-      '@zoobzio/browser': 0.1.18
-      '@zoobzio/calendar': 0.1.18
-      '@zoobzio/code': 0.1.18
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/editor': 0.1.18(happy-dom@20.11.6)
-      '@zoobzio/explorer': 0.1.18
-      '@zoobzio/form': 0.1.18
-      '@zoobzio/icons': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/pages': 0.1.18
-      '@zoobzio/pdf': 0.1.18
-      '@zoobzio/prose': 0.1.18(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(prosary@0.0.11)
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
-      '@zoobzio/table': 0.1.18
-      '@zoobzio/theme': 0.1.18
-      '@zoobzio/timeline': 0.1.18
-      '@zoobzio/views': 0.1.18
-      '@zoobzio/vue': 0.1.18(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
-      jiti: 2.7.0
-      ltrl-http: 0.0.20
-      objectively: 0.3.0
-      prosary: 0.0.11
-      reka-ui: 2.10.3(vue@3.5.41(typescript@5.9.3))
-      untheme: 0.6.1
-      zod: 4.6.5
-    transitivePeerDependencies:
-      - '@nuxt/schema'
-      - '@prosary/kit'
-      - '@vue/composition-api'
-      - confbox
-      - dotenv
-      - giget
-      - happy-dom
-      - magic-string
-      - mlly
-      - oxc-parser
-      - rolldown
-      - typescript
-      - unplugin
-      - vue
-      - yaml-to-momoa
-
-  '@zoobzio/nuxt@0.1.18(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))':
+  '@zoobzio/nuxt@0.1.19(@nuxt/schema@4.6.1)(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(happy-dom@20.11.6)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))(vue@3.5.41(typescript@5.9.3))':
     dependencies:
       '@icon-sheets/nuxt': 0.0.8(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@nuxt/kit': 4.6.2(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
@@ -10026,33 +9914,33 @@ snapshots:
       '@tanstack/table-core': 9.3.1
       '@untheme/nuxt': 0.6.1(@nuxt/schema@4.6.1)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(rolldown@1.2.14)(typescript@5.9.3)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.14)(rollup@4.62.4)(vite@8.3.4(@types/node@26.2.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1)))
       '@vueuse/core': 14.4.0(vue@3.5.41(typescript@5.9.3))
-      '@zoobzio/blocks': 0.1.18
-      '@zoobzio/browser': 0.1.18
-      '@zoobzio/calendar': 0.1.18
-      '@zoobzio/code': 0.1.18
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/editor': 0.1.18(happy-dom@20.11.6)
-      '@zoobzio/explorer': 0.1.18
-      '@zoobzio/form': 0.1.18
-      '@zoobzio/icons': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/pages': 0.1.18
-      '@zoobzio/pdf': 0.1.18
-      '@zoobzio/prose': 0.1.18(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(prosary@0.0.11)
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
-      '@zoobzio/table': 0.1.18
-      '@zoobzio/theme': 0.1.18
-      '@zoobzio/timeline': 0.1.18
-      '@zoobzio/views': 0.1.18
-      '@zoobzio/vue': 0.1.18(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
+      '@zoobzio/blocks': 0.1.19
+      '@zoobzio/browser': 0.1.19
+      '@zoobzio/calendar': 0.1.19
+      '@zoobzio/code': 0.1.19
+      '@zoobzio/dataset': 0.1.19
+      '@zoobzio/editor': 0.1.19(happy-dom@20.11.6)
+      '@zoobzio/explorer': 0.1.19
+      '@zoobzio/form': 0.1.19
+      '@zoobzio/icons': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/pages': 0.1.19
+      '@zoobzio/pdf': 0.1.19
+      '@zoobzio/prose': 0.1.19(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(prosary@0.0.11)
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
+      '@zoobzio/table': 0.1.19
+      '@zoobzio/theme': 0.1.19
+      '@zoobzio/timeline': 0.1.19
+      '@zoobzio/views': 0.1.19
+      '@zoobzio/vue': 0.1.19(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))
       jiti: 2.7.0
       ltrl-http: 0.0.20
       objectively: 0.3.0
       prosary: 0.0.11
       reka-ui: 2.10.3(vue@3.5.41(typescript@5.9.3))
       untheme: 0.6.1
-      zod: 4.6.5
+      zod: 4.6.7
     transitivePeerDependencies:
       - '@nuxt/schema'
       - '@prosary/kit'
@@ -10070,26 +9958,26 @@ snapshots:
       - vue
       - yaml-to-momoa
 
-  '@zoobzio/operations@0.1.18(bezoar@0.0.8)(open-apiary@0.0.8(zod@4.6.5))(zod@4.6.5)':
+  '@zoobzio/operations@0.1.19(bezoar@0.0.8)(open-apiary@0.0.8(zod@4.6.7))(zod@4.6.7)':
     dependencies:
-      '@zoobzio/database': 0.1.18
-      '@zoobzio/schema': 0.1.18(bezoar@0.0.8)(zod@4.6.5)
-      '@zoobzio/utils': 0.1.18(bezoar@0.0.8)(zod@4.6.5)
+      '@zoobzio/database': 0.1.19
+      '@zoobzio/schema': 0.1.19(bezoar@0.0.8)(zod@4.6.7)
+      '@zoobzio/utils': 0.1.19(bezoar@0.0.8)(zod@4.6.7)
       bezoar: 0.0.8
-      open-apiary: 0.0.8(zod@4.6.5)
-      zod: 4.6.5
+      open-apiary: 0.0.8(zod@4.6.7)
+      zod: 4.6.7
 
-  '@zoobzio/pages@0.1.18':
+  '@zoobzio/pages@0.1.19':
     dependencies:
-      '@zoobzio/blocks': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      zod: 4.6.5
+      '@zoobzio/blocks': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      zod: 4.6.7
 
-  '@zoobzio/patents@0.1.18(letters-patent@0.0.6)':
+  '@zoobzio/patents@0.1.19(letters-patent@0.0.6)':
     dependencies:
       letters-patent: 0.0.6
 
-  '@zoobzio/pdf@0.1.18':
+  '@zoobzio/pdf@0.1.19':
     dependencies:
       '@embedpdf/core': 3.6.0
       '@embedpdf/plugin-annotation': 3.6.0
@@ -10100,103 +9988,98 @@ snapshots:
       '@embedpdf/plugin-search': 3.6.0
       '@embedpdf/plugin-selection': 3.6.0
       '@embedpdf/plugin-stage': 3.6.0
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
 
-  '@zoobzio/prose@0.1.18(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5))))(prosary@0.0.11)':
-    dependencies:
-      '@prosary/kit': 0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.5)))
-      prosary: 0.0.11
-
-  '@zoobzio/prose@0.1.18(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(prosary@0.0.11)':
+  '@zoobzio/prose@0.1.19(@prosary/kit@0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7))))(prosary@0.0.11)':
     dependencies:
       '@prosary/kit': 0.0.11(@prosary/translate@0.0.11(@ai-sdk/anthropic@4.0.82(zod@4.6.7)))
       prosary: 0.0.11
 
-  '@zoobzio/query@0.1.18':
+  '@zoobzio/query@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
       objectively: 0.3.0
 
-  '@zoobzio/schema@0.1.18(bezoar@0.0.8)(zod@4.6.5)':
+  '@zoobzio/schema@0.1.19(bezoar@0.0.8)(zod@4.6.7)':
     dependencies:
-      '@zoobzio/database': 0.1.18
+      '@zoobzio/database': 0.1.19
       bezoar: 0.0.8
-      zod: 4.6.5
+      zod: 4.6.7
 
-  '@zoobzio/search@0.1.18':
+  '@zoobzio/search@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
       minisearch: 7.2.0
       temporal-polyfill: 1.0.8
 
-  '@zoobzio/sync@0.1.18':
+  '@zoobzio/sync@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
+      '@zoobzio/kit': 0.1.19
 
-  '@zoobzio/table@0.1.18':
+  '@zoobzio/table@0.1.19':
     dependencies:
       '@tanstack/table-core': 9.3.1
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
+      '@zoobzio/dataset': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
       objectively: 0.3.0
 
-  '@zoobzio/theme@0.1.18':
+  '@zoobzio/theme@0.1.19':
     dependencies:
       '@untheme/aurora': 0.6.1
       untheme: 0.6.1
 
-  '@zoobzio/time@0.1.18':
+  '@zoobzio/time@0.1.19':
     dependencies:
       rrule-temporal: 2.2.9
       temporal-polyfill: 1.0.8
 
-  '@zoobzio/timeline@0.1.18':
+  '@zoobzio/timeline@0.1.19':
     dependencies:
-      '@zoobzio/dataset': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
+      '@zoobzio/dataset': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
 
-  '@zoobzio/utils@0.1.18(bezoar@0.0.8)(zod@4.6.5)':
+  '@zoobzio/utils@0.1.19(bezoar@0.0.8)(zod@4.6.7)':
     dependencies:
-      '@zoobzio/schema': 0.1.18(bezoar@0.0.8)(zod@4.6.5)
+      '@zoobzio/schema': 0.1.19(bezoar@0.0.8)(zod@4.6.7)
       bezoar: 0.0.8
-      zod: 4.6.5
+      zod: 4.6.7
 
-  '@zoobzio/views@0.1.18':
+  '@zoobzio/views@0.1.19':
     dependencies:
-      '@zoobzio/kit': 0.1.18
-      zod: 4.6.5
+      '@zoobzio/kit': 0.1.19
+      zod: 4.6.7
 
-  '@zoobzio/vue@0.1.18(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))':
+  '@zoobzio/vue@0.1.19(happy-dom@20.11.6)(vue@3.5.41(typescript@5.9.3))':
     dependencies:
       '@embedpdf/vue': 3.6.0(vue@3.5.41(typescript@5.9.3))
       '@embedpdf/web': 3.6.0
       '@internationalized/date': 3.12.3
       '@prosary/vue': 0.0.11(vue@3.5.41(typescript@5.9.3))
       '@types/hast': 3.0.5
-      '@zoobzio/blocks': 0.1.18
-      '@zoobzio/browser': 0.1.18
-      '@zoobzio/calendar': 0.1.18
-      '@zoobzio/code': 0.1.18
-      '@zoobzio/editor': 0.1.18(happy-dom@20.11.6)
-      '@zoobzio/explorer': 0.1.18
-      '@zoobzio/form': 0.1.18
-      '@zoobzio/kit': 0.1.18
-      '@zoobzio/pages': 0.1.18
-      '@zoobzio/pdf': 0.1.18
-      '@zoobzio/query': 0.1.18
-      '@zoobzio/sync': 0.1.18
-      '@zoobzio/table': 0.1.18
-      '@zoobzio/timeline': 0.1.18
-      '@zoobzio/views': 0.1.18
+      '@zoobzio/blocks': 0.1.19
+      '@zoobzio/browser': 0.1.19
+      '@zoobzio/calendar': 0.1.19
+      '@zoobzio/code': 0.1.19
+      '@zoobzio/editor': 0.1.19(happy-dom@20.11.6)
+      '@zoobzio/explorer': 0.1.19
+      '@zoobzio/form': 0.1.19
+      '@zoobzio/kit': 0.1.19
+      '@zoobzio/pages': 0.1.19
+      '@zoobzio/pdf': 0.1.19
+      '@zoobzio/query': 0.1.19
+      '@zoobzio/sync': 0.1.19
+      '@zoobzio/table': 0.1.19
+      '@zoobzio/timeline': 0.1.19
+      '@zoobzio/views': 0.1.19
       defu: 6.1.7
       objectively: 0.3.0
       reka-ui: 2.10.3(vue@3.5.41(typescript@5.9.3))
       vue: 3.5.41(typescript@5.9.3)
-      zod: 4.6.5
+      zod: 4.6.7
     transitivePeerDependencies:
       - '@vue/composition-api'
       - happy-dom
@@ -10222,12 +10105,12 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  ai@7.0.127(zod@4.6.5):
+  ai@7.0.127(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.103(zod@4.6.5)
+      '@ai-sdk/gateway': 4.0.103(zod@4.6.7)
       '@ai-sdk/provider': 4.0.21
-      '@ai-sdk/provider-utils': 5.0.53(zod@4.6.5)
-      zod: 4.6.5
+      '@ai-sdk/provider-utils': 5.0.53(zod@4.6.7)
+      zod: 4.6.7
 
   ajv@6.15.0:
     dependencies:
@@ -12447,12 +12330,12 @@ snapshots:
     dependencies:
       mimic-fn: 4.0.0
 
-  open-apiary@0.0.8(zod@4.6.5):
+  open-apiary@0.0.8(zod@4.6.7):
     dependencies:
       '@open-apiary/container': 0.0.8
-      '@open-apiary/core': 0.0.8(zod@4.6.5)
-      '@open-apiary/schema': 0.0.8(zod@4.6.5)
-      zod: 4.6.5
+      '@open-apiary/core': 0.0.8(zod@4.6.7)
+      '@open-apiary/schema': 0.0.8(zod@4.6.7)
+      zod: 4.6.7
 
   open@11.0.1:
     dependencies:
@@ -14116,13 +13999,11 @@ snapshots:
       compress-commons: 6.0.2
       readable-stream: 4.7.0
 
-  zod-openapi@6.0.2(zod@4.6.5):
+  zod-openapi@6.0.2(zod@4.6.7):
     dependencies:
-      zod: 4.6.5
+      zod: 4.6.7
 
   zod@4.1.11: {}
-
-  zod@4.6.5: {}
 
   zod@4.6.7: {}
 
