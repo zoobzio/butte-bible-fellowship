@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { navigateTo } from "#imports";
 import { withSetup } from "@bbf/nuxt/testing/mount";
 import {
   ABOUT_ENTRY,
@@ -147,13 +146,16 @@ describe("usePagesExplorer", () => {
     );
   });
 
-  it("opens a page from its row, onto the editor of what it is made of", async () => {
+  it("links each page to the editor of what it is made of, a folder to nothing, and offers no action of its own", async () => {
     serve();
     const explorer = withSetup(usePagesExplorer).result;
     await withSetup(() => usePagesRequest(explorer)).result;
-    const [edit] = explorer.actions;
-    expect(edit).toMatchObject({ key: "edit", label: "Edit" });
-    edit!.action(ABOUT_ENTRY);
-    expect(navigateTo).toHaveBeenCalledWith(`/pages/${ABOUT_ENTRY.id}`);
+    expect(explorer.actions).toEqual([]);
+    expect(explorer.nodes.map((node) => [node.kind, node.link])).toEqual([
+      ["folder", undefined],
+      ["file", { to: `/pages/${HOME_ENTRY.id}` }],
+      ["file", { to: `/pages/${ABOUT_ENTRY.id}` }],
+      ["file", { to: `/pages/${EVENTS_ENTRY.id}` }],
+    ]);
   });
 });

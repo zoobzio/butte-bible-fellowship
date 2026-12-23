@@ -15,7 +15,13 @@ import SiteHeader from "~/components/SiteHeader.vue";
 import ConnectPage from "~/pages/pages/connect.vue";
 import Connect from "~/pages/pages/connect/content.vue";
 import Index from "~/pages/pages/index.vue";
-import { ABOUT_ENTRY, BRANCHES, SITE_TREE } from "#test/support/pages";
+import {
+  ABOUT_ENTRY,
+  BRANCHES,
+  EVENTS_ENTRY,
+  HOME_ENTRY,
+  SITE_TREE,
+} from "#test/support/pages";
 import { CONNECT_PAGE } from "#test/support/records";
 import { head } from "#test/support/head";
 import { mountSuspended } from "@bbf/nuxt/testing/mount";
@@ -63,13 +69,24 @@ const visitSite = async (saved: ViewRecord[] = []) => {
 };
 
 describe("site page", () => {
-  it("opens a page's editor from its row, and nothing from a folder's", async () => {
+  it("makes the title of each page the link to its editor, and goes nowhere from a row picked, a page's or a folder's", async () => {
     const { wrapper } = await visitSite();
     const explorer = wrapper.findComponent(Explorer);
+    const links = explorer.findAll(".f-tree-item > a.f-anchor");
+    expect(links.map((link) => [link.text(), link.attributes("href")])).toEqual(
+      [
+        ["Home", `/pages/${HOME_ENTRY.id}`],
+        ["About Us", `/pages/${ABOUT_ENTRY.id}`],
+        ["Events", `/pages/${EVENTS_ENTRY.id}`],
+      ],
+    );
+    expect(explorer.find('.f-tree-item[data-kind="folder"] > a').exists()).toBe(
+      false,
+    );
+    expect(explorer.find(".f-explorer-node-actions").exists()).toBe(false);
     explorer.vm.$emit("select", { kind: "folder", key: "about" });
-    expect(navigateTo).not.toHaveBeenCalled();
     explorer.vm.$emit("select", { kind: "file", row: { id: "abc" } });
-    expect(navigateTo).toHaveBeenCalledWith("/pages/abc");
+    expect(navigateTo).not.toHaveBeenCalled();
   });
 
   it("heads the pages of the site with the way to a new page, no way back and no tabs", async () => {
@@ -99,7 +116,7 @@ describe("site page", () => {
         .findAll(".f-tree-item")
         .map((row) => [
           row.attributes("data-kind"),
-          row.find(".f-span").text(),
+          row.find(":scope > .f-span, :scope > .f-anchor").text(),
         ]),
     ).toEqual([
       ["folder", "about"],
@@ -123,7 +140,7 @@ describe("site page", () => {
     const { wrapper } = await visitSite();
     const events = wrapper
       .findAll(".f-tree-item")
-      .find((row) => row.find(".f-span").text() === "Events");
+      .find((row) => row.findAll(":scope > .f-anchor")[0]?.text() === "Events");
     expect(
       events
         ?.findAll(".f-explorer-cell")

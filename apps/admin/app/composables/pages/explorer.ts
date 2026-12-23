@@ -4,7 +4,7 @@ import type { ExplorerFetch, ExplorerRefresh } from "~/types/pages";
 import type { PageSearchBody } from "~/utils/pages";
 
 import { pageBranch } from "@bbf/schema";
-import { createExplorer, navigateTo, useRequest } from "#imports";
+import { createExplorer, useRequest } from "#imports";
 import { useApi } from "~/composables/api";
 import { PAGES_EXPLORER } from "~/constants/pages";
 import { answered } from "~/utils/listing";
@@ -45,7 +45,8 @@ export const usePagesRefresh =
  * API. The layer's factory names the columns from the prose as the
  * explorer is built in setup, in the visitor's locale.
  *
- * A page is opened from its row, onto the editor of what it is made of.
+ * A page is opened from its title, a link to the editor of what it is
+ * made of, which the config names the route of.
  *
  * The explorer syncs: each poll asks for every branch in view with the
  * mark it was last read at, and the API answers only where the pages
@@ -55,14 +56,6 @@ export const usePagesExplorer = createExplorer<PageEntry>("pages", {
   ...PAGES_EXPLORER,
   fetch: usePagesFetch(),
   refresh: usePagesRefresh(),
-  actions: {
-    edit: {
-      label: "admin.editor.edit",
-      action: (record) => {
-        navigateTo(`/pages/${record.id}`);
-      },
-    },
-  },
 });
 
 /**

@@ -1,8 +1,6 @@
 <script lang="ts">
 import { Dialog, Explorer, Icon, Views } from "#components";
-import type { PageEntry } from "@bbf/schema/types";
-
-import { definePageMeta, navigateTo, ref, useHead, useNuxtApp } from "#imports";
+import { definePageMeta, ref, useHead, useNuxtApp } from "#imports";
 
 import PageEditor from "~/components/PageEditor.vue";
 import PageHeader from "#layers/bbf/app/components/PageHeader.vue";
@@ -29,7 +27,9 @@ useHead(() => ({ title: $t.admin.pages.title() }));
 /*
  * The pages of the site, as a tree: the home page and the pages under it
  * at its top, and a folder for each that holds others, opened in place, searched, filtered
- * and sorted as the admin's other lists are. Every visit asks for it.
+ * and sorted as the admin's other lists are. A page's title is the link to
+ * its editor; a folder's row opens the folder, in place. Every visit asks
+ * for it.
  */
 const explorer = usePagesExplorer();
 
@@ -38,11 +38,6 @@ const explorer = usePagesExplorer();
  * admin's own first and then whoever is signed in's, each a tab.
  */
 const views = usePageViews(explorer);
-
-/* A page's row opens its editor. A folder's opens the folder, in place. */
-const open = (node: { kind: "folder" } | { kind: "file"; row: PageEntry }) => {
-  if (node.kind === "file") navigateTo(`/pages/${node.row.id}`);
-};
 
 /*
  * A new page is written in a dialog over the tree. Its form is drawn only
@@ -67,7 +62,7 @@ await usePageTreeRequest(pages);
   />
   <Views :service="views" />
   <section class="site-tree" :aria-label="$t.admin.pages.tree()">
-    <Explorer :service="explorer" @select="open" />
+    <Explorer :service="explorer" />
   </section>
   <Dialog
     v-model:open="adding"

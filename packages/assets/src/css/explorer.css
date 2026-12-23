@@ -276,6 +276,20 @@
   white-space: nowrap;
 }
 
+/*
+ * A label that links, a page's title the way to its editor: it underlines
+ * as the pointer comes over it, as a table's does.
+ */
+.f-explorer-tree .f-tree-item > .f-anchor {
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--transition-fast);
+}
+
+.f-explorer-tree .f-tree-item > .f-anchor:hover {
+  color: var(--primary-high-contrast);
+  text-decoration-color: currentColor;
+}
+
 /* How many pages a page opens onto, after its name. */
 .f-explorer-node-count {
   flex: none;
